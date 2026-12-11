@@ -1,0 +1,437 @@
+{
+ "_note": "Chapter 1 enemies from NEXT UNIVERSE Handoff V2 (GPT). Names, roles, weaknesses and moves from the handoff; HP/ATK/DEF rescaled to this game's combat numbers (handoff values are DRAFT).",
+ "enemies": {
+  "GlitchHound": {
+   "th": "Glitch Hound",
+   "ab": "H",
+   "look": "hound",
+   "hp": 6000,
+   "atk": 1050,
+   "def": 250,
+   "spd": 125,
+   "bal": 50,
+   "res": 0,
+   "acts": 1,
+   "sz": 1.1,
+   "col": "#ff7a3d",
+   "weak": "counter",
+   "exp": 30,
+   "gold": 20,
+   "drop": "Corrupted Fang",
+   "pat": [
+    {
+     "k": "single",
+     "m": 1.0,
+     "n": "Claw Strike"
+    },
+    {
+     "k": "single",
+     "m": 1.45,
+     "n": "Glitch Dash",
+     "cw": 1
+    }
+   ]
+  },
+  "IronCrawler": {
+   "th": "Iron Crawler",
+   "ab": "C",
+   "look": "crawler",
+   "hp": 11000,
+   "atk": 1000,
+   "def": 550,
+   "spd": 65,
+   "bal": 120,
+   "res": 0.1,
+   "acts": 1,
+   "sz": 1.3,
+   "col": "#9fb4c8",
+   "weak": "armor",
+   "armor": 0.5,
+   "exp": 45,
+   "gold": 30,
+   "drop": "Iron Core",
+   "pat": [
+    {
+     "k": "single",
+     "m": 1.0,
+     "n": "Metal Claw"
+    },
+    {
+     "k": "shield",
+     "who": "self",
+     "v": 0.12,
+     "n": "Armor Shell"
+    }
+   ]
+  },
+  "VoidWisp": {
+   "th": "Void Wisp",
+   "ab": "W",
+   "look": "wisp",
+   "hp": 6500,
+   "atk": 1000,
+   "def": 200,
+   "spd": 110,
+   "bal": 40,
+   "res": 0.1,
+   "acts": 1,
+   "sz": 1.05,
+   "col": "#b06bff",
+   "weak": "multi",
+   "layers": 3,
+   "exp": 40,
+   "gold": 25,
+   "drop": "Distorted Fragment",
+   "pat": [
+    {
+     "k": "single",
+     "m": 1.0,
+     "n": "Void Pulse"
+    },
+    {
+     "k": "aoe",
+     "m": 0.45,
+     "n": "Distortion Field",
+     "deb": [
+      "atkdown",
+      0.15,
+      2
+     ]
+    }
+   ]
+  },
+  "MutantBrute": {
+   "th": "Mutant Brute",
+   "ab": "M",
+   "look": "brute",
+   "hp": 15000,
+   "atk": 1500,
+   "def": 350,
+   "spd": 45,
+   "bal": 80,
+   "res": 0,
+   "acts": 1,
+   "sz": 1.5,
+   "col": "#7ee05a",
+   "weak": "bal",
+   "exp": 55,
+   "gold": 35,
+   "drop": "Mutated Tissue",
+   "pat": [
+    {
+     "k": "single",
+     "m": 1.3,
+     "n": "Heavy Smash"
+    },
+    {
+     "k": "blast",
+     "m": 1.1,
+     "n": "Ground Breaker"
+    }
+   ],
+   "rage": 0.3
+  },
+  "CorruptedSentinel": {
+   "th": "Corrupted Sentinel",
+   "ab": "S",
+   "look": "sentinel",
+   "hp": 9000,
+   "atk": 1000,
+   "def": 400,
+   "spd": 85,
+   "bal": 100,
+   "res": 0.2,
+   "acts": 1,
+   "sz": 1.25,
+   "col": "#4dc4ff",
+   "weak": "interrupt",
+   "exp": 50,
+   "gold": 35,
+   "drop": "Damaged Circuit",
+   "pat": [
+    {
+     "k": "single",
+     "m": 0.9,
+     "n": "Security Strike"
+    },
+    {
+     "k": "charge",
+     "n": "System Shield",
+     "rel": {
+      "k": "shield",
+      "who": "all",
+      "v": 0.2,
+      "n": "System Shield"
+     }
+    }
+   ]
+  },
+  "Ravager": {
+   "th": "Ravager",
+   "ab": "R",
+   "look": "hound",
+   "boss": 1,
+   "hp": 64000,
+   "atk": 1900,
+   "def": 400,
+   "spd": 130,
+   "bal": 220,
+   "res": 0.3,
+   "acts": 1,
+   "sz": 1.9,
+   "col": "#ff4d3d",
+   "weak": "counter",
+   "exp": 600,
+   "gold": 350,
+   "drop": "Advanced Anomaly Core",
+   "pat": [
+    {
+     "k": "single",
+     "m": 1.1,
+     "n": "Predator Claw"
+    },
+    {
+     "k": "single",
+     "m": 1.0,
+     "n": "Hunting Mark",
+     "deb": [
+      "atkdown",
+      0.15,
+      2
+     ]
+    },
+    {
+     "k": "blast",
+     "m": 1.35,
+     "n": "Ravage Break",
+     "cw": 1
+    }
+   ],
+   "phases": [
+    {
+     "at": 0.5,
+     "name": "Berserk Mode",
+     "acts": 2,
+     "atkup": 0.2,
+     "pat": [
+      {
+       "k": "single",
+       "m": 1.15,
+       "n": "Berserk Rush"
+      },
+      {
+       "k": "single",
+       "m": 1.0,
+       "n": "Blood Scent"
+      },
+      {
+       "k": "aoe",
+       "m": 0.7,
+       "n": "Predator Overdrive",
+       "cw": 1
+      }
+     ]
+    }
+   ]
+  },
+  "Executor": {
+   "th": "Executor",
+   "ab": "E",
+   "look": "crawler",
+   "boss": 1,
+   "hp": 45000,
+   "atk": 1350,
+   "def": 650,
+   "spd": 70,
+   "bal": 300,
+   "res": 0.3,
+   "acts": 1,
+   "sz": 1.9,
+   "col": "#c9d6e6",
+   "weak": "armor",
+   "armor": 0.5,
+   "exp": 600,
+   "gold": 350,
+   "drop": "Advanced Anomaly Core",
+   "pat": [
+    {
+     "k": "single",
+     "m": 1.1,
+     "n": "Iron Crusher"
+    },
+    {
+     "k": "aoe",
+     "m": 0.5,
+     "n": "Lockdown Field",
+     "deb": [
+      "atkdown",
+      0.15,
+      2
+     ]
+    },
+    {
+     "k": "shield",
+     "who": "self",
+     "v": 0.08,
+     "n": "Defensive Shell"
+    }
+   ],
+   "phases": [
+    {
+     "at": 0.6,
+     "name": "Execution Mode",
+     "weak": "interrupt",
+     "armor": 0,
+     "acts": 1,
+     "pat": [
+      {
+       "k": "single",
+       "m": 1.25,
+       "n": "Iron Crusher"
+      },
+      {
+       "k": "charge",
+       "n": "Execution Protocol",
+       "rel": {
+        "k": "aoe",
+        "m": 1.2,
+        "n": "Core Cannon",
+        "cw": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "NullGenesis": {
+   "th": "Ω-01 Null Genesis",
+   "ab": "Ω",
+   "look": "genesis",
+   "boss": 1,
+   "hp": 95000,
+   "atk": 1500,
+   "def": 500,
+   "spd": 100,
+   "bal": 400,
+   "res": 0.3,
+   "acts": 2,
+   "sz": 2.0,
+   "col": "#ff3a8c",
+   "weak": "armor",
+   "armor": 0.5,
+   "exp": 1500,
+   "gold": 800,
+   "drop": "Genesis Core",
+   "pat": [
+    {
+     "k": "single",
+     "m": 1.2,
+     "n": "Corrupted Strike"
+    },
+    {
+     "k": "aoe",
+     "m": 0.55,
+     "n": "Data Burst",
+     "deb": [
+      "dot",
+      0.03,
+      2
+     ]
+    },
+    {
+     "k": "shield",
+     "who": "self",
+     "v": 0.06,
+     "n": "Fragment Shield"
+    }
+   ],
+   "phases": [
+    {
+     "at": 0.7,
+     "name": "Phase 2: Adaptation",
+     "weak": "multi",
+     "armor": 0,
+     "layers": 4,
+     "pat": [
+      {
+       "k": "blast",
+       "m": 1.0,
+       "n": "Multi-Limb Assault"
+      },
+      {
+       "k": "single",
+       "m": 1.2,
+       "n": "Corrupted Strike"
+      },
+      {
+       "k": "aoe",
+       "m": 0.55,
+       "n": "Distortion Field",
+       "deb": [
+        "atkdown",
+        0.15,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "at": 0.3,
+     "name": "Phase 3: Genesis Collapse",
+     "weak": "interrupt",
+     "layers": 0,
+     "atkup": 0.15,
+     "pat": [
+      {
+       "k": "single",
+       "m": 1.3,
+       "n": "Genesis Crush"
+      },
+      {
+       "k": "charge",
+       "n": "Reality Collapse",
+       "rel": {
+        "k": "aoe",
+        "m": 1.25,
+        "n": "Reality Collapse",
+        "cw": 1
+       }
+      },
+      {
+       "k": "aoe",
+       "m": 0.5,
+       "n": "Null Energy",
+       "deb": [
+        "dot",
+        0.03,
+        2
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "weak": {
+  "counter": [
+   "สวนกลับ",
+   "Counter Window: หลังมันใช้ท่าใหญ่ จะเปิดช่อง รับดาเมจ +50% และ Balance ×2 จนถึงเทิร์นถัดไปของมัน"
+  ],
+  "armor": [
+   "ทำลายเกราะ",
+   "Armor Break: เกราะลดดาเมจครึ่งหนึ่ง ตีแรง (ตัวคูณ 2 ขึ้นไป) หรือติด DEF↓ เพื่อทำเกราะแตก 2 เทิร์น"
+  ],
+  "multi": [
+   "หลายฮิต",
+   "Multi-Hit: มีชั้นเฟสกันดาเมจ แต่ละฮิตลอกออก 1 ชั้น ตีหลายฮิตให้ชั้นหมดก่อน"
+  ],
+  "bal": [
+   "ทำลายสมดุล",
+   "Balance Break: รับดาเมจ Balance ×1.6 และเมื่อแตกจะเสีย 2 เทิร์น"
+  ],
+  "interrupt": [
+   "ขัดจังหวะ",
+   "Interrupt: ตอนมันชาร์จท่า ให้ใช้ Active หรือ Ultimate ตีเพื่อยกเลิกท่า"
+  ]
+ }
+}

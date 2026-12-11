@@ -1,0 +1,22 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--no-proxy-server"])
+    pg=b.new_page(viewport={"width":1280,"height":800});errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
+    pg.goto("http://localhost:8765/index.html");pg.wait_for_function("window.__nu&&window.__nu.CH()");pg.wait_for_timeout(500)
+    # old save migration test
+    pg.evaluate("localStorage.setItem('nu-save',JSON.stringify({cleared:{'1-1':{r:2}},gold:80,mats:{},lv:{Kael:{lv:1,exp:60},Nyx:{lv:1,exp:60}}}))");pg.reload();pg.wait_for_function("window.__nu&&window.__nu.CH()");pg.wait_for_timeout(400)
+    print('migr',pg.evaluate("JSON.stringify([__nu.SAVE.owned,__nu.SAVE.ticket])"))
+    pg.evaluate("localStorage.clear()");pg.reload();pg.wait_for_function("window.__nu&&window.__nu.CH()");pg.wait_for_timeout(400)
+    pg.screenshot(path="/home/claude/g_hub.png")
+    pg.click(".mis[data-i='0']");pg.click("#stSkip");pg.wait_for_timeout(300);pg.screenshot(path="/home/claude/g_sel.png")
+    pg.evaluate("__nu.speed(4)");pg.click("#go");pg.wait_for_timeout(800);pg.click("#auto")
+    pg.wait_for_selector("#result:not(.hide)",timeout=120000);pg.wait_for_timeout(300);pg.screenshot(path="/home/claude/g_res.png")
+    pg.click("#rNext");pg.click("#stSkip");pg.wait_for_timeout(300)
+    pg.click("[data-p='pQuest']");pg.wait_for_timeout(200);pg.screenshot(path="/home/claude/g_q.png",full_page=True)
+    pg.click("[data-q='m1']");pg.wait_for_timeout(200)
+    pg.click("[data-p='pGacha']");pg.evaluate("__nu.SAVE.ticket=12");pg.click("[data-p='pGacha']")
+    pg.evaluate("document.querySelector('#hnav [data-p=pStory]').click();document.querySelector('#hnav [data-p=pGacha]').click()")
+    pg.screenshot(path="/home/claude/g_ban.png")
+    pg.evaluate("drawHub()");pg.click("#g10");pg.wait_for_timeout(3500);pg.screenshot(path="/home/claude/g_pull.png")
+    pg.click("#pOk");pg.click("#roster");pg.wait_for_timeout(300);pg.screenshot(path="/home/claude/g_roster.png",full_page=True)
+    print(pg.evaluate("JSON.stringify([__nu.SAVE.owned,__nu.SAVE.ticket,__nu.SAVE.pity,__nu.SAVE.mats])"));print(errs);b.close()

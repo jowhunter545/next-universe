@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXT UNIVERSE – บทที่ 1</title>
+<meta name="claude:search" content="NEXT UNIVERSE, a turn-based anime RPG playable in the browser. Story mode Chapter 1 (Silent City) with five missions on a map, short story scenes, and battles against glitch monsters that each have a mechanic weakness such as armor, phase layers, counter windows or interrupts, ending with the three-phase boss Null Genesis. Pick a team of four from fifteen heroes, earn gold, EXP and materials, progress is saved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Kanit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a1a;--panel:#15132b;--line:#2c2850;--ink:#eef0ff;--mute:#9a9cc4;--cyan:#49e0ff;--gold:#ffcc4d;--sr:#d47bff;--r:#6fe3b0;--hp:#4dff9a;--red:#ff4d6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Kanit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Chakra Petch",Kanit,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hub{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+.wallet{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font:700 15px "Chakra Petch"}
+.pill small{font:500 12px Kanit;color:var(--mute);margin-left:4px}
+.btn2{height:44px;padding:0 16px;border-radius:12px;background:#211d40;border:1px solid var(--line);font-weight:700}
+.chap{margin:18px 0 8px;font:700 22px "Chakra Petch"}
+.chap small{display:block;font:400 14px Kanit;color:var(--mute)}
+.path{position:relative;display:grid;gap:14px}
+.mis{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;width:min(720px,100%)}
+.mis:nth-child(even){margin-left:auto}
+.mis .no{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font:700 22px "Chakra Petch";background:radial-gradient(circle at 35% 30%,#2c6cff,#141035 75%);border:2px solid var(--cyan);box-shadow:0 0 18px #49e0ff55}
+.mis.boss .no{background:radial-gradient(circle at 35% 30%,#ff3a8c,#2a0a1c 75%);border-color:#ff3a8c;box-shadow:0 0 18px #ff3a8c66}
+.mis b{font:700 19px "Chakra Petch";display:block}
+.mis .d{color:var(--mute);font-size:13px}
+.mis .st{font:700 13px "Chakra Petch";padding:4px 10px;border-radius:10px;background:#0d2a33;color:var(--cyan);white-space:nowrap}
+.mis.done .st{background:#123320;color:var(--hp)}
+.mis:disabled{opacity:.45;cursor:not-allowed}.mis:disabled .st{background:#2a2a3a;color:var(--mute)}
+.mis:not(:disabled):hover{border-color:var(--cyan)}
+.mats{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;color:#cfd2f5}
+.mats h3{margin:0 0 6px;font:700 16px "Chakra Petch";color:var(--ink)}
+#story{position:fixed;inset:0;z-index:8;background:radial-gradient(ellipse at 30% 40%,#1b1442,#05040d 75%);display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+#story .who{position:absolute;left:max(2%,calc(50% - 560px));bottom:0;height:88%;max-width:60%;object-fit:contain;filter:drop-shadow(0 0 30px #000)}
+#story .tb{position:relative;z-index:1;width:min(900px,96%);margin-bottom:24px;background:#0d0b20ee;border:1px solid #49e0ff66;border-radius:16px;padding:16px 20px 18px;min-height:120px}
+#story .tb b{font:700 20px "Chakra Petch";color:var(--cyan)}
+#story .tb p{margin:6px 0 0;font-size:18px}
+#story .tb.sys{border-color:#ff3a8c88}#story .tb.sys b{color:#ff7ab0}#story .tb.sys p{font-family:"Chakra Petch",Kanit;letter-spacing:.3px}
+#story .nx{position:absolute;right:16px;bottom:10px;font-size:12px;color:var(--mute)}
+#story .skip{position:absolute;top:14px;right:14px;z-index:2}
+#story .mt{position:absolute;top:16px;left:18px;font:700 16px "Chakra Petch";color:var(--mute)}
+.tipbar{top:56px;left:50%;transform:translateX(-50%);width:min(620px,70%);background:#0d0b20e6;border:1px solid #ffd24d88;border-radius:12px;padding:8px 14px;font-size:14px;color:#ffe9a8;cursor:pointer}
+.tipbar b{color:var(--gold);font:700 13px "Chakra Petch";margin-right:6px}
+@media(max-width:700px){.tipbar{top:104px;width:92%}.mis{grid-template-columns:54px minmax(0,1fr);}.mis .no{width:54px;height:54px;font-size:18px}.mis .st{grid-column:2;justify-self:start}}
+.hnav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.hnav button{position:relative;height:44px;padding:0 18px;border-radius:12px;background:#15132b;border:1px solid var(--line);font-weight:700}
+.hnav button.on{background:var(--cyan);color:#071018;border-color:var(--cyan)}
+.dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red)}
+.qsec h3{margin:18px 0 8px;font:700 18px "Chakra Petch"}.qsec h3 small{font:400 13px Kanit;color:var(--mute);margin-left:6px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0}
+.q .bar{height:6px;border-radius:3px;background:#000a;margin-top:6px;overflow:hidden}.q .bar i{display:block;height:100%;background:var(--cyan)}
+.q .rw{font:700 13px "Chakra Petch";color:var(--gold);text-align:right;white-space:nowrap}
+.q button{height:38px;min-width:84px;border-radius:10px;background:var(--gold);color:#1a1200;font-weight:700}
+.q button:disabled{background:#2a2a3a;color:var(--mute);cursor:not-allowed}
+.q.done{opacity:.5}
+.ban{position:relative;overflow:hidden;border-radius:18px;border:1px solid #ffcc4d66;background:linear-gradient(120deg,#1d1440,#3a1440 55%,#0d0b20);padding:18px 20px;min-height:260px;margin-top:14px}
+.ban h2{font-size:28px}.ban p{color:#d9d6ff;margin:6px 0;max-width:52%}
+.ban .imgs{position:absolute;right:0;bottom:0;display:flex;align-items:flex-end;height:100%}
+.ban .imgs img{height:96%;margin-left:-70px;filter:drop-shadow(0 0 18px #000)}
+.ban .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+.ban .acts button{height:52px;padding:0 18px;border-radius:14px;font-weight:700;background:#ffcc4d;color:#1a1200}
+.ban .acts button.alt{background:#211d40;color:var(--ink);border:1px solid var(--line)}
+.ban .acts button:disabled{opacity:.4;cursor:not-allowed}
+.rates{font-size:13px;color:var(--mute);margin-top:10px}
+#pull{position:fixed;inset:0;z-index:9;background:radial-gradient(ellipse at 50% 40%,#2a1650,#05040d 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
+#pull .cards{display:grid;grid-template-columns:repeat(5,minmax(0,150px));gap:10px;width:min(800px,100%)}
+#pull .cards.one{grid-template-columns:minmax(0,220px)}
+.gc{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#15132b;border:2px solid #555;opacity:0;transform:translateY(20px) scale(.9);transition:.35s}
+.gc.in{opacity:1;transform:none}
+.gc img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.gc .lb{position:absolute;inset:auto 0 0;padding:6px 8px;background:linear-gradient(transparent,#000d);font:700 14px "Chakra Petch"}
+.gc .lb small{display:block;font:500 11px Kanit;color:#ffd}
+.gc .tg{position:absolute;top:6px;left:6px;font:700 11px "Chakra Petch";padding:1px 7px;border-radius:6px;background:#000a}
+.gc.SSR{border-color:var(--gold);box-shadow:0 0 22px #ffcc4daa}.gc.SR{border-color:var(--sr);box-shadow:0 0 14px #d47bff88}
+.gc.it{display:grid;place-items:center;text-align:center;font:700 15px "Chakra Petch";color:#cfd2f5;background:radial-gradient(circle,#2a2550,#15132b)}
+#pull .row2{display:flex;gap:10px}#pull .row2 button{height:48px;padding:0 22px;border-radius:12px;background:#211d40;border:1px solid var(--line);font-weight:700}
+#pull .row2 button:first-child{background:var(--cyan);color:#071018;border:0}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:10;background:#0d0b20f2;border:1px solid var(--gold);color:#ffe9a8;padding:10px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 24px #000a}
+.card.no{filter:grayscale(1);opacity:.45}.card.no::after{content:"ยังไม่มี";position:absolute;top:40%;left:0;right:0;text-align:center;font:700 14px "Chakra Petch";color:#fff;text-shadow:0 1px 4px #000}
+.lvup{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lvup button{height:38px;padding:0 14px;border-radius:10px;background:#211d40;border:1px solid var(--line);font-weight:700}
+@media(max-width:700px){#pull .cards{grid-template-columns:repeat(3,minmax(0,1fr))}.ban p{max-width:100%}.ban .imgs{opacity:.35}}
+#result .loot{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#0d0b20;font-size:14px}
+#result .loot div{margin:2px 0}
+#result .row2{flex-wrap:wrap}
+</style>
+<section id="hub">
+  <div class="top">
+    <div><h1>NEXT <span>UNIVERSE</span></h1><p>โหมดเนื้อเรื่อง · ตัวละครเริ่มต้น 15 ตัว</p></div>
+    <div class="wallet" id="wallet"></div>
+  </div>
+  <nav class="hnav" id="hnav"><button data-p="pStory" class="on">เนื้อเรื่อง</button><button data-p="pQuest">ภารกิจ<i id="qDot" class="dot hide"></i></button><button data-p="pGacha">สุ่มตัวละคร</button><button id="roster">ตัวละคร</button></nav>
+  <div id="pStory" class="pnl"><div class="chap" id="chapT"></div>
+  <div class="path" id="path">กำลังโหลด…</div>
+  <div class="mats" id="mats"></div></div>
+  <div id="pQuest" class="pnl hide"></div>
+  <div id="pGacha" class="pnl hide"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn2" id="reset" style="opacity:.7">ลบเซฟเริ่มใหม่</button></div>
+</section>
+<div id="pull" class="hide"><div class="cards" id="pCards"></div><div class="row2"><button id="pOk">ตกลง</button><button id="pSkip">ข้ามแอนิเมชัน</button></div></div>
+<div id="toast" class="hide"></div>
+<div id="story" class="hide"><span class="mt" id="stM"></span><button class="btn2 skip" id="stSkip">ข้าม</button><img class="who" id="stImg" alt=""><div class="tb" id="stBox"><b id="stName"></b><p id="stText"></p><span class="nx">แตะเพื่อไปต่อ ▸</span></div></div>
+<style>
+#select{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;justify-content:space-between;margin-bottom:16px}
+.top h1{font-size:clamp(32px,5vw,48px);letter-spacing:.5px}
+.top h1 span{color:var(--cyan)}
+.top p{margin:4px 0 0;color:var(--mute)}
+.team{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slot{width:56px;height:56px;border-radius:10px;border:1px dashed var(--line);background:var(--panel) center/cover;flex:none}
+.go{background:var(--cyan);color:#071018;font-weight:700;padding:0 22px;height:56px;border-radius:12px;font-size:18px}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{position:relative;text-align:left;border-radius:14px;overflow:hidden;background:var(--panel);border:2px solid transparent;transition:transform .15s}
+.card img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.card .meta{padding:6px 10px 9px}
+.card b{display:block;font-size:17px;font-family:"Chakra Petch",Kanit}
+.card small{color:var(--mute);font-size:13px}
+.card .rar{position:absolute;top:6px;right:6px;font:700 13px "Chakra Petch";padding:1px 8px;border-radius:6px;background:#0009}
+.card.on{border-color:var(--cyan);transform:translateY(-3px)}
+.card .pick{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;background:var(--cyan);color:#071018;font:700 15px/26px "Chakra Petch";text-align:center}
+.info{margin-top:16px;background:var(--panel);border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+.info h2{font-size:22px;margin-bottom:6px}
+.info ul{margin:0;padding-left:18px;color:#cfd2f5}
+.inf{display:flex;gap:18px;flex-wrap:wrap}.inf>div:last-child{flex:1 1 300px}
+.spin{width:170px;text-align:center}.spin img{height:300px;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 10px #000a)}
+.spinb{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute)}.spinb button{width:44px;height:36px;border-radius:9px;background:#211d40;border:1px solid var(--line)}
+.ic4{list-style:none;padding:0!important}.ic4 li{display:flex;gap:10px;align-items:center}.ic4 img{width:44px;height:44px;border-radius:9px;flex:none}
+.info li{margin:3px 0}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+</style>
+<section id="select" class="hide">
+  <div class="top">
+    <div>
+      <button class="btn2" id="back" style="margin-bottom:8px">◀ แผนที่</button>
+      <h1 id="selT">เลือกทีม</h1>
+      <p id="selS">เลือก 4 ตัว</p>
+    </div>
+    <div class="team"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><button class="go" id="go">ออกรบ</button></div>
+  </div>
+  <div class="grid" id="grid">กำลังโหลดตัวละคร…</div>
+  <div class="info" id="info"></div>
+  <p class="note">ภาพตัวละครตัดมาจากภาพ Skill Showcase ของแต่ละตัว ส่วนศัตรูเป็นภาพวาดแทนชั่วคราวจนกว่าจะมีภาพจริง · ศัตรูและเนื้อเรื่องบทที่ 1 อิงจากเอกสาร Handoff V2</p>
+</section>
+
+<style>
+#battle{padding:0}
+.stage{position:relative;width:100%;max-width:1400px;margin:0 auto;overflow:hidden;background:#06050f;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;z-index:2}
+.tl{top:10px;left:12px;font:700 18px "Chakra Petch";text-shadow:0 2px 4px #000}
+.tl small{display:block;color:var(--mute);font:500 13px Kanit}
+.tr{top:10px;right:12px;display:flex;gap:6px}
+.tr button{height:38px;min-width:38px;padding:0 10px;border-radius:19px;background:#0d0b20cc;border:1px solid #ffffff2a;font:700 13px "Chakra Petch"}
+.tr button.on{border-color:var(--gold);color:var(--gold)}
+.order{top:62px;left:10px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.order div{width:46px;height:46px;border-radius:9px;background:#1a1636 center 8%/170% no-repeat;border:2px solid #49e0ff88;position:relative;box-shadow:0 2px 6px #0008}
+.order .e{border-color:#ff4d6acc;background:#3a1020;font:700 15px/42px "Chakra Petch";text-align:center;color:#ffb3c0}
+.order div:first-child{width:58px;height:58px;border-color:var(--gold);box-shadow:0 0 12px #ffcc4d88}
+.order div:first-child::after{content:"ตอนนี้";position:absolute;left:62px;top:18px;font:500 12px Kanit;color:var(--gold);white-space:nowrap;text-shadow:0 1px 3px #000}
+.order .e:first-child{line-height:54px}
+.bust{left:0;bottom:0;width:min(30%,330px);height:52%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(0deg,#000 85%,transparent);mask-composite:intersect;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.bust img{position:absolute;left:46%;top:2%;height:205%;transform:translateX(-50%);filter:drop-shadow(0 0 14px #000)}
+.bust img.hi{top:auto;bottom:0;height:100%;left:40%}
+.aname{left:min(20%,230px);bottom:12px;width:min(36%,320px);pointer-events:none}
+.aname b{font:700 19px "Chakra Petch";text-shadow:0 2px 4px #000;display:flex;gap:8px;align-items:baseline}
+.aname b small{font:500 12px Kanit;color:var(--mute)}
+.hpb{height:9px;border-radius:5px;background:#000a;border:1px solid #ffffff33;overflow:hidden;margin-top:3px}
+.hpb i{display:block;height:100%;background:linear-gradient(90deg,#2ee67a,#8dff9e);transition:width .25s}
+.enb i{background:linear-gradient(90deg,#ff9d2e,#ffd54d)}
+.aname .n{font:500 11px "Chakra Petch";color:#cfd3ff;text-shadow:0 1px 2px #000}
+.skills{right:12px;bottom:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.sp{display:flex;gap:4px;align-items:center}
+.sp i{width:15px;height:15px;transform:rotate(45deg);border:2px solid #7fe7ff;background:#0d2a3399;display:block}
+.sp i.f{background:#49e0ff;box-shadow:0 0 8px #49e0ff}
+.sk{display:flex;gap:10px;align-items:flex-end}
+.sb{position:relative;width:62px;text-align:center;font:500 11px/1.2 Kanit;color:#dfe2ff;text-shadow:0 1px 2px #000}
+.sb .ic{display:block;width:62px;height:62px;border-radius:14px;border:2px solid #ffffff55;background:radial-gradient(circle at 35% 30%,var(--c),#1a1230 75%);box-shadow:0 3px 10px #000a;transition:transform .1s}
+.sb .ic svg{width:60%;height:60%;margin:20%;fill:#fff;filter:drop-shadow(0 0 4px var(--c))}
+.sb:not(:disabled):active .ic{transform:scale(.92)}
+.sb:disabled{opacity:.4;cursor:not-allowed}
+.sb .cost{position:absolute;right:-4px;top:-6px;background:#0d2a33;border:1px solid #49e0ff;color:#7fe7ff;font:700 11px/16px "Chakra Petch";padding:0 5px;border-radius:8px}
+.sb span{display:block;margin-top:3px;max-width:76px;margin-inline:-7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ub{width:96px;height:96px;border-radius:50%;position:relative;padding:5px;background:conic-gradient(var(--gold) calc(var(--p)*1%),#ffffff22 0);box-shadow:0 0 0 2px #000a}
+.ub .in{display:block;width:100%;height:100%;border-radius:50%;background:#140f26 center 12%/190% no-repeat;border:2px solid #000}
+.ub b{position:absolute;inset:auto 0 -4px;font:700 12px "Chakra Petch";color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
+.ub.ready{animation:glow .8s infinite alternate}
+.ub.ready b{color:var(--gold)}
+.ub:disabled{cursor:not-allowed}
+@keyframes glow{from{box-shadow:0 0 6px #ffcc4d}to{box-shadow:0 0 26px #ffcc4d,0 0 50px #ff9d2e88}}
+.log{top:12px;left:50%;transform:translateX(-50%);font-size:14px;color:#e6e8ff;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+.hint{left:50%;bottom:8px;transform:translateX(-50%);font-size:12px;color:#aab0e0cc;pointer-events:none;white-space:nowrap}
+.cut{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;overflow:hidden;z-index:4}
+.cut .band{position:absolute;left:-10%;right:-10%;top:28%;height:44%;transform:skewY(-6deg);background:linear-gradient(90deg,#000d,var(--c) 45%,#000d);animation:band .9s ease-out both}
+.cut img.hi{height:115%;top:-6%}
+.cut img{position:absolute;height:170%;top:-4%;left:4%;animation:slide .9s ease-out both;filter:drop-shadow(0 0 20px var(--c))}
+.cut h2{position:absolute;right:6%;top:41%;font-size:clamp(22px,4.6vw,56px);color:#fff;text-shadow:0 0 18px var(--c),0 3px 0 #000;animation:slide2 .9s ease-out both;text-align:right}
+.cut h2 small{display:block;font:500 clamp(12px,1.6vw,17px) Kanit;opacity:.85}
+@keyframes band{0%{transform:skewY(-6deg) scaleY(0)}20%{transform:skewY(-6deg) scaleY(1)}85%{opacity:1}100%{opacity:0}}
+@keyframes slide{0%{transform:translateX(-60%);opacity:0}25%{transform:none;opacity:1}85%{opacity:1}100%{transform:translateX(8%);opacity:0}}
+@keyframes slide2{0%{transform:translateX(40%);opacity:0}30%{transform:none;opacity:1}85%{opacity:1}100%{opacity:0}}
+@media(max-height:520px){.hint{display:none}}
+@media(max-width:700px){.sb,.sb .ic{width:54px}.sb .ic{height:54px}.ub{width:84px;height:84px}.order{top:56px;left:12px;right:12px;flex-direction:row;align-items:center}.order div{width:36px;height:36px}.order div:first-child{width:44px;height:44px}.order div:first-child::after{display:none}.order .e{line-height:32px}.order .e:first-child{line-height:40px}.bust{height:34%;width:46%}.aname{left:12px;right:12px;width:auto;bottom:calc(34% + 6px)}.skills{bottom:14px}.aname b{font-size:16px}.tl{font-size:15px}.hint{display:none}.log{top:auto;bottom:calc(34% + 64px);left:12px;transform:none;max-width:90%}}
+#result{position:fixed;inset:0;background:#05040dcc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+#result .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(520px,100%)}
+#result h2{font-size:40px;margin-bottom:4px}
+#result .rows div{display:grid;grid-template-columns:90px minmax(0,1fr) 60px;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+#result .rows i{display:block;height:10px;border-radius:5px;background:var(--cyan)}
+#result .row2{display:flex;gap:8px;margin-top:14px}
+#result .row2 button{flex:1;height:48px;border-radius:12px;background:#211d40;border:1px solid var(--line);font-weight:700}
+#result .row2 button:first-child{background:var(--cyan);color:#071018;border:0}
+</style>
+<section id="battle" class="hide">
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="ov tl" id="wave"></div>
+    <div class="ov log" id="log"></div>
+    <div class="ov tr"><button id="auto">AUTO</button><button id="fast">×1</button><button id="snd">เสียง</button><button id="quit" aria-label="ออก">✕</button></div>
+    <div class="ov order" id="order"></div>
+    <div class="ov tipbar hide" id="tip"></div>
+    <div class="ov bust"><img id="bustImg" alt=""></div>
+    <div class="ov aname" id="aname"></div>
+    <div class="ov skills">
+      <div class="sp" id="sp"></div>
+      <div class="sk">
+        <button class="sb" id="bBasic"><i class="ic"><svg viewBox="0 0 24 24"><path d="M20.5 2 22 3.5 9.6 15.9l1.8 1.8-1.4 1.4-1.8-1.8-3.4 3.4-1.4-1.4 3.4-3.4-1.8-1.8 1.4-1.4 1.8 1.8Z"/></svg></i><span>Basic</span></button>
+        <button class="sb" id="bActive"><i class="ic"><svg viewBox="0 0 24 24"><path d="m12 1 2.6 7.4L22 9l-6 5 2 8-6-4.5L6 22l2-8-6-5 7.4-.6Z"/></svg></i><b class="cost">1 SP</b><span>Active</span></button>
+        <button class="ub" id="bUlt" style="--p:0"><i class="in" id="ultImg"></i><b>ULT</b></button>
+      </div>
+    </div>
+    <div class="ov hint">แตะศัตรูเพื่อเลือกเป้า · Ultimate กดได้ทุกเมื่อ (ปุ่มกลมหรือแตะตัวละครที่เรืองแสง)</div>
+    <div class="cut hide" id="cut"><div class="band"></div><img alt=""><h2></h2></div>
+  </div>
+</section>
+<div id="result" class="hide"><div class="box"><h2 id="rTitle"></h2><p id="rSub" style="color:var(--mute);margin:0 0 10px"></p><div class="loot" id="rLoot"></div><div class="rows" id="rRows"></div><div class="row2" id="rBtns"></div></div></div>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script src="js/kits.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/meta.js"></script>
+</body>
+</html>

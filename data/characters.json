@@ -1,0 +1,680 @@
+{
+ "Kael": {
+  "r": "SR",
+  "cls": "Randomizer",
+  "role": "Versatile DPS",
+  "weapon": "Random Gear",
+  "c": "#60d7ff",
+  "prio": true,
+  "st": {
+   "hp": 9200,
+   "atk": 1250,
+   "def": 480,
+   "spd": 104,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 3
+  },
+  "sk": [
+   {
+    "n": "Lucky Strike",
+    "d": "สุ่มอาวุธโจมตี: ดาบ 110% / ปืน 90% CRIT +20% / เวท 100% +5 Energy"
+   },
+   {
+    "n": "Randomizer Burst",
+    "d": "สุ่มเรียกอาวุธ 3 ชิ้นโจมตีต่อเนื่อง ชิ้นละ 80–110%"
+   },
+   {
+    "n": "Lucky Probability",
+    "d": "หลังใช้ Active หรือ Ultimate มีโอกาส 40% ได้ ATK +15% / ฟื้น HP 8% / Energy +15"
+   },
+   {
+    "n": "Random Ultimate",
+    "d": "เปิดหีบโชคชะตา สุ่ม 6 ครั้ง: เดี่ยว 90% หรือ AoE 50%"
+   }
+  ],
+  "p": {
+   "luck": 0.4
+  }
+ },
+ "Veyra": {
+  "r": "SR",
+  "cls": "Ranger",
+  "role": "Ranged DPS",
+  "weapon": "Sniper Rifle",
+  "c": "#e9ff60",
+  "prio": true,
+  "st": {
+   "hp": 8000,
+   "atk": 1300,
+   "def": 400,
+   "spd": 106,
+   "cr": 0.15,
+   "cd": 0.6,
+   "eva": 0,
+   "aggro": 2
+  },
+  "sk": [
+   {
+    "n": "Precision Shot",
+    "d": "ยิงเดี่ยว 100%"
+   },
+   {
+    "n": "Piercing Shot",
+    "d": "ยิงเจาะเกราะ 210% และตัวถัดไป 105% ลด DEF 15% 2 เทิร์น"
+   },
+   {
+    "n": "Focus",
+    "d": "ถ้าไม่โดนโจมตีตั้งแต่เทิร์นก่อน การโจมตีถัดไป CRIT +25% และ CRIT DMG +30%"
+   },
+   {
+    "n": "Final Shot",
+    "d": "เล็งทุกเป้า AoE 240% และมีโอกาส 50% ทำให้หยุดนิ่ง (Bind) 1 เทิร์น"
+   }
+  ],
+  "p": {
+   "b": 1.0,
+   "a": 2.1,
+   "a2": 1.05,
+   "def": 0.15,
+   "fcr": 0.25,
+   "fcd": 0.3,
+   "u": 2.4,
+   "bind": 0.5
+  }
+ },
+ "Biozen": {
+  "r": "SSR",
+  "cls": "Scientist",
+  "role": "Support / Debuff",
+  "weapon": "Chemical Device",
+  "c": "#a2ff60",
+  "prio": false,
+  "st": {
+   "hp": 9500,
+   "atk": 1080,
+   "def": 480,
+   "spd": 104,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 3
+  },
+  "sk": [
+   {
+    "n": "Chemical Shot",
+    "d": "ยิงสารเคมี 95%"
+   },
+   {
+    "n": "Bio Contamination",
+    "d": "สารปนเปื้อน AoE 110% ลด DEF 12% และความต้านทาน 20% 2 เทิร์น"
+   },
+   {
+    "n": "Research Insight",
+    "d": "เมื่อใช้สกิล ทั้งทีมได้ ATK +12% 2 เทิร์น และ Biozen ฟื้น HP 8%"
+   },
+   {
+    "n": "Genetic Override",
+    "d": "AoE 230% ลด DEF 25% และความต้านทาน 30% 2 เทิร์น"
+   }
+  ],
+  "p": {
+   "b": 0.95,
+   "a": 1.1,
+   "adef": 0.12,
+   "ares": 0.2,
+   "tatk": 0.12,
+   "heal": 0.08,
+   "u": 2.3,
+   "udef": 0.25,
+   "ures": 0.3
+  }
+ },
+ "Rinael": {
+  "r": "SR",
+  "cls": "Hero",
+  "role": "Combo DPS",
+  "weapon": "Spear",
+  "c": "#ff60af",
+  "prio": false,
+  "st": {
+   "hp": 8500,
+   "atk": 1200,
+   "def": 420,
+   "spd": 118,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0.1,
+   "aggro": 3
+  },
+  "sk": [
+   {
+    "n": "Swift Spear",
+    "d": "แทงหอกรวดเร็ว 130%"
+   },
+   {
+    "n": "Bunny Rush",
+    "d": "พุ่งแทง 300% แล้วพลิกศัตรูไปท้ายคิว (Delay)"
+   },
+   {
+    "n": "Miracle Bond",
+    "d": "เมื่อใช้สกิล ได้ SPD +15 2 เทิร์น และฟื้น HP 6%"
+   },
+   {
+    "n": "Moonlit Ascension",
+    "d": "AoE 7×42% แล้วเข้าสู่ Moonlight Form 2 เทิร์น: ATK +25% และ Basic เป็น Blast"
+   }
+  ],
+  "p": {
+   "b": 1.3,
+   "a": 3.0,
+   "spd": 15,
+   "heal": 0.06,
+   "u": 0.42,
+   "moon": 0.25
+  }
+ },
+ "Dargan": {
+  "r": "SSR",
+  "cls": "Warrior",
+  "role": "Tank / DPS",
+  "weapon": "Greatsword",
+  "c": "#ff6060",
+  "prio": true,
+  "st": {
+   "hp": 11500,
+   "atk": 1300,
+   "def": 560,
+   "spd": 94,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 5
+  },
+  "sk": [
+   {
+    "n": "Brutal Slash",
+    "d": "ฟันดาบยักษ์ 110%"
+   },
+   {
+    "n": "Blood Rage",
+    "d": "ฟัน 220% และเพิ่ม ATK ตัวเอง 25% 2 เทิร์น"
+   },
+   {
+    "n": "Unyielding Will",
+    "d": "HP ต่ำกว่า 40% ครั้งแรกในเวฟ ได้โล่ 25% HP; ขณะ HP < 50% DEF +20% และต้านสถานะ +30%"
+   },
+   {
+    "n": "Dominion's Wrath",
+    "d": "ฟัน 400% ตัวข้าง 150% และมีโอกาส 70% ทำให้อัมพาต (Bind)"
+   }
+  ],
+  "p": {
+   "b": 1.1,
+   "a": 2.2,
+   "aatk": 0.25,
+   "shield": 0.25,
+   "def": 0.2,
+   "res": 0.3,
+   "u": 4.0,
+   "u2": 1.5,
+   "bind": 0.7
+  }
+ },
+ "Kairo": {
+  "r": "SR",
+  "cls": "Fighter",
+  "role": "Fighter",
+  "weapon": "Fist / Martial Arts",
+  "c": "#6060ff",
+  "prio": false,
+  "st": {
+   "hp": 9500,
+   "atk": 1200,
+   "def": 500,
+   "spd": 110,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 4
+  },
+  "sk": [
+   {
+    "n": "Straight Punch",
+    "d": "หมัดตรง 2×55%"
+   },
+   {
+    "n": "Rising Uppercut",
+    "d": "อัปเปอร์คัต 230% ยกเป้าขึ้น (Delay) และลด Balance สูง"
+   },
+   {
+    "n": "Fighting Spirit",
+    "d": "ตีโดนแต่ละฮิตได้ Spirit (สูงสุด 10): ATK +3% และ SPD +1 ต่อชั้น"
+   },
+   {
+    "n": "Eternal Combo",
+    "d": "ชุดหมัด 12×38% แล้วปิดด้วย AoE 100%"
+   }
+  ],
+  "p": {
+   "b": 0.55,
+   "a": 2.3,
+   "spirit": 0.03,
+   "u": 0.38,
+   "u2": 1.0
+  }
+ },
+ "Azhara": {
+  "r": "SSR",
+  "cls": "Key Master",
+  "role": "Support / Debuffer",
+  "weapon": "Keyblade",
+  "c": "#d460ff",
+  "prio": false,
+  "st": {
+   "hp": 8800,
+   "atk": 1150,
+   "def": 440,
+   "spd": 112,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 2
+  },
+  "sk": [
+   {
+    "n": "Key Slash",
+    "d": "ฟันด้วยคีย์เบลด 100%"
+   },
+   {
+    "n": "Lockdown",
+    "d": "วงเวทตรึง 260% ลด SPD 15 และ DEF 20% 2 เทิร์น"
+   },
+   {
+    "n": "Timekeeper",
+    "d": "ใช้สกิลสะสมเวลา ครบ 3 ครั้ง ทีมได้ +1 SP"
+   },
+   {
+    "n": "Eternal Key",
+    "d": "AoE 280% Vulnerable +10% และมีโอกาส 75% ถูกล็อก (Bind)"
+   }
+  ],
+  "p": {
+   "b": 1.0,
+   "a": 2.6,
+   "aspd": 15,
+   "adef": 0.2,
+   "u": 2.8,
+   "vuln": 0.1,
+   "bind": 0.75
+  }
+ },
+ "Bombo": {
+  "r": "SR",
+  "cls": "Monster",
+  "role": "AoE / Debuff",
+  "weapon": "Bomb",
+  "c": "#ffa060",
+  "prio": false,
+  "st": {
+   "hp": 11500,
+   "atk": 1150,
+   "def": 600,
+   "spd": 92,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 4
+  },
+  "sk": [
+   {
+    "n": "Bomb Throw",
+    "d": "โยนระเบิด Blast 100% ตัวข้าง 50%"
+   },
+   {
+    "n": "Explosive Chain",
+    "d": "ระเบิดหลายลูก AoE 135% ลด DEF 15% 2 เทิร์น"
+   },
+   {
+    "n": "Self-Destruct",
+    "d": "เมื่อถูกโจมตี 25% ระเบิดตัวเอง AoE 60% และฟื้น HP 8%"
+   },
+   {
+    "n": "Big Bang",
+    "d": "ระเบิดครั้งใหญ่ AoE 320%"
+   }
+  ],
+  "p": {
+   "b": 1.0,
+   "a": 1.35,
+   "adef": 0.15,
+   "sd": 0.25,
+   "sdm": 0.6,
+   "sdh": 0.08,
+   "u": 3.2
+  }
+ },
+ "Graviss": {
+  "r": "SR",
+  "cls": "Field Architect",
+  "role": "Field Control / Support",
+  "weapon": "Force Tape (Cassette)",
+  "c": "#ff60ef",
+  "prio": false,
+  "st": {
+   "hp": 9000,
+   "atk": 1050,
+   "def": 480,
+   "spd": 108,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 2
+  },
+  "sk": [
+   {
+    "n": "Tape Strike",
+    "d": "ขว้างตลับพลังงาน 90%"
+   },
+   {
+    "n": "Force Field",
+    "d": "AoE 100% และสร้างสนามพลัง +1 ชั้น (สูงสุด 3): ศัตรู SPD −8 และทีมรับดาเมจ −8% ต่อชั้น"
+   },
+   {
+    "n": "Layer Stack",
+    "d": "ทุกชั้นของสนาม ทีมได้ DEF +8% และดาเมจ +7%"
+   },
+   {
+    "n": "Layer Overdrive",
+    "d": "สนามเต็ม 3 ชั้น AoE 190% ฟื้น HP ทีม 12% DEF +30% 2 เทิร์น และมีโอกาส 50% ล็อกศัตรู"
+   }
+  ],
+  "p": {
+   "b": 0.9,
+   "a": 1.0,
+   "slow": 8,
+   "dr": 0.08,
+   "def": 0.08,
+   "dmg": 0.07,
+   "u": 1.9,
+   "heal": 0.12,
+   "udef": 0.3,
+   "bind": 0.5
+  }
+ },
+ "Umbrix": {
+  "r": "SR",
+  "cls": "Shadow Saboteur",
+  "role": "Debuffer / Utility",
+  "weapon": "Flashlight / Chopsticks",
+  "c": "#60fff1",
+  "prio": false,
+  "st": {
+   "hp": 8500,
+   "atk": 1150,
+   "def": 420,
+   "spd": 114,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 3
+  },
+  "sk": [
+   {
+    "n": "Chopstick Strike",
+    "d": "ตะเกียบโจมตีจุดสำคัญ 110%"
+   },
+   {
+    "n": "Weapon Breaker",
+    "d": "ทำลายอาวุธ 290% ลด ATK 25% 2 เทิร์น และลด Balance สูง"
+   },
+   {
+    "n": "Weapon Saboteur",
+    "d": "โจมตีศัตรูที่ใช้อาวุธ 35% ลด ATK 10% และลด Balance เพิ่ม 50%"
+   },
+   {
+    "n": "Blackout Execution",
+    "d": "ความมืดคลุมสนาม: Blind ทุกตัว (80%) AoE 3×95% และลด ATK 30%"
+   }
+  ],
+  "p": {
+   "b": 1.1,
+   "a": 2.9,
+   "aatk": 0.25,
+   "sab": 0.35,
+   "satk": 0.1,
+   "u": 0.95,
+   "uatk": 0.3,
+   "blind": 0.8
+  }
+ },
+ "Riven": {
+  "r": "SR",
+  "cls": "Chain Master",
+  "role": "Control / Breaker",
+  "weapon": "Chain Blade",
+  "c": "#609aff",
+  "prio": false,
+  "st": {
+   "hp": 9000,
+   "atk": 1200,
+   "def": 460,
+   "spd": 110,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 3
+  },
+  "sk": [
+   {
+    "n": "Chain Slash",
+    "d": "ฟาดโซ่ 110%"
+   },
+   {
+    "n": "Binding Chain",
+    "d": "โซ่พันธนาการ 250% ติด Bound 2 เทิร์น (SPD −20)"
+   },
+   {
+    "n": "Chain Tension",
+    "d": "โจมตีเป้าที่ติด Bound ได้ดาเมจ +35% และลด Balance +50%"
+   },
+   {
+    "n": "Chain Dominion",
+    "d": "โซ่คลุมสนาม AoE 270% ติด Bound ทุกตัว ลด Balance หนัก และมีโอกาส 50% ทำให้ขยับไม่ได้"
+   }
+  ],
+  "p": {
+   "b": 1.1,
+   "a": 2.5,
+   "slow": 20,
+   "bonus": 0.35,
+   "bal": 0.5,
+   "u": 2.7,
+   "bind": 0.5
+  }
+ },
+ "Elys": {
+  "r": "SSR",
+  "cls": "Arcanist",
+  "role": "Magic DPS / Control",
+  "weapon": "Grimoire (Magic Book)",
+  "c": "#9a60ff",
+  "prio": true,
+  "st": {
+   "hp": 8200,
+   "atk": 1360,
+   "def": 400,
+   "spd": 102,
+   "cr": 0.15,
+   "cd": 0.6,
+   "eva": 0,
+   "aggro": 2
+  },
+  "sk": [
+   {
+    "n": "Arcane Bolt",
+    "d": "ลำแสงเวท 100%"
+   },
+   {
+    "n": "Gravity Singularity",
+    "d": "หลุมแรงดึงดูด AoE 110% ดาเมจต่อเนื่อง 30% ATK/เทิร์น 2 เทิร์น และ SPD −10"
+   },
+   {
+    "n": "Arcane Insight",
+    "d": "CRIT +15% และเมื่อใช้สกิล 50% ลดความต้านทานศัตรู 20%"
+   },
+   {
+    "n": "Celestial Collapse",
+    "d": "เสาพลังเวท 6×60% แล้ว AoE 150% มีโอกาส 35% มึนงง (Bind)"
+   }
+  ],
+  "p": {
+   "b": 1.0,
+   "a": 1.1,
+   "dot": 0.3,
+   "slow": 10,
+   "res": 0.2,
+   "u": 0.6,
+   "u2": 1.5,
+   "bind": 0.35
+  }
+ },
+ "Mira": {
+  "r": "SR",
+  "cls": "Dual Blader",
+  "role": "Agile DPS / Combo",
+  "weapon": "Dual Swords",
+  "c": "#60ff6e",
+  "prio": true,
+  "st": {
+   "hp": 8800,
+   "atk": 1250,
+   "def": 430,
+   "spd": 120,
+   "cr": 0.1,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 3
+  },
+  "sk": [
+   {
+    "n": "Twin Slash",
+    "d": "ฟันดาบคู่ 2×55%"
+   },
+   {
+    "n": "Blade Dance",
+    "d": "ฟันต่อเนื่อง 6×40% ได้ Rhythm +3"
+   },
+   {
+    "n": "Swift Rhythm",
+    "d": "ตีโดนแต่ละฮิตได้ Rhythm (สูงสุด 10): SPD +1 และดาเมจ +3% ต่อชั้น"
+   },
+   {
+    "n": "Phantom Blades",
+    "d": "เงาดาบฟันทุกตัว 8×30% ใช้ Rhythm ทั้งหมด +5% ต่อชั้น แล้วรีเซ็ต"
+   }
+  ],
+  "p": {
+   "b": 0.55,
+   "a": 0.4,
+   "rh": 0.03,
+   "u": 0.3,
+   "urh": 0.05
+  }
+ },
+ "Toran": {
+  "r": "SR",
+  "cls": "Guardian",
+  "role": "Tank / Protector",
+  "weapon": "Shield / Gauntlet",
+  "c": "#ffd760",
+  "prio": false,
+  "st": {
+   "hp": 13000,
+   "atk": 950,
+   "def": 700,
+   "spd": 96,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 6
+  },
+  "sk": [
+   {
+    "n": "Shield Bash",
+    "d": "ฟาดโล่ 120% มีโอกาส 20% ทำให้ชะงัก (Bind)"
+   },
+   {
+    "n": "Fortress Guard",
+    "d": "โล่ให้ทั้งทีม 8% HP + 100% DEF ลดดาเมจที่ได้รับ 10% และยั่วยุศัตรู 2 เทิร์น"
+   },
+   {
+    "n": "Indomitable Will",
+    "d": "เมื่อโดนโจมตี DEF +6% (สูงสุด 30%) และฟื้น HP 2%"
+   },
+   {
+    "n": "Iron Bastion",
+    "d": "กระแทกพื้น AoE 240% ลด Balance หนัก และโล่ทั้งทีม 15% HP + 150% DEF"
+   }
+  ],
+  "p": {
+   "b": 1.2,
+   "bind": 0.2,
+   "sh": 0.08,
+   "shd": 1.0,
+   "dr": 0.1,
+   "def": 0.06,
+   "heal": 0.02,
+   "u": 2.4,
+   "ush": 0.15,
+   "ushd": 1.5
+  }
+ },
+ "Nyx": {
+  "r": "SSR",
+  "cls": "Field Medic",
+  "role": "Healer / Support",
+  "weapon": "Medical Injector",
+  "c": "#60ffaf",
+  "prio": false,
+  "st": {
+   "hp": 10000,
+   "atk": 1000,
+   "def": 500,
+   "spd": 106,
+   "cr": 0.05,
+   "cd": 0.5,
+   "eva": 0,
+   "aggro": 2
+  },
+  "sk": [
+   {
+    "n": "Vital Injection",
+    "d": "ฉีดสารกระตุ้น 80%"
+   },
+   {
+    "n": "Recovery Field",
+    "d": "ฟื้น HP ทั้งทีม 50% ATK + 6% HP ต่อเนื่องอีก 2 เทิร์น และล้างสถานะผิดปกติ 1 อย่าง"
+   },
+   {
+    "n": "Revitalization",
+    "d": "เพื่อนที่ได้รับการฟื้นฟู DEF +15% และต้านสถานะ +20% 2 เทิร์น"
+   },
+   {
+    "n": "Life Protocol",
+    "d": "ฟื้น HP ทั้งทีม 100% ATK + 15% HP ล้างสถานะทั้งหมด และบาเรีย 10% HP"
+   }
+  ],
+  "p": {
+   "b": 0.8,
+   "ha": 0.5,
+   "hp": 0.06,
+   "def": 0.15,
+   "res": 0.2,
+   "ua": 1.0,
+   "uhp": 0.15,
+   "ush": 0.1
+  }
+ }
+}
