@@ -12,17 +12,29 @@ import {FXAAPass} from 'three/addons/postprocessing/FXAAPass.js';
 const $=id=>document.getElementById(id);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
-let Q='high';try{Q=localStorage.getItem('nu3d_q')||'high'}catch(e){}
+/* phones get the light setting unless the player chose otherwise: a full-quality city can run a phone's GPU out of memory (black screen) */
+const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+let Q=MOBILE?'low':'high';try{Q=localStorage.getItem('nu3d_q')||Q}catch(e){}
 const HIGH=Q==='high';
+/* if 3D cannot run here, fall back to the 2D lobby so the game never sits on a black screen */
+let FELL=false;
+function fallback2D(why){if(FELL)return;FELL=true;try{$('cityC').style.display='none';$('cityLoad').style.display='none';$('cHud').style.display='none';$('cTags').style.display='none';$('legacyHub').hidden=false;
+  const msg='เปิดเมือง 3D ไม่ได้บนเครื่องนี้ ('+why+') ใช้ล็อบบี้แบบ 2D แทน';
+  if(!$('hub').classList.contains('hide')){try{drawHub()}catch(e){}toast(msg)}
+  else{const iv=setInterval(()=>{if(!$('hub').classList.contains('hide')){clearInterval(iv);toast(msg)}},500)}}catch(e){console.error(e)}}
+window.cityFallback2D=fallback2D;
+$('cityLoad2D')&&($('cityLoad2D').onclick=()=>fallback2D('เลือกเอง'));
 
 /* ---------- renderer ---------- */
 const cv=$('cityC');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(HIGH?1.75:1.15,devicePixelRatio));R.outputColorSpace=THREE.SRGBColorSpace;
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:HIGH?'high-performance':'default'})}catch(e){fallback2D('WebGL ใช้ไม่ได้');throw e}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback2D('หน่วยความจำการ์ดจอไม่พอ')});
+R.setPixelRatio(Math.min(HIGH?1.75:1,devicePixelRatio));R.outputColorSpace=THREE.SRGBColorSpace;
 R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=HIGH;R.shadowMap.type=THREE.PCFShadowMap;
 const S=new THREE.Scene();S.fog=new THREE.Fog(0x1c1638,30,95);
 const cam=new THREE.PerspectiveCamera(50,1,.1,400);
-const composer=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:HIGH?4:0}));
+const HDR=R.extensions.has('EXT_color_buffer_half_float')||R.extensions.has('EXT_color_buffer_float');
+const composer=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:HDR?THREE.HalfFloatType:THREE.UnsignedByteType,samples:HIGH&&HDR?4:0}));
 composer.addPass(new RenderPass(S,cam));
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),HIGH?.5:.4,.5,1);composer.addPass(bloom);
 composer.addPass(new OutputPass());if(!HIGH)composer.addPass(new FXAAPass());
@@ -60,7 +72,7 @@ const box=(w,h,d,m,p,parent,ol=1.4)=>{const b=new THREE.Mesh(new THREE.BoxGeomet
 /* ---------- lights & sky ---------- */
 S.add(new THREE.HemisphereLight(0x8c82e8,0x241838,.95));
 const moon=new THREE.DirectionalLight(0xe8e0ff,1.9);moon.position.set(-8,22,14);S.add(moon,moon.target);
-moon.castShadow=HIGH;Object.assign(moon.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:70});moon.shadow.mapSize.set(2048,2048);moon.shadow.bias=-.0005;moon.shadow.normalBias=.03;
+moon.castShadow=HIGH;Object.assign(moon.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:70});moon.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);moon.shadow.bias=-.0005;moon.shadow.normalBias=.03;
 const rimL=new THREE.DirectionalLight(0xc06bff,1.1);rimL.position.set(6,10,-30);S.add(rimL);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
   vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -193,7 +205,7 @@ async function loadModel(name){const J=await (await fetch('models/'+name+'.gltf'
   return new Promise((ok,fail)=>loader.parse(out.buffer,'models/',ok,fail))}
 const clipJSON=n=>fetch('data/anims/'+n+'.json').then(r=>r.ok?r.json():null).catch(()=>null);
 /* recolour a hero texture for an NPC: only violet hues move, so skin and hair stay readable */
-function recolor(img,{hue,sat=1,light=1,white=1}){const W=1024,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');g.drawImage(img,0,0,W,W);const d=g.getImageData(0,0,W,W),p=d.data;
+function recolor(img,{hue,sat=1,light=1,white=1}){const W=HIGH?1024:512,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');g.drawImage(img,0,0,W,W);const d=g.getImageData(0,0,W,W),p=d.data;
   for(let i=0;i<p.length;i+=4){const r=p[i]/255,gg=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,dlt=mx-mn;let h=0,s=0;
     if(dlt>1e-4){s=dlt/(1-Math.abs(2*l-1)+1e-6);h=mx===r?((gg-b)/dlt)%6:mx===gg?(b-r)/dlt+2:(r-gg)/dlt+4;h*=60;if(h<0)h+=360}
     let nh=h,ns=s,nl=l;if(h>235&&h<320&&s>.12){nh=hue;ns=Math.min(1,s*sat);nl=l*light}else if(s<.14&&l>.55){nl=l*white}else continue;
@@ -254,7 +266,7 @@ async function init(){fit();const bar=$('cityBar'),step=k=>bar&&(bar.style.width
   P.actor=mkActor(kBase,[kIdle,kWalk,kRun].filter(Boolean));P.actor.play(kIdle?'idle':'Walking',{fade:0});
   buildTags();step(100);
   camS.look.copy(P.pos).add(V(0,1.4,0));placeCam(1);
-  ready=true;$('cityLoad').style.display='none';hud()}
+  ready=true;readyAt=clock.getElapsed();$('cityLoad').style.display='none';hud()}
 
 /* ---------- name tags ---------- */
 function buildTags(){const box_=$('cTags');box_.innerHTML='';
@@ -383,7 +395,7 @@ function placeCam(snap){camS.dist+=(camS.tDist-camS.dist)*.15;const tgt=V(P.pos.
 const active=()=>!$('hub').classList.contains('hide')&&![...document.querySelectorAll('#hub .pg')].some(p=>!p.classList.contains('hide'))&&$('story').classList.contains('hide');
 const clock=new THREE.Timer();let last=0,miniT=0;
 function dampAngle(a,b,k,dt){const d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*(1-Math.exp(-k*dt))}
-function frame(ts){requestAnimationFrame(frame);if(!ready||!active()){last=0;return}
+function frame(ts){if(FELL)return;requestAnimationFrame(frame);if(!ready||!active()){last=0;return}
   if(cv.width!==Math.round(cv.clientWidth*R.getPixelRatio()))fit();
   clock.update(ts);const dt=Math.min(.05,clock.getDelta()),t=clock.getElapsed();
   /* movement relative to the camera */
@@ -417,7 +429,14 @@ function frame(ts){requestAnimationFrame(frame);if(!ready||!active()){last=0;ret
   for(const d of debris){d.rotation.x+=d.userData.v*dt;d.rotation.y+=d.userData.v*dt*.7;d.position.y+=Math.sin(t*.3+d.position.x)*.004}
   moon.position.set(P.pos.x-8,22,P.pos.z+14);moon.target.position.set(P.pos.x,0,P.pos.z);
   placeCam();placeTags();miniT-=dt;if(miniT<=0){drawMini();miniT=.08}
-  composer.render(dt)}
+  composer.render(dt);
+  /* black-screen guard: a few frames after start, sample the picture; if every sample is pure black, the GPU is not drawing */
+  if(blackChecks<4&&(t-readyAt)>1.2){blackChecks++;try{const gl=R.getContext(),px=new Uint8Array(4),W=gl.drawingBufferWidth,H=gl.drawingBufferHeight;let lit=0;
+      for(const [fx,fy] of [[.5,.3],[.5,.6],[.25,.5],[.75,.5],[.5,.85]]){gl.readPixels(Math.floor(W*fx),Math.floor(H*fy),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]+px[1]+px[2]>8)lit++}
+      if(lit)blackChecks=99;else if(blackChecks>=4)fallback2D('ภาพไม่แสดง')}catch(e){blackChecks=99}}}
+let blackChecks=0,readyAt=1e9;
 requestAnimationFrame(frame);
-init().catch(e=>{console.error(e);$('cityLoad').innerHTML='<b>โหลดเมืองไม่สำเร็จ</b><small style="color:#cdbbff">'+(e&&e.message||e)+'</small>'});
+init().catch(e=>{console.error(e);fallback2D('โหลดเมืองไม่สำเร็จ')});
+/* still loading after a long time once the player is in the hub: offer the way out */
+setInterval(()=>{if(!ready&&!FELL&&!$('hub').classList.contains('hide')){const b=$('cityLoad2D');if(b)b.hidden=false}},12000);
 window.__city={P,NPCS,camS,talkTo,setRun,get ready(){return ready},near:()=>near};
