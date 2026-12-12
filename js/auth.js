@@ -20,8 +20,11 @@ const NUAuth=(()=>{
     if(error)throw new Error(err(error));user=data.user;return{needConfirm:!data.session}}
   async function signIn(email,pw){if(!ready())throw new Error('offline');
     const {data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw new Error(err(error));user=data.user;return user}
-  async function google(){if(!ready())throw new Error('offline');
-    const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw new Error(err(error))}
+  async function oauth(provider){if(!ready())throw new Error('offline');
+    const {error}=await sb.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw new Error(err(error))}
+  const google=()=>oauth('google');
+  async function resetPw(email){if(!ready())throw new Error('offline');
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw new Error(err(error))}
   async function signOut(){if(ready()){try{await sb.auth.signOut()}catch(e){}}user=null}
   const name=()=>user?(user.user_metadata&&(user.user_metadata.display_name||user.user_metadata.full_name||user.user_metadata.name))||user.email:'ผู้เยี่ยมชม';
   /* cloud save: one row per player in table `saves` (see docs/supabase_setup.sql) */
@@ -32,5 +35,5 @@ const NUAuth=(()=>{
     const {error}=await sb.from('saves').upsert({user_id:user.id,data:save,updated_at:new Date().toISOString()});
     if(error)console.warn('cloud save failed',error.message);else lastPush=Date.now()}
   function queuePush(save){if(!ready()||!user)return;clearTimeout(pushT);pushT=setTimeout(()=>push(JSON.parse(JSON.stringify(save))),1500)}
-  return{init,ready,session,signUp,signIn,google,signOut,name,pull,push,queuePush,get user(){return user},get lastPush(){return lastPush}}
+  return{init,ready,session,signUp,signIn,google,oauth,resetPw,signOut,name,pull,push,queuePush,get user(){return user},get lastPush(){return lastPush}}
 })();
