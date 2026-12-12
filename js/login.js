@@ -147,7 +147,6 @@ async function enterGame(){audioInit();$('lgStart').disabled=true;
       if(c&&c.data&&(c.data.ts||0)>(SAVE.ts||0)){localStorage.setItem(SAVE_KEY,JSON.stringify(c.data));loadSave()}else writeSave()}
     catch(x){toast('โหลดเซฟออนไลน์ไม่ได้ ใช้เซฟในเครื่องก่อน')}}
   $('login').classList.add('hide');$('lgStart').disabled=false;
-  await playIntro();
   $('hubWho').textContent=NUAuth.user?NUAuth.name():'ผู้เยี่ยมชม';
   drawHub();show('hub')}
 

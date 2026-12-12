@@ -327,12 +327,12 @@ function buyTicket(){if((SAVE.gem||0)<300){typeText('เพชรไม่พอ
 function sheet(t,html){$('cSheetT').textContent=t;$('cSheetB').innerHTML=html;$('cSheet').classList.remove('hide')}
 $('cSheetX').onclick=()=>$('cSheet').classList.add('hide');
 $('cSheet').addEventListener('click',e=>{if(e.target.id==='cSheet')$('cSheet').classList.add('hide')});
-const goChr=()=>{HM.chr=team[0]||SAVE.owned[0];drawChr();openPg('pgChr')};
+const goChr=(tab)=>{if(window.openHeroPg)openHeroPg(team[0]||SAVE.owned[0],tab);else{HM.chr=team[0]||SAVE.owned[0];drawChr();openPg('pgChr')}};
 function goAdventure(){$('goAdv').click()}
 document.querySelector('.cMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
-  if(m==='chr'||m==='up')goChr();else if(m==='gear'){goChr();setTimeout(()=>{const g=document.querySelector('#chr .gs');g&&g.scrollIntoView({block:'center'})},60)}
+  if(m==='chr')goChr('info');else if(m==='up')goChr('lv');else if(m==='gear')goChr('gear')
   else if(m==='team')$('goTeam').click();else if(m==='adv')goAdventure();
-  else if(m==='bag')bag();else if(m==='guild')toast('ระบบกิลด์จะเปิดพร้อมเซิร์ฟเวอร์ออนไลน์')});
+  else if(m==='bag'){if(window.openBag)openBag();else bag()}else if(m==='guild')toast('ระบบกิลด์จะเปิดพร้อมเซิร์ฟเวอร์ออนไลน์')});
 function bag(){const M=Object.entries(SAVE.mats||{}),G=(SAVE.gear&&SAVE.gear.inv)||[];
   sheet('กระเป๋า',`<div class="cBag"><div><small>ตั๋วกาชา</small><b>${SAVE.ticket||0}</b></div><div><small>เพชร</small><b>${(SAVE.gem||0).toLocaleString()}</b></div><div><small>ทอง</small><b>${(SAVE.gold||0).toLocaleString()}</b></div><div><small>อุปกรณ์ในคลัง</small><b>${G.length}</b></div>${M.map(([k,v])=>`<div><small>${k}</small><b>×${v}</b></div>`).join('')}</div>${M.length?'':'<p style="color:#cdbbff;font-size:14px">ยังไม่มีวัสดุ ผ่านด่านผจญภัยเพื่อเก็บวัสดุจากศัตรู</p>'}`)}
 $('cGrid').onclick=()=>{sheet('เมนู',`<div class="cGridM"><button data-g="gacha">สุ่มตัวละคร<small>ใช้ตั๋วกาชา</small></button><button data-g="quest">ภารกิจ<small>ประจำวัน · ความสำเร็จ</small></button><button data-g="event">กิจกรรมล็อกอิน<small>7 · 14 · 30 วัน</small></button><a href="3d.html">ฉากต่อสู้ 3D<small>ทดลอง Kael + Veyra</small></a><button data-g="q">คุณภาพภาพ: ${HIGH?'สูง':'ประหยัด'}<small>แตะเพื่อสลับ (โหลดใหม่)</small></button><button data-g="out">ออกจากระบบ<small>กลับหน้าล็อกอิน</small></button><button data-g="reset">ลบเซฟ<small>แตะ 2 ครั้งเพื่อยืนยัน</small></button></div>`);
@@ -343,22 +343,21 @@ $('cGrid').onclick=()=>{sheet('เมนู',`<div class="cGridM"><button data-g
 $('cMail').onclick=()=>$('goEvent').click();$('cBell').onclick=()=>$('goQuest').click();
 $('cQMain').onclick=()=>{const a=NPCS.find(n=>n.id==='aren');toast('ไปคุยกับ อาเรน ที่ประตูมิติ (ขวาของลาน)')};
 $('cQSide').onclick=()=>$('goQuest').click();
-$('cAva').onclick=goChr;
+$('cAva').onclick=()=>goChr('info');
 $('cFriends').onclick=()=>toast('ระบบเพื่อนจะเปิดพร้อมเซิร์ฟเวอร์ออนไลน์');
 $('cPhoto').onclick=()=>{$('cHud').classList.toggle('photo');$('cTags').style.display=$('cHud').classList.contains('photo')?'none':''};
 $('cChat').onclick=()=>toast('แชทจะเปิดพร้อมเซิร์ฟเวอร์ออนไลน์');
 document.querySelector('.cTopR').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;
-  if(b.dataset.buy==='ticket')talkTo(NPCS.find(n=>n.id==='celine'));else toast(b.dataset.buy==='gem'?'รับเพชรได้จากภารกิจและการผ่านด่าน':'รับทองได้จากการผ่านด่าน')});
+  if(b.dataset.buy==='ticket'){if(window.openBag){BAG.cat='key';openBag()}else talkTo(NPCS.find(n=>n.id==='celine'))}else toast(b.dataset.buy==='gem'?'รับเพชรได้จากภารกิจและการผ่านด่าน':'รับทองได้จากการผ่านด่าน')});
 
 /* ---------- HUD values from the save ---------- */
 function hud(){if(typeof SAVE==='undefined'||!SAVE)return;
   const lead=(typeof team!=='undefined'&&team[0])||'Kael';
   $('cAvaImg').src=bustSrc('Kael');$('cName').textContent=(window.NUAuth&&NUAuth.user)?NUAuth.name():'Kael';
-  const lvs=Object.values(SAVE.lv||{}).map(x=>typeof x==='object'?x.lv||1:x||1);const top=Math.max(1,...lvs,1);$('cLv').textContent=top;
-  const ex=(SAVE.lv&&SAVE.lv.Kael&&SAVE.lv.Kael.exp)||0;$('cExp').style.width=Math.min(100,ex%100)+'%';
-  let bp=0;try{for(const n of team){const st=C[n].st,l=(SAVE.lv[n]&&SAVE.lv[n].lv)||1;bp+=Math.round((st.hp/4+st.atk*3+st.def*2)*(1+(l-1)*.02))}}catch(e){}
+  const A=SAVE.acc||{lv:1,exp:0};$('cLv').textContent=A.lv;$('cExp').style.width=Math.min(100,100*A.exp/(200+120*A.lv))+'%';
+  let bp=0;try{for(const n of team){const u=mkUnit(n,'P',0);bp+=Math.round(u.maxhp/4+u.atk*3+u.df*2+u.spd*10)}}catch(e){}
   $('cBP').textContent=bp.toLocaleString();
-  $('cTk').textContent=SAVE.ticket||0;$('cGem').textContent=(SAVE.gem||0).toLocaleString();$('cGold').textContent=(SAVE.gold||0).toLocaleString();
+  $('cTk').textContent=(typeof stamNow==='function'?stamNow():240)+'/240';$('cGem').textContent=(SAVE.gem||0).toLocaleString();$('cGold').textContent=(SAVE.gold||0).toLocaleString();
   const m=nextMission();$('cQMainT').textContent=m?`[หลัก] ${m.id} ${m.name}`:'[หลัก] จบบทที่ 1 แล้ว';$('cQMainS').textContent=m?'พูดคุยกับ อาเรน ผู้ดูแลด่านผจญภัย':'ลงด่านซ้ำเพื่อเก็บวัสดุ';
   let dn=0,dt=0;try{dailyRoll();for(const q of QD.daily){dt++;if(qProg(q,'daily')>=qNeed(q,'daily'))dn++}}catch(e){}
   const c=(()=>{try{return claimable()}catch(e){return 0}})();

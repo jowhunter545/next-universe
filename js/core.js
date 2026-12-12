@@ -125,7 +125,7 @@ async function startOfTurn(u){
 }
 async function doUlt(u){
   const t=tgt();if(!t)return;B.busy=true;B.ultU=u;B.actKind='ult';R_();let b=0;if(B.chain>=5){b+=.25;B.chain=0}
-  logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);await cutIn(u,C[u.name].sk[3].n);
+  logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);await cutIn(u,C[u.name].sk[3].n);window.B3D&&B3D.act(u,'ult');
   camTo(u.x+80,u.y-110,1.35,-.03,.25);await sleep(260);camTo(700,300,1.08,.02,.06);
   await K[u.name](u,t,'ult',b);B.actKind=null;camReset(.06);u.en=5;u.ults=(u.ults||0)+1;bump('ult');dark=0;B.ultU=null;await sleep(250);B.busy=false;R_()
 }
@@ -147,7 +147,7 @@ async function ultCheck(){
 async function playerAct(u,kind){
   const t=tgt();if(!t)return;B.busy=true;B.actKind=kind;R_();
   let b=0;if(B.chain>=5){b+=.25;B.chain=0}
-  logf(`${u.name} ใช้ ${C[u.name].sk[kind==='basic'?0:1].n}`);
+  logf(`${u.name} ใช้ ${C[u.name].sk[kind==='basic'?0:1].n}`);window.B3D&&B3D.act(u,kind);
   camTo((u.x+t.x)/2,(u.y+t.y)/2-80,1.12,0,.08);
   await K[u.name](u,t,kind,b);B.actKind=null;camReset();
   if(kind==='basic'){B.sp=Math.min(5,B.sp+1);u.en=Math.min(100,u.en+20)}else{B.sp--;u.en=Math.min(100,u.en+30)}
@@ -165,7 +165,7 @@ function lootE(e){if(!B.loot)return;const d=EN[e.name];B.loot.exp+=d.exp||0;B.lo
 async function enemyAct(e){
   let A;if(e.v.charge){A=e.v.charge;e.v.charge=null}else{A=e.pat[(e.v.pi||0)%e.pat.length];e.v.pi=(e.v.pi||0)+1}
   const P=live('P');if(!P.length)return;
-  logf(`${EN[e.name].th} ใช้ ${A.n}`);
+  logf(`${EN[e.name].th} ใช้ ${A.n}`);window.B3D&&B3D.act(e,'enemy');
   if(!FAST)txt(e.x,e.y-125*e.sz,A.n,'#ffb3c0',18,900);
   if(A.k==='charge'){e.v.charge=A.rel;if(!FAST){txt(e.x,e.y-150*e.sz,'กำลังชาร์จ! ใช้ Active/Ultimate ขัดจังหวะ','#49e0ff',17,1600);ring(e.x,e.y-50*e.sz,'#49e0ff',100*e.sz,700,6);sfx('charge');await sleep(500)}R_();return}
   if(A.k==='shield'){const L=A.who==='all'?live('E'):[e];for(const x of L){x.shield=Math.max(x.shield,x.maxhp*A.v);if(!FAST){ring(x.x,x.y-50*x.sz,'#8fe9ff',80*x.sz,500,6);txt(x.x,x.y-95*x.sz,'โล่','#8fe9ff',18)}}if(!FAST)await sleep(450);R_();return}

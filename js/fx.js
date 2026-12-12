@@ -66,7 +66,8 @@ function popImg(img,x,y,size=70,life=900,vr=0,snd='heal'){if(FAST)return;sfx(snd
 /* ---------- draw ---------- */
 function drawEnemy(e,t){
   const s=e.sz,x=e.x+e.ox+(e.kb||0),fl=e.look==='wisp'||e.look==='genesis',y=e.y+Math.sin(t/500+e.bob)*(fl?7:2);
-  cx.save();
+  const D3=window.B3D&&(B3D.on||!B3D.failed);
+  cx.save();if(!D3){
   cx.fillStyle='#0008';cx.beginPath();cx.ellipse(e.x+e.ox,e.y+4,40*s,11*s,0,0,7);cx.fill();
   cx.strokeStyle=e.col;cx.globalAlpha=.75;cx.lineWidth=2.5;cx.shadowColor=e.col;cx.shadowBlur=10;cx.beginPath();cx.ellipse(e.x+e.ox,e.y+4,36*s,10*s,0,0,7);cx.stroke();cx.globalAlpha=1;
   cx.translate(x,y-55*s);cx.scale(s,s);
@@ -115,7 +116,7 @@ function drawEnemy(e,t){
   if(e.v.charge){const k=.5+.5*Math.sin(t/90);cx.strokeStyle=`rgba(73,224,255,${.4+.5*k})`;cx.lineWidth=4;cx.beginPath();cx.arc(0,0,70+k*8,0,7);cx.stroke()}
   if(e.shield>0){cx.fillStyle='#8fe9ff22';cx.strokeStyle='#8fe9ffaa';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,68,0,7);cx.fill();cx.stroke()}
   if(hf){cx.globalAlpha=e.hf*.6;cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,34,0,7);cx.fill();cx.globalAlpha=1}
-  cx.restore();
+  }cx.restore();
   // bars
   if(B.cine){if(B.target===e){}return}
   const bw=80*Math.min(s,1.6),by=y-55*s-72*s-14;
@@ -132,13 +133,14 @@ function drawHero(p,t){
   const img=IMG[p.name],x=p.x+p.ox+(p.kb||0),by=p.y+p.oy,bob=Math.sin(t/600+p.i)*2,sq=p.sq||0;
   const hh=p.name==='Bombo'?150:205,ww=img.naturalWidth?hh*img.naturalWidth/img.naturalHeight:120;
   cx.save();cx.globalAlpha=p.alive?1:.2;
-  if(B.cur===p){cx.strokeStyle='#49e0ff';cx.lineWidth=3;cx.shadowColor='#49e0ff';cx.shadowBlur=14;cx.beginPath();cx.ellipse(p.x,p.y+4,62,16,0,0,7);cx.stroke();cx.beginPath();cx.ellipse(p.x,p.y+4,44,11,0,0,7);cx.stroke();cx.shadowBlur=0;
+  const D3=window.B3D&&(B3D.on||!B3D.failed);
+  if(B.cur===p&&!D3){cx.strokeStyle='#49e0ff';cx.lineWidth=3;cx.shadowColor='#49e0ff';cx.shadowBlur=14;cx.beginPath();cx.ellipse(p.x,p.y+4,62,16,0,0,7);cx.stroke();cx.beginPath();cx.ellipse(p.x,p.y+4,44,11,0,0,7);cx.stroke();cx.shadowBlur=0;
     const lg=cx.createLinearGradient(0,p.y-200,0,p.y);lg.addColorStop(0,'#49e0ff00');lg.addColorStop(1,'#49e0ff33');cx.fillStyle=lg;cx.fillRect(p.x-55,p.y-200,110,204)}
-  if(p.alive&&p.en>=100){cx.fillStyle=`rgba(255,200,77,${.18+.1*Math.sin(t/150)})`;cx.beginPath();cx.ellipse(x,by-80,70,110,0,0,7);cx.fill()}
+  if(p.alive&&p.en>=100&&!D3){cx.fillStyle=`rgba(255,200,77,${.18+.1*Math.sin(t/150)})`;cx.beginPath();cx.ellipse(x,by-80,70,110,0,0,7);cx.fill()}
   if(p.st.moon){cx.fillStyle='#ff8fe033';cx.beginPath();cx.ellipse(x,by-90,76,118,0,0,7);cx.fill()}
   if(p.st.taunt){cx.strokeStyle='#ff9a2e';cx.lineWidth=3;cx.setLineDash([10,8]);cx.lineDashOffset=-t/30;cx.beginPath();cx.ellipse(p.x,p.y+4,70,18,0,0,7);cx.stroke();cx.setLineDash([])}
   if(p.hf>0&&Math.floor(t/60)%2)cx.globalAlpha*=.45;
-  if(img.complete&&img.naturalWidth){const w2=ww*(1+sq*.6),h2=hh*(1-sq);cx.drawImage(img,x-w2/2,by-h2+14+bob,w2,h2)}
+  if(!D3&&img.complete&&img.naturalWidth){const w2=ww*(1+sq*.6),h2=hh*(1-sq);cx.drawImage(img,x-w2/2,by-h2+14+bob,w2,h2)}
   cx.globalAlpha=p.alive?1:.2;
   if(p.shield>0){cx.strokeStyle='#8fe9ff';cx.lineWidth=2;cx.beginPath();cx.ellipse(x,by-80,66,104,0,0,7);cx.stroke()}
   if(p.alive&&!B.cine){const bw=74,yy=by-hh+4;cx.fillStyle='#000b';cx.fillRect(x-bw/2-1,yy-1,bw+2,10);cx.fillStyle='#3cf08a';cx.fillRect(x-bw/2,yy,bw*p.hp/p.maxhp,5);cx.fillStyle='#ffc94d';cx.fillRect(x-bw/2,yy+6,bw*p.en/100,3);
@@ -174,14 +176,17 @@ function frame(t){
   if(B&&!$('battle').classList.contains('hide')){
     let kx=0,ky=0;if(shakeA>0){kx=rnd(-shakeA,shakeA);ky=rnd(-shakeA,shakeA);shakeA=Math.max(0,shakeA-rdt*.04)}
     const S=scale*cam.z,cxs=VX+VC0*scale,cys=VY+VC1*scale;
-    cx.setTransform(dpr,0,0,dpr,0,0);cx.translate(cxs+kx*scale,cys+ky*scale);cx.rotate(cam.r);cx.scale(S,S);cx.translate(-cam.x,-cam.y);
-    // arena
-    cx.drawImage(ARENA,-300,-200,W+600,H+400);
+    /* 3D battle: units are drawn by battle3d.js; this canvas only carries effects and bars, mapped onto the 3D view */
+    const D3=window.B3D&&B3D.on,AF=D3&&B3D.affine(),WAIT3=window.B3D&&!B3D.failed&&!B3D.on;
+    if(AF)cx.setTransform(dpr*AF[0],dpr*AF[3],dpr*AF[1],dpr*AF[4],dpr*AF[2],dpr*AF[5]);
+    else{cx.setTransform(dpr,0,0,dpr,0,0);cx.translate(cxs+kx*scale,cys+ky*scale);cx.rotate(cam.r);cx.scale(S,S);cx.translate(-cam.x,-cam.y);
+    // arena (only when 3D cannot run on this device)
+    if(!WAIT3)cx.drawImage(ARENA,-300,-200,W+600,H+400)}
     for(const u of [...B.E,...B.P]){if(u.kb){u.kb*=Math.pow(.86,dt/16);if(Math.abs(u.kb)<.3)u.kb=0}if(u.trail&&B.P.includes(u)&&Math.random()<.9)parts.push({after:1,n:u.name,x:u.x+u.ox,y:u.y+u.oy,l:240,m:240,c:C[u.name].c})}
     if(B.field>0){for(let i=0;i<B.field;i++){cx.strokeStyle=`rgba(192,139,255,${.45-i*.1})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(760,330,250-i*40+Math.sin(t/300+i)*6,70-i*10,0,0,7);cx.stroke()}}
     const all=[...B.E.filter(e=>e.alive),...B.P].sort((a,b)=>a.y-b.y);
     for(const u of all){u.hf=Math.max(0,u.hf-dt/250);if(u.side==='E')drawEnemy(u,t);else drawHero(u,t)}
-    if(dark>0){cx.fillStyle=`rgba(0,0,0,${dark})`;cx.fillRect(-600,-600,W+1200,H+1200);dark=Math.max(0,dark-dt/1800)}
+    if(dark>0){cx.save();if(AF)cx.setTransform(1,0,0,1,0,0);cx.fillStyle=`rgba(0,0,0,${dark*(AF?.7:1)})`;AF?cx.fillRect(0,0,w,h):cx.fillRect(-600,-600,W+1200,H+1200);cx.restore();dark=Math.max(0,dark-dt/1800)}
     // beams
     cx.globalCompositeOperation='lighter';
     beams=beams.filter(b=>(b.l-=dt)>0);for(const b of beams){const k=b.l/b.m;cx.strokeStyle=b.c;cx.globalAlpha=k;cx.lineWidth=b.w*(.4+.6*k);cx.lineCap='round';cx.beginPath();if(b.jag){cx.moveTo(b.x1,b.y1);for(let i=1;i<=8;i++){const f=i/8;cx.lineTo(b.x1+(b.x2-b.x1)*f+(i<8?rnd(-14,14)*b.jag:0),b.y1+(b.y2-b.y1)*f+(i<8?rnd(-10,10)*b.jag:0))}}else{cx.moveTo(b.x1,b.y1);cx.lineTo(b.x2,b.y2)}cx.stroke();cx.lineWidth=b.w*.35*k;cx.strokeStyle='#fff';cx.stroke()}
@@ -201,10 +206,11 @@ function frame(t){
       else if(p.shard){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=p.g*dt/16;cx.fillStyle=p.c;cx.beginPath();cx.moveTo(p.x,p.y-p.s);cx.lineTo(p.x+p.s*.4,p.y);cx.lineTo(p.x,p.y+p.s*.6);cx.fill()}
       else{p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=(p.g||0)*dt/16;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s*k+.5,0,7);cx.fill()}}
     cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+    if(WAIT3){cx.save();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0b0820';cx.globalAlpha=.9;cx.fillRect(0,0,w,h);cx.globalAlpha=1;cx.fillStyle='#cdbbff';cx.font=`600 ${18*dpr}px Kanit`;cx.textAlign='center';cx.fillText('กำลังโหลดฉาก 3D…',w/2,h/2);cx.restore()}
     texts=texts.filter(s=>(s.l-=dt)>0);cx.textAlign='center';
     for(const s of texts){const k=s.l/s.m,up=(1-k)*40;cx.globalAlpha=Math.min(1,k*2);cx.font=`700 ${Math.round(s.size*Math.min(TK,1.6))}px "Chakra Petch",Kanit`;cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(s.s,s.x,s.y-up);cx.fillStyle=s.c;cx.fillText(s.s,s.x,s.y-up)}
     cx.globalAlpha=1;
-    if(flashA>0){cx.fillStyle=flashC;cx.globalAlpha=Math.min(.35,flashA);cx.fillRect(-600,-600,W+1200,H+1200);cx.globalAlpha=1;flashA=Math.max(0,flashA-dt/400)}
+    if(flashA>0){cx.save();if(AF)cx.setTransform(1,0,0,1,0,0);cx.fillStyle=flashC;cx.globalAlpha=Math.min(.35,flashA);AF?cx.fillRect(0,0,w,h):cx.fillRect(-600,-600,W+1200,H+1200);cx.restore();cx.globalAlpha=1;flashA=Math.max(0,flashA-dt/400)}
   }
   requestAnimationFrame(frame)
 }
