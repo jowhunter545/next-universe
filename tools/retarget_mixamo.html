@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const CHAIN=[['Hips',null],['Spine','Spine1'],['Spine1','Spine2'],['Spine2','Neck'],['Neck','Head'],['Head','HeadTop_End'],
+ ['LeftShoulder','LeftArm'],['LeftArm','LeftForeArm'],['LeftForeArm','LeftHand'],['RightShoulder','RightArm'],['RightArm','RightForeArm'],['RightForeArm','RightHand'],
+ ['LeftUpLeg','LeftLeg'],['LeftLeg','LeftFoot'],['LeftFoot','LeftToeBase'],['RightUpLeg','RightLeg'],['RightLeg','RightFoot'],['RightFoot','RightToeBase']];
+const g=(await new GLTFLoader().loadAsync('models/kael.gltf')).scene;g.updateMatrixWorld(true);
+const T={},TR={};g.traverse(o=>{if(o.isBone)T[o.name.replace('mixamorig','')]=o});for(const k in T)TR[k]=T[k].getWorldQuaternion(new THREE.Quaternion());
+const v1=new THREE.Vector3(),v2=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion();
+const OUT={};
+for(const name of ['punch','magic','cast']){
+  const f=await new FBXLoader().loadAsync('assets/anim_src/'+name+'.fbx');const clip=f.animations.find(a=>a.tracks.length);
+  const Sb={};f.traverse(o=>{if(o.isBone)Sb[o.name.replace('mixamorig','')]=o});
+  const mx=new THREE.AnimationMixer(f);mx.clipAction(clip).play();mx.setTime(0);f.updateMatrixWorld(true);
+  // rest of source = frame 0 hips world
+  const fps=30,n=Math.round(clip.duration*fps)+1,times=[],vals={};CHAIN.forEach(([b])=>vals[b]=[]);const hipY=[];
+  const SH0=Sb.Hips.getWorldQuaternion(new THREE.Quaternion());const hy0=Sb.Hips.getWorldPosition(new THREE.Vector3()).y;
+  for(let i=0;i<n;i++){const t=Math.min(clip.duration,i/fps);mx.setTime(t);f.updateMatrixWorld(true);times.push(t);
+    for(const k in T)T[k].quaternion.copy(T[k].userData.r||(T[k].userData.r=T[k].quaternion.clone()));
+    // hips: world delta from source frame 0 (source frame 0 is a standing pose, close to rest facing)
+    const sw=Sb.Hips.getWorldQuaternion(new THREE.Quaternion());const d=sw.multiply(SH0.clone().invert());
+    const tw=d.multiply(TR.Hips);T.Hips.parent.getWorldQuaternion(q2);T.Hips.quaternion.copy(q2.invert().multiply(tw));g.updateMatrixWorld(true);
+    for(const [b,c] of CHAIN){if(!c)continue;const sb=Sb[b],sc=Sb[c],tb=T[b],tc=T[c];if(!sb||!sc||!tb||!tc)continue;
+      const sd=sc.getWorldPosition(v1).sub(sb.getWorldPosition(v2)).normalize();
+      tb.updateMatrixWorld(true);const cur=tc.getWorldPosition(new THREE.Vector3()).sub(tb.getWorldPosition(new THREE.Vector3())).normalize();
+      q3.setFromUnitVectors(cur,sd);tb.getWorldQuaternion(q1);tb.parent.getWorldQuaternion(q2);tb.quaternion.copy(q2.invert().multiply(q3.multiply(q1)));tb.updateMatrixWorld(true)}
+    CHAIN.forEach(([b])=>vals[b].push(...T[b].quaternion.toArray()));
+    hipY.push((Sb.Hips.getWorldPosition(v1).y-hy0)*0.01)}
+  const tracks=CHAIN.map(([b])=>new THREE.QuaternionKeyframeTrack('mixamorig'+b+'.quaternion',times,vals[b]));
+  OUT[name]=THREE.AnimationClip.toJSON(new THREE.AnimationClip(name,clip.duration,tracks));OUT[name].hipY=hipY.map(v=>+v.toFixed(4))}
+window.OUT=OUT;
+</script></body></html>
