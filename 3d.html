@@ -95,7 +95,18 @@ const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',n
 const K={anims:{},cur:null,hp:12000,max:12000,en:0,sp:3,obj:null,mixer:null,run:null,bones:{},rest:{},pose:'idle',pt:0,home:new THREE.Vector3(-2.4,0,0)};
 const mgr=new THREE.LoadingManager();
 const loader=new GLTFLoader(mgr);
-loader.load('models/kael.gltf',g=>{
+/* the model's mesh data is stored base64 inside kael.gltf; rebuild a GLB in memory so nothing is fetched from a data: URL (blocked on the host) */
+async function loadKael(ok,prog,fail){try{
+  const J=await (await fetch('models/kael.gltf')).json();prog({loaded:1,total:3});
+  const b64=J.buffers[0].uri.split(',')[1],bs=atob(b64),bin=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)bin[i]=bs.charCodeAt(i);
+  delete J.buffers[0].uri;J.buffers[0].byteLength=bin.length;prog({loaded:2,total:3});
+  let js=new TextEncoder().encode(JSON.stringify(J));const jl=Math.ceil(js.length/4)*4,bl=Math.ceil(bin.length/4)*4;
+  const out=new Uint8Array(12+8+jl+8+bl),dv=new DataView(out.buffer);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
+  dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);
+  dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);out.set(bin,28+jl);
+  loader.parse(out.buffer,'models/',ok,fail)}catch(e){fail(e)}}
+loadKael(g=>{
   const m=g.scene;m.traverse(o=>{if(o.isMesh){const old=o.material;o.material=toon({map:old.map,side:THREE.DoubleSide});o.frustumCulled=false}});
   const meshes=[];m.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});meshes.forEach(o=>outline(o,.0045));
   m.position.copy(K.home);m.rotation.y=Math.PI/2;S.add(m);K.obj=m;
@@ -103,7 +114,7 @@ loader.load('models/kael.gltf',g=>{
   K.mixer=new THREE.AnimationMixer(m);const clip=g.animations.find(a=>a.name==='Running')||g.animations[0];
   clip.tracks=clip.tracks.filter(t=>!t.name.endsWith('.position'));K.run=K.mixer.clipAction(clip);
   Promise.all(['punch','magic','cast'].map(n=>fetch('data/anims/kael_'+n+'.json').then(r=>r.json()))).then(L=>{
-    L.forEach(j=>{const c=THREE.AnimationClip.parse(j),a=K.mixer.clipAction(c);a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true;K.anims[j.name]={a,hipY:j.hipY,dur:c.duration}});start()}).catch(()=>start())},e=>{if(e.total)$('bar').firstChild.style.width=(100*e.loaded/e.total)+'%'},e=>{$('lt').textContent='โหลดโมเดลไม่สำเร็จ'});
+    L.forEach(j=>{const c=THREE.AnimationClip.parse(j),a=K.mixer.clipAction(c);a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true;K.anims[j.name]={a,hipY:j.hipY,dur:c.duration}});start()}).catch(()=>start())},e=>{if(e.total)$('bar').firstChild.style.width=(100*e.loaded/e.total)+'%'},e=>{console.error(e);$('lt').textContent='โหลดโมเดลไม่สำเร็จ: '+(e&&e.message||e)});
 
 /* procedural poses: aim a bone so its child points along a direction given in Kael's own space (x = his left, y = up, z = forward) */
 const v1=new THREE.Vector3(),v2=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion();
