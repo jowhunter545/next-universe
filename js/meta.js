@@ -37,7 +37,7 @@ function drawGacha(){const G=QD.gacha,feat=['Nyx','Elys','Dargan'];
   $('pGacha').innerHTML=`<div class="ban"><div class="imgs">${feat.map(n=>`<img src="${viewSrc(n,0)}" alt="${n}">`).join('')}</div>
   <h2>วาร์ปมาตรฐาน · <span style="color:var(--gold)">Universe Gate</span></h2>
   <p>สุ่มได้ตัวละครทั้ง 14 ตัว (ยกเว้น Kael ที่เป็นตัวเอก) · ทุก 10 ครั้งได้ SR ขึ้นไปแน่นอน · ไม่เกิน ${G.hard} ครั้งได้ SSR แน่นอน</p>
-  <p>ได้ตัวซ้ำจะเปลี่ยนเป็น Fragment ${G.dup_frag} ชิ้น เก็บไว้ใช้วิวัฒนาการภายหลัง ไม่ต้องสุ่มซ้ำเพื่ออัประดับ</p>
+  <p>ได้ตัวซ้ำจะได้ “ชิ้นส่วนตัวละคร” ของตัวนั้น ใช้กด “พัฒนา” เพิ่มดาวได้ทันที (สูงสุด 6 ดาว)</p>
   <div class="acts"><button id="g1" ${SAVE.ticket>=1?'':'disabled'}>สุ่ม 1 ครั้ง · ตั๋ว 1</button><button id="g10" ${SAVE.ticket>=10?'':'disabled'}>สุ่ม 10 ครั้ง · ตั๋ว 10</button><button class="alt" id="gBuy" ${(SAVE.gem||0)>=G.cost_gem?'':'disabled'}>แลกตั๋ว 1 ใบ · เพชร ${G.cost_gem}</button></div>
   <div class="rates">อัตรา: SSR ${(G.ssr*100).toFixed(0)}% (เพิ่มขึ้นหลังครั้งที่ ${G.soft}) · SR ${(G.sr*100).toFixed(0)}% · ที่เหลือเป็น Gold หรือบันทึกการต่อสู้ · นับถึง SSR: ${SAVE.pity.ssr}/${G.hard} · มีตั๋ว ${SAVE.ticket} ใบ</div></div>`}
 function pullOne(){const G=QD.gacha,P=SAVE.pity;P.ssr++;P.sr++;

@@ -74,6 +74,7 @@ ensureSave=function(){_ensure0();
   SAVE.inv=SAVE.inv||{};SAVE.star=SAVE.star||{};SAVE.dupe=SAVE.dupe||{};SAVE.brk=SAVE.brk||{};SAVE.aff=SAVE.aff||{};
   if(!SAVE.acc){/* older saves: account EXP from the stages already cleared */let ex=0;Object.keys(SAVE.cleared||{}).forEach((k,i)=>ex+=300+60*i);SAVE.acc={lv:1,exp:0};giveAcc(ex,true)}
   if(!SAVE.stam)SAVE.stam={v:STAM_MAX,t:Date.now()};
+  {const m=SAVE.mats||{};for(const [k,id] of [['บันทึกการต่อสู้','chr0'],['บันทึกสกิล','skill0']])if(SAVE.v3&&m[k]){SAVE.inv[id]=(SAVE.inv[id]||0)+m[k];delete m[k]}}
   if(!SAVE.v3){SAVE.v3=1;/* move old materials into the new items, then the starter pack */
     const m=SAVE.mats||{};const mv=(k,id)=>{if(m[k]){invAdd(id,m[k]);delete m[k]}};mv('บันทึกการต่อสู้','chr0');mv('บันทึกสกิล','skill0');
     for(const k of Object.keys(m))if(k.startsWith('Fragment:')){const n=k.slice(9);SAVE.dupe[n]=(SAVE.dupe[n]||0)+Math.max(1,Math.round(m[k]/(QD&&QD.gacha&&QD.gacha.dup_frag||10)));delete m[k]}
@@ -146,31 +147,65 @@ function openHeroPg(n,tab){ensureSave();HV.n=n||HV.n;HV.tab=tab||'info';HV.slot=
 window.openHeroPg=openHeroPg;window.openBag=openBag;
 const owned=n=>SAVE.owned.includes(n);
 function heroCur(){return `<span class="hc">⚡ ${stamNow()}/${STAM_MAX}</span><span class="hc">${itIcon('cur1','sm')} ${(SAVE.gem||0).toLocaleString()}</span><span class="hc">${itIcon('cur0','sm')} ${(SAVE.gold||0).toLocaleString()}</span>`}
-function drawHeroPg(){const n=HV.n,c=C[n],own=owned(n),r=SAVE.lv[n]||{lv:1,exp:0},st=starOf(n),af=affOf(n);
+const LORE={
+  Kael:'ชายหนุ่มปริศนาที่เข้าร่วมฝ่ายต่อต้าน GM ผู้เชี่ยวชาญในการใช้ “อาวุธหลากรูปแบบ” พร้อมปรับตัวได้ในทุกสถานการณ์',
+  Veyra:'มือซุ่มยิงประจำหน่วยต่อต้าน นิ่ง เงียบ และแม่นยำ เล็งจุดอ่อนของศัตรูได้จากระยะไกลเกินสายตา',
+  Biozen:'นักวิทยาศาสตร์อดีตทีมวิจัยของ GM ใช้สารเคมีที่คิดค้นเองทั้งรักษาพวกพ้องและกัดกร่อนเกราะศัตรู',
+  Rinael:'นักรบหอกผู้เปี่ยมพลังฮีโร่ ทุกการโจมตีต่อเนื่องเป็นคอมโบ ยิ่งสู้นานยิ่งแรง',
+  Dargan:'นักรบดาบใหญ่ผู้ไม่เคยถอย แบกรับแรงปะทะแทนทีมและฟาดศัตรูด้วยพลังมหาศาล',
+  Kairo:'นักสู้มือเปล่าที่ฝึกวิญญาณนักรบ ยิ่งต่อยติดกันยิ่งปลุกพลังได้มากขึ้น',
+  Azhara:'ผู้ถือกุญแจแห่งกาลเวลา เปิดและปิดประตูมิติเพื่อควบคุมจังหวะการต่อสู้',
+  Bombo:'มอนสเตอร์ระเบิดตัวน้อยที่เข้าร่วมทีมด้วยความบังเอิญ ระเบิดทุกอย่างที่ขวางหน้า',
+  Graviss:'สถาปนิกสนามพลัง ใช้เทปบันทึกแรงโน้มถ่วงสร้างพื้นที่ที่ทีมได้เปรียบ',
+  Umbrix:'นักก่อวินาศกรรมแห่งเงามืด ใช้ไฟฉายและตะเกียบเป็นอาวุธได้อย่างไม่น่าเชื่อ',
+  Riven:'ปรมาจารย์โซ่ดาบ ล่ามศัตรูไว้กับที่แล้วฉีกเกราะทีละชั้น',
+  Elys:'นักเวทแห่งคัมภีร์ดวงดาว เรียกพลังจักรวาลถล่มศัตรูทั้งสนาม',
+  Mira:'นักดาบคู่ผู้ว่องไวดั่งสายลม ร่ายรำตามจังหวะและฟันซ้ำไม่หยุด',
+  Toran:'ผู้พิทักษ์โล่เหล็ก ยืนแนวหน้าปกป้องทุกคนในทีมโดยไม่หวั่นเกรง',
+  Nyx:'แพทย์สนามผู้ใจเย็น ฉีดยาฟื้นฟูและล้างพิษให้ทีมกลางสมรภูมิ'};
+const ICO={hp:'<path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.6 12 21 12 21z"/>',def:'<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/>',
+  cr:'<path d="M11 2h2v4h-2zM11 18h2v4h-2zM2 11h4v2H2zM18 11h4v2h-4z"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6"/>',
+  atk:'<path d="m20 2-9 9-2-2-2 2 2 2-5 5 2 2 5-5 2 2 2-2-2-2 9-9z"/>',spd:'<path d="M3 5l7 7-7 7 2 0 7-7-7-7zm8 0 7 7-7 7h2l7-7-7-7z"/>',cd:'<path d="m12 1 2.2 6.8L21 6l-4.4 5.6L23 15l-7 .4L15 22l-3-6-3 6-1-6.6-7-.4 6.4-3.4L3 6l6.8 1.8z"/>',
+  info:'<path d="M12 2 2 12l10 10 10-10zm0 4 6 6-6 6-6-6z"/>',lv:'<path d="m12 3 7 7h-4v4H9v-4H5zM5 18h14v3H5z"/>',sk:'<path d="m12 2 2.6 6.9L22 10l-5.5 4.8L18 22l-6-3.8L6 22l1.5-7.2L2 10l7.4-1.1z"/>',gear:'<path d="M19.4 13a7 7 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>',
+  up:'<path d="M12 3 3 12h5v3h8v-3h5zM8 17h8v2H8zm0 3h8v2H8z"/>',brk:'<path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9zM5 15l.7 1.6L7 17l-1.3.6L5 19l-.7-1.4L3 17l1.3-.4z"/>',
+  fash:'<path d="M12 3a2.5 2.5 0 0 0-2.5 2.5h2A.5.5 0 1 1 12 6c-.6 0-1 .4-1 1v1.6L2.6 15A1.5 1.5 0 0 0 3.5 18h17a1.5 1.5 0 0 0 .9-3L13 8.6V8a2.5 2.5 0 0 0-1-5zm0 7.5 7.4 5.5H4.6z"/>',
+  det:'<path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM9 12h8v1.6H9zm0 3.4h8V17H9zm0 3.4h5v1.6H9z"/>',gift:'<path d="M20 7h-2.2A3 3 0 0 0 12 4.3 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1zM9 5.5a1.5 1.5 0 0 1 1.5 1.5H9a.75.75 0 0 1 0-1.5zm6 0a.75.75 0 0 1 0 1.5h-1.5A1.5 1.5 0 0 1 15 5.5zM4 12v8a1 1 0 0 0 1 1h6v-9zm9 0v9h6a1 1 0 0 0 1-1v-8z"/>',
+  heart:'<path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.6 12 21 12 21zm0-3.4c2.6-1.8 6-4.6 7.2-7A3.5 3.5 0 0 0 12 9.2a3.5 3.5 0 0 0-7.2 1.4c1.2 2.4 4.6 5.2 7.2 7z"/>',
+  chart:'<path d="M4 20h16v2H4zM6 10h3v8H6zm5-5h3v13h-3zm5 8h3v5h-3z"/>',home:'<path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/>',full:'<path d="M3 3h7v2H6.4l4.3 4.3-1.4 1.4L5 6.4V10H3zm11 0h7v7h-2V6.4l-4.3 4.3-1.4-1.4L17.6 5H14zM3 14h2v3.6l4.3-4.3 1.4 1.4L6.4 19H10v2H3zm16 3.6V14h2v7h-7v-2h3.6l-4.3-4.3 1.4-1.4z"/>',
+  role:'<path d="M12 6.5 7 3 3 3v4l3.5 5L3 17l2 2 5-3.5L13.5 19l2-2-3.5-5 3.5-5zM21 3h-4l-3 2.2 2.8 2L21 7zm-4.2 10.8-2 2.8L21 21v-4z"/>'};
+const svg=(k,c='')=>`<svg class="hi ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+const heroArt=n=>n==='Kael'?`<img class="hArtImg" src="img/art_kael.webp" alt="Kael">`:`<img class="hFace" src="${bustSrc(n)}" alt=""><img class="hBody" src="${viewSrc(n,0)}" alt="${n}">`;
+function drawHeroPg(){const n=HV.n,c=C[n],own=owned(n),st=starOf(n),af=affOf(n);
   const order=[...NAMES].sort((a,b)=>(owned(b)-owned(a))||((SAVE.lv[b]?.lv||0)-(SAVE.lv[a]?.lv||0)));
   $('heroBody').innerHTML=`
-  <header class="hHead"><button class="hBack" data-hback>◀ กลับ</button><b class="hT">ตัวละคร <small>CHARACTER</small></b><div class="hCur">${heroCur()}</div></header>
+  <header class="hHead"><img class="hLogo" src="img/ui_logo.webp" alt="NEXT UNIVERSE"><i class="hSep"></i><b class="hT">ตัวละคร</b><span class="hSub">CHARACTER</span>
+    <div class="hCur"><span class="hc"><b class="bolt">⚡</b>${stamNow()}/${STAM_MAX}<button data-buy="stam" aria-label="ฟื้นพลังงาน">+</button></span><span class="hc">${itIcon('cur1','sm')}${(SAVE.gem||0).toLocaleString()}<button data-buy="gem" aria-label="คริสตัล">+</button></span><span class="hc">${itIcon('cur0','sm')}${(SAVE.gold||0).toLocaleString()}<button data-buy="gold" aria-label="เครดิต">+</button></span></div>
+    <button class="hHome" data-hback aria-label="กลับเมือง">${svg('home')}</button></header>
   <div class="hWrap">
-    <nav class="hList" aria-label="รายชื่อตัวละคร">${order.map(k=>`<button data-h="${k}" class="${k===n?'on':''} ${owned(k)?'':'lock'}" style="--hc:${C[k].c}"><img src="${bustSrc(k)}" alt="${k}" loading="lazy"><span>${owned(k)?'Lv.'+(SAVE.lv[k]?.lv||1):'ยังไม่มี'}</span></button>`).join('')}</nav>
-    <div class="hArt ${own?'':'lock'}" style="--hc:${c.c}"><img class="hBig" src="${viewSrc(n,0)}" alt="${n}"><canvas id="hero3d" class="hide"></canvas>
-      <div class="hMode"><button data-mode="2d" class="${HV.mode==='2d'?'on':''}">2D</button><button data-mode="3d" class="${HV.mode==='3d'?'on':''}">3D</button></div>
-      ${own?'':'<div class="hLock">ยังไม่มีตัวละครนี้ · สุ่มได้จากตู้อัญเชิญ</div>'}</div>
+    <div class="hLeft"><button class="hBack" data-hback>◀ กลับ</button>
+      <nav class="hList" aria-label="รายชื่อตัวละคร">${order.map(k=>`<button data-h="${k}" class="${k===n?'on':''} ${owned(k)?'':'lock'}" style="--hc:${C[k].c}"><img src="${bustSrc(k)}" alt="${k}" loading="lazy">${owned(k)?`<span>Lv.${SAVE.lv[k]?.lv||1}</span>`:'<em>🔒</em><span>ยังไม่มี</span>'}</button>`).join('')}</nav></div>
+    <div class="hArt ${own?'':'lock'}" style="--hc:${c.c}">${heroArt(n)}<i class="hGround"></i><canvas id="hero3d" class="hide"></canvas>
+      <div class="hMode"><button data-mode="2d" class="${HV.mode==='2d'?'on':''}">2D</button><i>›</i><button data-mode="3d" class="${HV.mode==='3d'?'on':''}">3D</button></div><button class="hFull" data-full aria-label="ขยายภาพ">${svg('full')}</button>
+      ${own?'':'<div class="hLock">ยังไม่มีตัวละครนี้<br><small>สุ่มได้จากตู้อัญเชิญ</small></div>'}</div>
     <section class="hInfo">
-      <div class="hName"><div><h2>${n}<span class="rb r${c.r}">${c.r}</span></h2><p>${c.cls} · ${c.role}</p><div class="hStars" aria-label="${st} ดาว">${[1,2,3,4,5,6].map(i=>`<i class="${i<=st?'on':''}">★</i>`).join('')}</div></div>
-        <div class="hAff"><span>♥ ความสนิท <b>Lv.${af.lv}</b></span><div class="bar"><i style="width:${Math.min(100,100*af.exp/600)}%"></i></div><small>${af.exp} / 600</small><button data-gift ${own&&invN('chr4')?'':'disabled'} title="ใช้ข้อมูลประสบการณ์">${itIcon('chr4','sm')}</button></div></div>
-      <nav class="hTabs">${TABS.map(([k,t,i])=>`<button data-tab="${k}" class="${HV.tab===k?'on':''}"><span>${i}</span>${t}</button>`).join('')}</nav>
-      <div class="hTab">${own?heroTab(n):'<p class="note">สุ่มได้ตัวนี้แล้วจะดูเลเวล สกิล และใส่อุปกรณ์ได้</p>'+heroTabInfo(n,true)}</div>
+      <div class="hName"><img class="hEmb" src="img/ui_emblem.webp" alt=""><div class="hNm"><h2>${n}<i class="hSl"></i><span class="rb r${c.r}">${c.r}</span></h2><p>${svg('role','sm')}${c.cls} · ${c.role}</p></div>
+        <div class="hAff">${svg('heart','ht')}<div><span>ความสนิท<b>Lv.${af.lv}</b></span><small>${af.exp} /<em>${af.exp} / 600</em></small><div class="bar"><i style="width:${Math.min(100,100*af.exp/600)}%"></i></div></div><button data-gift ${own&&invN('chr4')?'':'disabled'} aria-label="มอบข้อมูลประสบการณ์ (+ความสนิท)">${svg('gift')}</button></div></div>
+      <nav class="hTabs">${TABS.map(([k,t])=>`<button data-tab="${k}" class="${HV.tab===k?'on':''}">${svg(k)}${t}</button>`).join('')}</nav>
+      <div class="hPanel">${own?heroTab(n):heroTabInfo(n,true)}</div>
     </section>
   </div>`;
   if(HV.mode==='3d')show3d()}
 function heroTab(n){if(HV.tab==='lv')return heroTabLv(n);if(HV.tab==='sk')return heroTabSk(n);if(HV.tab==='gear')return heroTabGear(n);return heroTabInfo(n)}
-function heroTabInfo(n,locked){const c=C[n],u=heroStats(n),g=Object.keys((SAVE.gear.eq||{})[n]||{}).length,st=starOf(n),dp=SAVE.dupe[n]||0,brk=SAVE.brk[n]||0;
-  const S_=[['♥','HP',u.maxhp.toLocaleString()],['⚔','ATK',u.atk.toLocaleString()],['⛨','DEF',u.df.toLocaleString()],['»','SPD',u.spd],['⌖','อัตราคริ',(u.cr*100).toFixed(1)+'%'],['✸','ดาเมจคริ',Math.round(u.cd*100)+'%']];
-  return `<div class="hBox"><h4>ค่าสถานะพื้นฐาน</h4><div class="hStat">${S_.map(([i,k,v])=>`<div><span>${i} ${k}</span><b>${v}</b></div>`).join('')}</div></div>
-  <div class="hRow"><div class="hBox hCard"><h4>อาวุธ</h4><div><span class="hIco">⚔</span><b>${c.weapon}</b><small>อุปกรณ์ที่ใส่ ${g}/6</small></div></div><div class="hBox hCard"><h4>บทบาท</h4><div><span class="hIco">✦</span><b>${c.role}</b><small>${c.cls}</small></div></div></div>
+function heroTabInfo(n,locked){const c=C[n],u=heroStats(n),g=Object.keys((SAVE.gear.eq||{})[n]||{}).length,st=starOf(n),dp=SAVE.dupe[n]||0,brk=SAVE.brk[n]||0,canStar=dp>0&&st<6;
+  const S_=[['hp','HP',u.maxhp.toLocaleString()],['atk','ATK',u.atk.toLocaleString()],['def','DEF',u.df.toLocaleString()],['spd','SPD',u.spd],['cr','อัตราคริ',(u.cr*100).toFixed(1)+'%'],['cd','ดาเมจคริ',Math.round(u.cd*100)+'%']];
+  return `<div class="hBox"><div class="hBH"><h4>ค่าสถานะพื้นฐาน <i class="q" title="รวมเลเวล ดาว ความสนิท และอุปกรณ์แล้ว">?</i></h4><button class="hChart" data-tab="lv" aria-label="ดูการเติบโต">${svg('chart')}</button></div>
+    <div class="hStat">${S_.map(([i,k,v])=>`<div>${svg(i)}<span>${k}</span><b>${v}</b></div>`).join('')}</div></div>
+  <div class="hRow"><div class="hBox hCard"><h4>อาวุธ</h4><div><img src="${n==='Kael'?'img/ui_dice.webp':iconSrc(n,0)}" alt=""><b>${c.weapon}</b><small>Lv.${1+brk}${g?` · อุปกรณ์ ${g}/6`:''}</small></div></div>
+    <div class="hBox hCard"><h4>บทบาท</h4><div><img src="img/ui_role.webp" alt=""><b>${c.role}</b></div></div></div>
   <div class="hBox hPas"><img src="${iconSrc(n,2)}" alt=""><div><b>Passive : ${c.sk[2].n}</b><p>${c.sk[2].d}</p></div></div>
-  ${locked?'':`<div class="hBtns"><button data-star ${dp>0&&st<6?'':''}><span>⇈</span>พัฒนา<small>${st<6?`ชิ้นส่วน ${dp}/1`:'ดาวเต็ม'}</small>${dp>0&&st<6?'<i class="dot">!</i>':''}</button>
-    <button data-brk><span>✧</span>ปลดขีดจำกัด<small>ขั้น ${brk} · Lv สูงสุด ${lvCap(n)}</small></button><button data-fashion><span>👗</span>แฟชั่น<small>เร็ว ๆ นี้</small></button><button data-tab="sk"><span>☰</span>รายละเอียด<small>สกิลทั้งหมด</small></button></div>`}`}
+  <div class="hBox hLore"><div class="hBH"><h4>${svg('det')} รายละเอียดตัวละคร</h4><button data-tab="sk" aria-label="ดูสกิลทั้งหมด">›</button></div><p>${LORE[n]||''}</p></div>
+  ${locked?'':`<div class="hBtns"><button data-star>${canStar?'<i class="dot">!</i>':''}${svg('up')}<b>พัฒนา</b><small class="hSt">${[1,2,3,4,5,6].map(i=>`<i class="${i<=st?'on':''}">★</i>`).join('')}</small></button>
+    <button data-brk>${svg('brk')}<b>ปลดขีดจำกัด</b><small>Lv สูงสุด ${lvCap(n)}</small></button><button data-fashion>${svg('fash')}<b>แฟชั่น</b><small>เร็ว ๆ นี้</small></button><button data-tab="sk">${svg('det')}<b>รายละเอียด</b><small>สกิลทั้งหมด</small></button></div>`}`}
 function heroTabLv(n){const r=SAVE.lv[n]||{lv:1,exp:0},cap=lvCap(n),need=expNeed(r.lv),chip=invN('chr0'),brk=SAVE.brk[n]||0,core=invN('chr1'),bCost=brk+1,bGold=8000*(brk+1),canB=r.lv>=cap&&cap<lvMax(n);
   return `<div class="hBox"><h4>เลเวลตัวละคร</h4><div class="hLv"><b>Lv ${r.lv}</b><span>/ ${cap}</span></div><div class="bar lv"><i style="width:${r.lv>=cap?100:Math.min(100,100*r.exp/need)}%"></i></div><small class="note">EXP ${r.lv>=cap?'เต็ม (ต้องปลดขีดจำกัด)':`${r.exp}/${need}`} · ค่าพลังเพิ่ม 2% ทุกเลเวล</small>
     <div class="hUse">${itIcon('chr0')}<div><b>ชิป EXP</b><small>มี ${chip} ชิ้น · ชิ้นละ 300 EXP</small></div><button data-exp="1" ${chip&&r.lv<cap?'':'disabled'}>ใช้ 1</button><button data-exp="10" ${chip&&r.lv<cap?'':'disabled'}>ใช้ 10</button><button data-exp="next" ${chip&&r.lv<cap?'':'disabled'}>ถึงเลเวลถัดไป</button></div></div>
@@ -197,6 +232,8 @@ document.addEventListener('click',e=>{const pg=e.target.closest('#pgHero');if(!p
   if(d.h){stop3d();HV.n=d.h;HV.slot=null;HV.mode='2d';drawHeroPg();return}
   if(d.tab){HV.tab=d.tab;drawHeroPg();return}
   if(d.mode){HV.mode=d.mode;if(d.mode==='2d')stop3d();drawHeroPg();return}
+  if('full' in d){document.querySelector('#pgHero .hArt').classList.toggle('full');return}
+  if(d.buy){if(d.buy==='stam'){stop3d();BAG.cat='key';openBag()}else toast(d.buy==='gem'?'รับคริสตัลได้จากภารกิจและกิจกรรม':'รับเครดิตได้จากการผ่านด่าน');return}
   if(!owned(n))return;
   if('gift' in d){if(!invN('chr4'))return;invAdd('chr4',-1);const a=SAVE.aff[n]||(SAVE.aff[n]={lv:1,exp:0});a.exp+=100;while(a.exp>=600&&a.lv<10){a.exp-=600;a.lv++;toast(`ความสนิทกับ ${n} Lv.${a.lv} · HP +1%`)}writeSave();drawHeroPg();return}
   if('star' in d){const st=starOf(n),dp=SAVE.dupe[n]||0,cost=5000*st;if(st>=6){toast('ดาวเต็มแล้ว');return}if(dp<1){toast('ต้องมีชิ้นส่วนตัวละคร (สุ่มได้ตัวซ้ำ) 1 ชิ้น');return}if(SAVE.gold<cost){toast(`เครดิตไม่พอ (ต้องใช้ ${cost.toLocaleString()})`);return}
@@ -222,3 +259,14 @@ document.addEventListener('click',e=>{const pg=e.target.closest('#pgBag');if(!pg
   const b=document.createElement('div');b.className='pg hide';b.id='pgBag';b.innerHTML='<div class="pgh"><button class="back" data-bback>◀ กลับ</button><h2>กระเป๋า</h2></div><div class="pgb" id="bagBody"></div>';hub.appendChild(b)})();
 /* the old character button opens the new screen */
 $('roster').onclick=()=>openHeroPg(team[0]||SAVE.owned[0]);
+
+/* ---------- rewards shown with item pictures (login events, quests) ---------- */
+const RW_IT={ticket:'tkt0',gold:'cur0',gem:'cur1',book:'chr0',skill:'skill0'};
+function rwIcons(rw){return Object.entries(rw).map(([k,v])=>{if(k==='gear'){const r=v[1];return `<span class="rwI" title="อุปกรณ์ ${RI[r]} (${slotOf(v[0])[1]})">${itIcon(['chest0','chest1','chest2','chest3'][r]||'chest1')}<b>${RI[r]}</b><small>อุปกรณ์${slotOf(v[0])[1]}</small></span>`}
+  const id=RW_IT[k]||ITEM_IDX[k]!==undefined&&k;if(!id)return'';return `<span class="rwI" title="${ITEMS[id][0]}">${itIcon(id)}<b>×${Number(v).toLocaleString()}</b><small>${ITEMS[id][0]}</small></span>`}).join('')}
+giveRw=function(rw){for(const [k,v] of Object.entries(rw)){if(k==='gear')addGear(v[0],v[1]);else if(RW_IT[k])invAdd(RW_IT[k],v);else if(ITEM_IDX[k]!==undefined)invAdd(k,v);else SAVE[k]=(SAVE[k]||0)+v}};
+drawEvent=function(){const T=EV.login.find(t=>t.id===HM.ev)||EV.login[0],cl=SAVE.login.claimed[T.id]||{};
+  $('pEvent').innerHTML=`<div class="evtabs">${EV.login.map(t=>{const n=t.days.filter((d,i)=>i<SAVE.login.count&&!(SAVE.login.claimed[t.id]||{})[i+1]).length;return `<button data-ev="${t.id}" class="${t.id===T.id?'on':''}">${t.name}${n?'<i class="dot"></i>':''}</button>`}).join('')}</div>
+  <p class="note" style="margin:0 0 10px">${T.sub} · เข้าเกมสะสมแล้ว ${SAVE.login.count} วัน (นับวันละครั้ง) · แตะช่องที่เรืองแสงเพื่อรับ</p>
+  <div class="days">${T.days.map((d,i)=>{const day=i+1,got=cl[day],ok=!got&&day<=SAVE.login.count,last=day===T.days.length;
+    return `<button class="day ${got?'got':''} ${ok?'ok':''} ${last?'big':''}" data-day="${day}" ${ok?'':'disabled'}><b>วันที่ ${day}</b><span class="rwIs">${rwIcons(d.rw)}</span>${got?'<em class="gotM">รับแล้ว ✓</em>':''}</button>`}).join('')}</div>`};

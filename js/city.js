@@ -327,7 +327,7 @@ function buyTicket(){if((SAVE.gem||0)<300){typeText('เพชรไม่พอ
 function sheet(t,html){$('cSheetT').textContent=t;$('cSheetB').innerHTML=html;$('cSheet').classList.remove('hide')}
 $('cSheetX').onclick=()=>$('cSheet').classList.add('hide');
 $('cSheet').addEventListener('click',e=>{if(e.target.id==='cSheet')$('cSheet').classList.add('hide')});
-const goChr=(tab)=>{if(window.openHeroPg)openHeroPg(team[0]||SAVE.owned[0],tab);else{HM.chr=team[0]||SAVE.owned[0];drawChr();openPg('pgChr')}};
+const goChr=(tab)=>openHeroPg(team[0]||SAVE.owned[0],tab);
 function goAdventure(){$('goAdv').click()}
 document.querySelector('.cMenu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='chr')goChr('info');else if(m==='up')goChr('lv');else if(m==='gear')goChr('gear')
