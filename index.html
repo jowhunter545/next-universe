@@ -169,6 +169,80 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #battle.cine .ov,#battle.cine #cut h2 small{display:none}
 .acct{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfd2f5}.acct b{color:#fff}
 </style>
+<style>
+/* ---------- 3D city hub ---------- */
+#hub{background:#05040d}
+#cityC{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#cityLoad{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:12px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#22184a,#05040d 75%);font:700 18px Kanit}
+#cityLoad .cbar{width:min(320px,70vw);height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden}#cityLoad i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b5cff,#49e0ff);transition:width .25s}
+.cHud{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:Kanit,sans-serif;--g:#ffcc4d;--v:#a77bff}
+.cHud>*,.cHud button{pointer-events:auto}
+.cHud.photo>*:not(.cSideBtns){opacity:0;pointer-events:none}.cHud.photo .cSideBtns>:not(#cPhoto){opacity:0}
+.cHud button{color:#fff;font-family:inherit}
+.cProf{position:absolute;left:max(10px,env(safe-area-inset-left));top:8px;display:flex;align-items:center;gap:10px}
+.cAva{width:clamp(54px,10vh,76px);height:clamp(54px,10vh,76px);border-radius:50%;padding:0;border:2px solid #d9c6ff;background:#15102e;overflow:hidden;box-shadow:0 0 14px #8b5cff88}
+.cAva img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.cPName{display:flex;align-items:baseline;gap:10px;text-shadow:0 2px 6px #000}.cPName span{font-size:14px}.cPName span b{font-size:18px}.cPName>b{font:700 clamp(17px,3vh,22px) "Chakra Petch",Kanit}
+.cExp{width:clamp(150px,22vw,230px);height:6px;border-radius:3px;background:#0008;overflow:hidden;margin:3px 0}.cExp i{display:block;height:100%;background:linear-gradient(90deg,#8b5cff,#e3d4ff);width:30%}
+.cBP{font:700 clamp(15px,2.6vh,19px) "Chakra Petch";color:var(--g);text-shadow:0 2px 6px #000}.cBP b{margin-left:4px}
+.cQuest{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(clamp(54px,10vh,76px) + 18px);width:clamp(220px,26vw,320px);display:grid;gap:6px}
+.cQ{text-align:left;border:0;padding:6px 10px;border-radius:8px;background:linear-gradient(90deg,#0b0820dd,#0b082044);border-left:3px solid var(--v)}
+.cQ h4{margin:0 0 2px;font:700 14px Kanit;color:#ffd77a;display:flex;align-items:center;gap:6px}.cQ:nth-child(2) h4{color:#8fd8ff}.cQ:nth-child(2){border-left-color:#49b8ff}
+.qi{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 11px "Chakra Petch";font-style:normal;background:#ffcc4d;color:#2a1a00}.qi.s{background:#49b8ff;color:#00172a}
+.cQ p{margin:0;font-size:13px;line-height:1.35}.cQ small{display:block;font-size:12px;color:#d8d0ff;line-height:1.3}
+.cTopR{position:absolute;right:max(10px,env(safe-area-inset-right));top:8px;display:flex;align-items:center;gap:8px}
+.cCur{display:flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 8px;border-radius:17px;background:#0b0820cc;border:1px solid #ffffff22;font:700 14px "Chakra Petch"}
+.cCur b{min-width:44px;text-align:right}.cCur button{width:24px;height:24px;border-radius:50%;border:0;background:#ffffff26;font:700 16px/1 Kanit}
+.ci{font-size:15px}.ci.g{color:#8fd0ff}.ci.o{color:#ffc93d}
+.cIc{position:relative;width:40px;height:40px;border-radius:10px;border:1px solid #ffffff2a;background:#0b0820b3;font-size:19px;display:grid;place-items:center}
+.cIc .dot,.cMenu .dot{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;background:#ff3a5c;font:700 11px/17px Kanit;font-style:normal;text-align:center}
+.cMap{position:absolute;right:max(10px,env(safe-area-inset-right));top:52px;width:clamp(120px,15vw,180px)}
+.cZone{text-align:right;background:linear-gradient(270deg,#0b0820dd,#0b082000);padding:2px 8px;border-radius:6px;margin-bottom:4px}.cZone b{display:block;font-size:14px}.cZone small{font-size:11px;color:#d8d0ff}
+#cMini{display:block;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #cdbbff88;background:#0b0820aa;box-shadow:0 0 14px #6b3dff55}
+.cSideBtns{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(52px + clamp(120px,15vw,180px) + 46px);display:grid;gap:8px}
+.cIc.r{border-radius:50%;width:44px;height:44px}
+.cJoy{position:absolute;left:0;bottom:0;width:42%;height:62%;touch-action:none}
+.cJoyBase{position:absolute;left:clamp(40px,9vw,120px);bottom:clamp(60px,14vh,120px);width:clamp(110px,18vh,150px);height:clamp(110px,18vh,150px);margin:0 0 0 0;border-radius:50%;background:radial-gradient(circle,#ffffff14 40%,#ffffff26 41%,#ffffff10 70%,#0000 71%);border:2px solid #ffffff40;transform:translate(-50%,50%);transition:opacity .2s;opacity:.65}
+.cJoy.on .cJoyBase{opacity:1;transition:none}
+.cJoyKnob{position:absolute;left:50%;top:50%;width:42%;height:42%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 40% 35%,#fff,#cdbbff 55%,#8b5cff);box-shadow:0 0 16px #a77bffaa}
+.cChat{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:10px;display:flex;align-items:center;gap:8px;max-width:min(360px,36vw);height:36px;padding:0 12px;border-radius:18px;border:0;background:#0b0820b3;font-size:13px;color:#d8d0ff!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cChat span{overflow:hidden;text-overflow:ellipsis}
+.cAct{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(clamp(64px,13vh,92px) + 14px);display:flex;gap:12px;align-items:flex-end}
+.cRun,.cTalk{width:clamp(58px,11vh,76px);height:clamp(58px,11vh,76px);border-radius:50%;border:2px solid #d9c6ffaa;background:radial-gradient(circle at 40% 35%,#3a2a7aee,#140d33ee);box-shadow:0 0 16px #6b3dff66;display:grid;place-items:center;font:700 16px Kanit}
+.cRun[aria-pressed="true"]{background:radial-gradient(circle at 40% 35%,#ffcf6b,#e0782a);border-color:#fff;box-shadow:0 0 20px #ffb347}
+.cTalk{width:clamp(66px,12.5vh,86px);height:clamp(66px,12.5vh,86px);border-color:#ffe08a;background:radial-gradient(circle at 40% 35%,#6b4dff,#2a1680);animation:cPop .25s ease-out}
+.cTalk small{display:block;font-size:10px;font-weight:600;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-10px}
+@keyframes cPop{from{transform:scale(.6);opacity:0}}
+.cMenu{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:6px;display:flex;align-items:flex-end;gap:clamp(2px,.8vw,10px)}
+.cMenu button{position:relative;width:clamp(52px,7vw,72px);border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 clamp(12px,2.1vh,15px) Kanit;text-shadow:0 2px 4px #000}
+.cMenu button span{font-size:clamp(22px,4.4vh,32px);line-height:1.1;filter:drop-shadow(0 0 6px #a77bff)}
+.cMenu .cAdv{width:clamp(110px,15vw,160px);height:clamp(64px,13vh,92px);justify-content:center;font:800 clamp(15px,3vh,21px) Kanit;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%,0 30%);background:linear-gradient(135deg,#8b5cff,#3a1aa8 70%);border:0;box-shadow:inset 0 0 22px #e3d4ff88}
+.cMenu .cAdv span{font-size:clamp(22px,4vh,30px)}
+.cTags{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.ctag{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;pointer-events:auto;cursor:pointer;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 2px #000}
+.ctag i{display:grid;place-items:center;width:30px;height:30px;font-style:normal;font-size:15px;border-radius:50%;background:#0b0820dd;border:2px solid #ffcc4d}
+.ctag.q i{background:#ffcc4d;color:#2a1a00;font-weight:800;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border-radius:0}
+.ctag b{display:block;font:700 14px Kanit}.ctag small{display:block;font-size:11px;color:#e2dbff}
+.ctag.pl b{color:#8fe9ff}.ctag.far{opacity:.0;pointer-events:none}
+#cDlg{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;background:linear-gradient(0deg,#05040de6 0,#05040d55 45%,#0000 70%)}
+#cDImg{position:absolute;left:3vw;bottom:0;height:88%;max-width:34vw;object-fit:cover;object-position:top;border-radius:16px 16px 0 0;-webkit-mask-image:linear-gradient(0deg,#0000,#000 18%);mask-image:linear-gradient(0deg,#0000,#000 18%);animation:cIn .35s ease-out}
+@keyframes cIn{from{transform:translateX(-30px);opacity:0}}
+.cDBox{position:relative;margin:0 2vw 2.5vh calc(3vw + min(34vw,46vh) - 10px);flex:1;min-height:26vh;padding:16px 20px;border-radius:14px;background:#100b2af0;border:1px solid #a77bff88;box-shadow:0 0 30px #6b3dff55}
+.cDHead b{font:700 22px Kanit;color:#ffd77a}.cDHead small{margin-left:10px;color:#cdbbff;font-size:14px}
+#cDText{margin:8px 0 12px;font-size:clamp(15px,2.6vh,18px);line-height:1.55;min-height:2.6em}
+.cDOpts{display:flex;flex-wrap:wrap;gap:8px}.cDOpts button{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid #a77bffaa;background:linear-gradient(180deg,#3a2a7a,#1d1448);color:#fff;font:600 15px Kanit}
+.cDOpts button:first-child{background:linear-gradient(180deg,#8b5cff,#4a1fc2);border-color:#e3d4ff}
+.cDOpts button:hover{filter:brightness(1.2)}
+#cSheet{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#05040dcc}
+.cSBox{width:min(560px,92vw);max-height:84vh;overflow:auto;background:#100b2af5;border:1px solid #a77bff88;border-radius:16px;padding:16px 18px;box-shadow:0 0 40px #6b3dff55}
+.cSHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cSHead h3{margin:0;font:700 20px Kanit}.cSHead button{width:38px;height:38px;border-radius:10px;border:1px solid #ffffff33;background:#1d1448;color:#fff;font-size:16px}
+.cGridM{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.cGridM button,.cGridM a{display:block;min-height:64px;padding:10px;border-radius:12px;border:1px solid #a77bff55;background:linear-gradient(135deg,#231a52,#120c2e);color:#fff;text-align:left;font:700 15px Kanit;text-decoration:none}.cGridM small{display:block;font-weight:400;font-size:12px;color:#cdbbff}
+.cBag{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.cBag div{padding:10px;border-radius:10px;background:#1a1340;border:1px solid #ffffff1a}.cBag b{display:block;font-size:20px;font-family:"Chakra Petch"}.cBag small{color:#cdbbff}
+@media (max-height:500px){.cQuest{width:clamp(190px,24vw,260px)}.cQ{padding:4px 8px}.cQ small{display:none}.cMap{width:110px;top:48px}.cZone small{display:none}.cSideBtns{top:200px}.cCur{height:30px;font-size:12px}.cCur b{min-width:34px}.cIc{width:34px;height:34px;font-size:16px}.cChat{display:none}.cDBox{min-height:0;padding:10px 14px}.cDHead b{font-size:18px}#cDText{margin:4px 0 8px}}
+@media (max-width:900px){.cCur:nth-child(3){display:none}}
+.cMenu button{white-space:nowrap}
+@media (max-height:500px){.cSideBtns{display:none}.cZone b{font-size:12px;white-space:nowrap}.cMenu button{width:clamp(44px,6.4vw,60px);font-size:11px}.cMenu button span{font-size:20px}.ctag b{font-size:12px}.ctag small{font-size:10px}.ctag i{width:24px;height:24px;font-size:12px}}
+</style>
 <section id="login" class="hide">
   <canvas id="lgBg" aria-hidden="true"></canvas>
   <img class="lgPlanet" src="img/lg_planet.webp" alt="" aria-hidden="true">
@@ -302,6 +376,41 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @media(max-width:600px){.chr{grid-template-columns:64px minmax(0,1fr);grid-template-rows:200px minmax(0,1fr)}.clist{grid-row:span 2}.cpan{grid-column:2}}
 </style>
 <section id="hub" class="hide">
+  <canvas id="cityC" aria-label="เมืองหลัก นครซากออร์บิทัล"></canvas>
+  <div id="cityLoad"><b>กำลังเข้าสู่ นครซากออร์บิทัล…</b><div class="cbar"><i id="cityBar"></i></div></div>
+  <div class="cHud" id="cHud">
+    <div class="cProf"><button class="cAva" id="cAva" aria-label="โปรไฟล์"><img id="cAvaImg" alt=""></button>
+      <div class="cPInfo"><div class="cPName"><span>Lv. <b id="cLv">1</b></span><b id="cName">Kael</b></div><div class="cExp"><i id="cExp"></i></div><div class="cBP">BP <b id="cBP">0</b></div></div></div>
+    <div class="cQuest" id="cQuest">
+      <button class="cQ" id="cQMain"><h4><i class="qi m">◆</i>เควสหลัก</h4><p id="cQMainT"></p><small id="cQMainS"></small></button>
+      <button class="cQ" id="cQSide"><h4><i class="qi s">!</i>เควสรอง</h4><p id="cQSideT"></p><small id="cQSideS"></small></button>
+    </div>
+    <div class="cTopR">
+      <div class="cCur"><span class="ci t">🎫</span><b id="cTk">0</b><button data-buy="ticket" aria-label="ซื้อตั๋ว">+</button></div>
+      <div class="cCur"><span class="ci g">◆</span><b id="cGem">0</b><button data-buy="gem" aria-label="เติมเพชร">+</button></div>
+      <div class="cCur"><span class="ci o">●</span><b id="cGold">0</b><button data-buy="gold" aria-label="รับทอง">+</button></div>
+      <button class="cIc" id="cMail" aria-label="กิจกรรมล็อกอิน">✉<i class="dot hide" id="cMailDot">!</i></button>
+      <button class="cIc" id="cBell" aria-label="ภารกิจ">🔔<i class="dot hide" id="cBellDot">!</i></button>
+      <button class="cIc" id="cGrid" aria-label="เมนู">▦</button>
+    </div>
+    <div class="cMap"><div class="cZone"><b>นครซากออร์บิทัล</b><small>เขตต่อต้าน-GM (ศูนย์กลาง)</small></div><canvas id="cMini" width="300" height="300" aria-label="แผนที่ย่อ"></canvas></div>
+    <div class="cSideBtns"><button class="cIc r" id="cFriends" aria-label="เพื่อน">👥</button><button class="cIc r" id="cPhoto" aria-label="โหมดถ่ายภาพ">📷</button></div>
+    <div class="cJoy" id="cJoyZone"><div class="cJoyBase" id="cJoyBase"><div class="cJoyKnob" id="cJoyKnob"></div></div></div>
+    <button class="cChat" id="cChat" aria-label="แชท">💬<span id="cChatTxt">ยินดีต้อนรับสู่นครซากออร์บิทัล</span></button>
+    <div class="cAct"><button class="cTalk hide" id="cTalk"><b>คุย</b><small id="cTalkN"></small></button><button class="cRun" id="cRun" aria-pressed="false"><b>วิ่ง</b></button></div>
+    <nav class="cMenu">
+      <button data-m="chr"><span>👤</span>ตัวละคร</button><button data-m="gear"><span>⚔</span>อาวุธ</button><button data-m="team"><span>👥</span>จัดทีม<i class="dot hide" id="cTeamDot">!</i></button>
+      <button data-m="bag"><span>🎒</span>กระเป๋า</button><button data-m="up"><span>⬆</span>อัปเกรด</button><button data-m="guild"><span>🛡</span>กิลด์</button>
+      <button class="cAdv" data-m="adv"><span>⚔</span>ไปผจญภัย</button>
+    </nav>
+  </div>
+  <div class="cTags" id="cTags"></div>
+  <div id="cDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="cDName">
+    <img id="cDImg" alt="">
+    <div class="cDBox"><div class="cDHead"><b id="cDName"></b><small id="cDRole"></small></div><p id="cDText"></p><div class="cDOpts" id="cDOpts"></div></div>
+  </div>
+  <div id="cSheet" class="hide" role="dialog" aria-modal="true" aria-labelledby="cSheetT"><div class="cSBox"><div class="cSHead"><h3 id="cSheetT"></h3><button id="cSheetX" aria-label="ปิด">✕</button></div><div id="cSheetB"></div></div></div>
+  <div id="legacyHub" hidden>
   <svg class="sky" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1440"/><stop offset="1" stop-color="#07060f"/></linearGradient></defs><path fill="#16123a" d="M0 220h60v-60h40v-40h50v80h40v-120h60v100h50v-60h70v90h40v-140h50v120h60v-70h40v100h60v-50h70v80h50v-130h60v110h50v-60h70v90h60v-40h70v60h50v-100h50v360H0z"/><path fill="url(#skyg)" d="M0 280h80v-50h60v40h90v-70h50v90h80v-40h70v60h90v-80h60v70h80v-30h70v50h90v-60h60v50h90v-40h70v60h50v-30h50v200H0z"/><g fill="#49e0ff"><rect x="118" y="140" width="6" height="4"/><rect x="330" y="130" width="6" height="4"/><rect x="560" y="120" width="6" height="4"/><rect x="760" y="150" width="6" height="4"/><rect x="980" y="140" width="6" height="4"/><rect x="420" y="170" width="6" height="4"/><rect x="880" y="190" width="6" height="4"/></g></svg>
   <img id="lobbyArt" alt="">
   <div class="ltop">
@@ -321,6 +430,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
     </div>
   </div>
   <button class="lban" id="lban"></button>
+    </div>
   <div class="pg hide" id="pgStory"><div class="pgh"><button class="back" data-back>◀ กลับ</button><h2 id="chapT"></h2></div><div class="pgb"><div class="map" id="map"></div><div class="minfo" id="minfo"></div><div class="mats" id="mats"></div></div></div>
   <div class="pg hide" id="pgQuest"><div class="pgh"><button class="back" data-back>◀ กลับ</button><h2>ภารกิจ</h2></div><div class="pgb"><div id="pQuest"></div></div></div>
   <div class="pg hide" id="pgGacha"><div class="pgh"><button class="back" data-back>◀ กลับ</button><h2>สุ่มตัวละคร</h2></div><div class="pgb"><div id="pGacha"></div></div></div>
@@ -476,5 +586,7 @@ canvas{display:block;width:100%;height:100%}
 <script src="js/auth.js"></script>
 <script src="js/login.js"></script>
 <script src="js/home.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
+<script type="module" src="js/city.js"></script>
 </body>
 </html>
