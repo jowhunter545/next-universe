@@ -15,6 +15,9 @@
 | js/kits.js | สกิลตัวละคร 15 ตัว |
 | js/ui.js | HUD เซฟ แผนที่ เนื้อเรื่อง ผลลัพธ์ |
 | js/meta.js | ภารกิจ เพชร ตั๋ว กาชา |
+| js/config.js | ค่าเชื่อม Supabase (URL + anon key) |
+| js/auth.js | ล็อกอินอีเมล/Google และเซฟออนไลน์ |
+| js/login.js | หน้าล็อกอินและฉากเปิดเกม |
 | data/characters.json | ค่าพลัง สกิล สี ระดับ |
 | data/enemies.json | ศัตรูบทที่ 1 จุดอ่อน เฟส |
 | data/chapter1.json | ด่าน เวฟ บทพูด |
@@ -26,6 +29,13 @@
 
 ## ทดสอบสมดุล
 ในคอนโซลเบราว์เซอร์: `await __nu.simulate(['Kael','Veyra','Azhara','Rinael'], 100, __nu.CH().missions[4].waves)`
+
+## เปิดระบบบัญชีออนไลน์
+1. สร้างโปรเจกต์ที่ supabase.com แล้วรัน `docs/supabase_setup.sql` ใน SQL Editor
+2. ใส่ Project URL และ anon key ใน `js/config.js` (ห้ามใส่ service_role key)
+3. Google: เปิด Authentication → Providers → Google แล้วใส่ Client ID/Secret จาก Google Cloud Console
+4. Authentication → URL Configuration: ใส่ที่อยู่เว็บของเกมใน Site URL และ Redirect URLs
+5. วางเกมบนเว็บของเราเอง เช่น GitHub Pages (หน้า claude.ai เชื่อมเซิร์ฟเวอร์ภายนอกไม่ได้)
 
 ## สถานะ
 เกมยังเป็นออฟไลน์ เซฟอยู่ใน localStorage ระยะถัดไปคือย้ายบัญชี เซฟ และกาชาไปไว้บนเซิร์ฟเวอร์

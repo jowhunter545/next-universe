@@ -21,13 +21,13 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)r
 /* ---------- save / chapter map / story ---------- */
 let MI=-1;
 function newSave(){const st=QD.start;return{v:2,cleared:{},gold:st.gold,gem:st.gem,ticket:st.ticket,mats:{},lv:{},owned:st.owned.slice(),stats:{},daily:{},claimed:{},pity:{ssr:0,sr:0}}}
-function loadSave(){let v=null;try{v=JSON.parse(localStorage.getItem('nu-save'))}catch(e){}
+function loadSave(){let v=null;try{v=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
   SAVE=newSave();if(v&&v.cleared){Object.assign(SAVE,v);if(!v.v){/* older save: rebuild what the player has */SAVE.v=2;const own=new Set(QD.start.owned);CH.missions.forEach(m=>{if(v.cleared[m.id])(m.join||[]).forEach(n=>own.add(n))});Object.keys(v.lv||{}).forEach(n=>own.add(n));SAVE.owned=[...own].filter(n=>C[n]);SAVE.gem=SAVE.gem||0;SAVE.ticket=SAVE.ticket??QD.start.ticket}}
   ['stats','daily','claimed','mats','lv','cleared'].forEach(k=>SAVE[k]=SAVE[k]||{});SAVE.pity=SAVE.pity||{ssr:0,sr:0};SAVE.owned=SAVE.owned.filter(n=>C[n]);if(!SAVE.owned.length)SAVE.owned=['Kael'];
   team=team.filter(n=>SAVE.owned.includes(n));if(!team.length)team=SAVE.owned.slice(0,4);dailyRoll()}
-function writeSave(){try{localStorage.setItem('nu-save',JSON.stringify(SAVE))}catch(e){}}
+function writeSave(){SAVE.ts=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}if(window.NUAuth)NUAuth.queuePush(SAVE)}
 const unlocked=i=>i===0||!!SAVE.cleared[CH.missions[i-1].id];
-function show(id){['hub','select','battle'].forEach(x=>$(x).classList.toggle('hide',x!==id));if(id==='battle')resize();window.scrollTo(0,0)}
+function show(id){$('login').classList.add('hide');['hub','select','battle'].forEach(x=>$(x).classList.toggle('hide',x!==id));if(id==='battle')resize();window.scrollTo(0,0)}
 function drawHub(){
   const mc=Object.values(SAVE.mats).reduce((a,b)=>a+b,0);
   $('wallet').innerHTML=`<span class="pill" style="color:var(--gold)">${SAVE.ticket}<small>ตั๋วกาชา</small></span><span class="pill" style="color:#8fe9ff">${(SAVE.gem||0).toLocaleString()}<small>เพชร</small></span><span class="pill">${SAVE.gold.toLocaleString()}<small>Gold</small></span><span class="pill">${SAVE.owned.length}/${NAMES.length}<small>ตัวละคร</small></span>`;
@@ -121,5 +121,5 @@ window.__nu={ult:u=>requestUlt(u),force:(i,k)=>{if(waitRes&&B.cur){const t=B.P[i
 loadData().then(()=>{
   try{const t=JSON.parse(localStorage.getItem('nu-team'));if(Array.isArray(t)&&t.length===4&&t.every(n=>C[n]))team=t}catch(e){}
   NAMES.forEach(n=>{VIEWS[n]=[];[0,1,2,3].forEach(k=>{const im=new Image();im.onload=()=>{VIEWS[n][k]=viewSrc(n,k)};im.src=viewSrc(n,k)})});
-  loadSave();drawHub();show('hub');requestAnimationFrame(frame);
+  requestAnimationFrame(frame);bootLogin();
 }).catch(e=>{$('grid').textContent='โหลดข้อมูลตัวละครไม่ได้: '+e.message});

@@ -117,6 +117,7 @@ function drawEnemy(e,t){
   if(hf){cx.globalAlpha=e.hf*.6;cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,34,0,7);cx.fill();cx.globalAlpha=1}
   cx.restore();
   // bars
+  if(B.cine){if(B.target===e){}return}
   const bw=80*Math.min(s,1.6),by=y-55*s-72*s-14;
   cx.fillStyle='#0009';cx.fillRect(x-bw/2,by,bw,8);cx.fillStyle='#ff4d6a';cx.fillRect(x-bw/2,by,bw*e.hp/e.maxhp,8);
   if(e.shield>0){cx.fillStyle='#8fe9ff';cx.fillRect(x-bw/2,by,bw*Math.min(1,e.shield/e.maxhp),3)}
@@ -140,10 +141,10 @@ function drawHero(p,t){
   if(img.complete&&img.naturalWidth){const w2=ww*(1+sq*.6),h2=hh*(1-sq);cx.drawImage(img,x-w2/2,by-h2+14+bob,w2,h2)}
   cx.globalAlpha=p.alive?1:.2;
   if(p.shield>0){cx.strokeStyle='#8fe9ff';cx.lineWidth=2;cx.beginPath();cx.ellipse(x,by-80,66,104,0,0,7);cx.stroke()}
-  if(p.alive){const bw=74,yy=by-hh+4;cx.fillStyle='#000b';cx.fillRect(x-bw/2-1,yy-1,bw+2,10);cx.fillStyle='#3cf08a';cx.fillRect(x-bw/2,yy,bw*p.hp/p.maxhp,5);cx.fillStyle='#ffc94d';cx.fillRect(x-bw/2,yy+6,bw*p.en/100,3);
+  if(p.alive&&!B.cine){const bw=74,yy=by-hh+4;cx.fillStyle='#000b';cx.fillRect(x-bw/2-1,yy-1,bw+2,10);cx.fillStyle='#3cf08a';cx.fillRect(x-bw/2,yy,bw*p.hp/p.maxhp,5);cx.fillStyle='#ffc94d';cx.fillRect(x-bw/2,yy+6,bw*p.en/100,3);
     cx.fillStyle=rcHex(C[p.name].r);cx.beginPath();cx.arc(x-bw/2-9,yy+4,8,0,7);cx.fill();cx.fillStyle='#000';cx.font='700 8px "Chakra Petch"';cx.textAlign='center';cx.fillText(C[p.name].r,x-bw/2-9,yy+7);
     if(p.en>=100){cx.font=`700 ${Math.round(13*TK)}px "Chakra Petch"`;cx.fillStyle='#ffcc4d';cx.fillText('ULT พร้อม',x,yy-8)}}
-  if(p.alive){const tg=[];for(const k in p.st){const m={atkup:'ATK↑',defup:'DEF↑',dmgup:'DMG↑',spdup:'SPD↑',atkdown:'ATK↓',dot:'DOT',hot:'HOT',dmgred:'กันดาเมจ',taunt:'ยั่วยุ',moon:'MOON',res:'RES↑'}[k.split(':')[0]];if(m&&!tg.includes(m))tg.push(m)}
+  if(p.alive&&!B.cine){const tg=[];for(const k in p.st){const m={atkup:'ATK↑',defup:'DEF↑',dmgup:'DMG↑',spdup:'SPD↑',atkdown:'ATK↓',dot:'DOT',hot:'HOT',dmgred:'กันดาเมจ',taunt:'ยั่วยุ',moon:'MOON',res:'RES↑'}[k.split(':')[0]];if(m&&!tg.includes(m))tg.push(m)}
     const extra=p.name==='Kairo'&&p.v.spirit?'Spirit '+p.v.spirit:p.name==='Mira'&&p.v.rh?'Rhythm '+p.v.rh:p.name==='Azhara'&&p.v.time?'เวลา '+p.v.time+'/3':'';if(extra)tg.push(extra);
     if(tg.length){cx.fillStyle='#ffd24d';cx.font=`700 ${Math.round(10*TK)}px "Chakra Petch"`;cx.textAlign='center';cx.fillText(tg.join(' '),x,by+18+8*TK)}}
   cx.restore()
