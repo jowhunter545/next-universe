@@ -21,7 +21,7 @@ const qNeed=(q,type)=>type==='main'?1:q.n;
 const qClaimed=(q,type)=>type==='daily'?!!SAVE.daily.claimed[q.id]:!!SAVE.claimed[q.id];
 function claimable(){dailyRoll();let n=0;for(const [type,L] of [['main',QD.main],['daily',QD.daily],['achieve',QD.achieve]])for(const q of L)if(!qClaimed(q,type)&&qProg(q,type)>=qNeed(q,type))n++;return n}
 function drawQuestDot(){const d=$('qDot');if(d)d.classList.toggle('hide',!claimable())}
-const rwTxt=rw=>Object.entries(rw).map(([k,v])=>({ticket:`ตั๋ว ×${v}`,gem:`เพชร ${v}`,gold:`Gold ${v.toLocaleString()}`,book:`บันทึก ×${v}`})[k]).join(' · ');
+let rwTxt=rw=>Object.entries(rw).map(([k,v])=>({ticket:`ตั๋ว ×${v}`,gem:`เพชร ${v}`,gold:`Gold ${v.toLocaleString()}`,book:`บันทึก ×${v}`})[k]).join(' · ');
 function giveRw(rw){for(const [k,v] of Object.entries(rw)){if(k==='book')SAVE.mats['บันทึกการต่อสู้']=(SAVE.mats['บันทึกการต่อสู้']||0)+v;else SAVE[k]=(SAVE[k]||0)+v}}
 function drawQuests(){dailyRoll();
   const sec=(title,sub,type,L)=>`<div class="qsec"><h3>${title}<small>${sub}</small></h3>${L.map(q=>{const p=qProg(q,type),n=qNeed(q,type),c=qClaimed(q,type),ok=p>=n;
@@ -64,4 +64,3 @@ $('pSkip').onclick=()=>{pullT.forEach(clearTimeout);[...$('pCards').children].fo
 $('pOk').onclick=()=>{pullT.forEach(clearTimeout);$('pull').classList.add('hide');drawHub()};
 
 /* ---------- hub tabs ---------- */
-$('hnav').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;document.querySelectorAll('#hnav [data-p]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pnl').forEach(p=>p.classList.toggle('hide',p.id!==b.dataset.p))});

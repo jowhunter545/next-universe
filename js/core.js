@@ -1,10 +1,10 @@
 /* NEXT UNIVERSE – game rules. Numbers come from data/*.json; this file never draws. */
 const RAR={SSR:1,SR:.92,R:.85};
-let C={},EN={},WEAK={},CH=null,QD=null,STAGE=[],NAMES=[];const IMG={},ICON={};
+let C={},EN={},WEAK={},CH=null,QD=null,GD=null,EV=null,STAGE=[],NAMES=[];const IMG={},ICON={};
 const spriteSrc=n=>`ch/${n}/v1.webp`,bustSrc=n=>`ch/${n}/b.webp`,iconSrc=(n,k)=>`ch/${n}/i${k+1}.webp`,viewSrc=(n,k)=>`ch/${n}/v${k+1}.webp`;
 async function loadData(){
-  const [c,e,ch,q]=await Promise.all(['data/characters.json','data/enemies.json','data/chapter1.json','data/quests.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()})));
-  C=c;EN=e.enemies;WEAK=e.weak;CH=ch;QD=q;STAGE=ch.missions[0].waves;NAMES=Object.keys(C);
+  const [c,e,ch,q,gr,ev]=await Promise.all(['data/characters.json','data/enemies.json','data/chapter1.json','data/quests.json','data/gear.json','data/events.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()})));
+  C=c;EN=e.enemies;WEAK=e.weak;CH=ch;QD=q;GD=gr;EV=ev;STAGE=ch.missions[0].waves;NAMES=Object.keys(C);
   NAMES.forEach(n=>{const i=new Image();i.src=spriteSrc(n);IMG[n]=i;ICON[n]=[0,1,2,3].map(k=>{const im=new Image();im.src=iconSrc(n,k);return im})});
 }
 let B=null,BID=0;
@@ -14,7 +14,7 @@ const lvOf=n=>(SAVE.lv[n]&&SAVE.lv[n].lv)||1;
 const lvMul=n=>1+.02*(lvOf(n)-1);
 const expNeed=lv=>60+40*lv;
 function mkUnit(n,side,i){
-  if(side==='P'){const c=C[n],m=RAR[c.r]*lvMul(n),s=c.st;return{name:n,side,i,p:c.p||{},hp:Math.round(s.hp*m),maxhp:Math.round(s.hp*m),atk:Math.round(s.atk*m),df:Math.round(s.def*m),spd:s.spd,cr:s.cr,cd:s.cd,eva:s.eva,aggro:s.aggro,prio:c.prio,en:30,shield:0,st:{},v:{},dmg:0,heal:0,shd:0,acts:0,alive:true,ox:0,oy:0,hf:0,res:0}}
+  if(side==='P'){const c=C[n],m=RAR[c.r]*lvMul(n),s=c.st,g=typeof gearStats==='function'?gearStats(n):{};return{name:n,side,i,p:c.p||{},hp:Math.round(s.hp*m+(g.hp||0)),maxhp:Math.round(s.hp*m+(g.hp||0)),atk:Math.round(s.atk*m+(g.atk||0)),df:Math.round(s.def*m+(g.def||0)),spd:s.spd+(g.spd||0),cr:s.cr+(g.cr||0),cd:s.cd+(g.cd||0),eva:s.eva,aggro:s.aggro,prio:c.prio,en:30,shield:0,st:{},v:{},dmg:0,heal:0,shd:0,acts:0,alive:true,ox:0,oy:0,hf:0,res:0}}
   const e=EN[n];return{name:n,side,i,hp:e.hp,maxhp:e.hp,atk:e.atk,df:e.def,spd:e.spd,cr:.05,cd:.5,eva:0,res:e.res,acts:e.acts,pat:e.pat,sz:e.sz,col:e.col,look:e.look,boss:!!e.boss,weak:e.weak,armor:e.armor||0,lmax:e.layers||0,phases:(e.phases||[]).slice(),shield:0,balmax:e.bal,balv:e.bal,broken:false,bindImm:0,st:{},v:{layers:e.layers||0,armorT:0},dmg:0,alive:true,ox:0,oy:0,hf:0,bob:Math.random()*6}
 }
 const stat=(u,k)=>{let s=0;for(const key in u.st)if(key.split(':')[0]===k)s+=u.st[key][0];return s};
@@ -61,6 +61,7 @@ function calc(a,t,mult,bal,o={}){
   const dfe=t.df*dm*(1-Math.min(.6,stat(t,'defdown')))*(1-Math.min(.9,o.ign||0));
   const defmul=1-dfe/(dfe+800);
   let bonus=1+(o.b||0)+stat(a,'dmgup')+Math.min(.3,stat(t,'vuln'));
+  if(a.side==='P'&&B.actKind&&typeof skLv==='function')bonus+=EV.skill.bonus*(skLv(a.name,B.actKind)-1);
   let mech=1,balx=1;const ev=[];
   if(a.side==='P'&&t.side==='E'){
     if(t.v.cw){bonus+=.5;balx*=2;bump('cw')}
