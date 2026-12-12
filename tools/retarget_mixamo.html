@@ -1,15 +1,16 @@
-<!DOCTYPE html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
+<!DOCTYPE html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"../lib/three/build/three.module.js","three/addons/":"../lib/three/addons/"}}</script>
 <script type="module">
 import * as THREE from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const CHAIN=[['Hips',null],['Spine','Spine1'],['Spine1','Spine2'],['Spine2','Neck'],['Neck','Head'],['Head','HeadTop_End'],
  ['LeftShoulder','LeftArm'],['LeftArm','LeftForeArm'],['LeftForeArm','LeftHand'],['RightShoulder','RightArm'],['RightArm','RightForeArm'],['RightForeArm','RightHand'],
  ['LeftUpLeg','LeftLeg'],['LeftLeg','LeftFoot'],['LeftFoot','LeftToeBase'],['RightUpLeg','RightLeg'],['RightLeg','RightFoot'],['RightFoot','RightToeBase']];
-const g=(await new GLTFLoader().loadAsync('models/kael.gltf')).scene;g.updateMatrixWorld(true);
+const QS=new URLSearchParams(location.search),MODEL=QS.get('m')||'kael',LIST=(QS.get('a')||'punch,magic,cast').split(',');
+const g=(await new GLTFLoader().loadAsync('../models/'+MODEL+'.gltf')).scene;g.updateMatrixWorld(true);
 const T={},TR={};g.traverse(o=>{if(o.isBone)T[o.name.replace('mixamorig','')]=o});for(const k in T)TR[k]=T[k].getWorldQuaternion(new THREE.Quaternion());
 const v1=new THREE.Vector3(),v2=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion();
 const OUT={};
-for(const name of ['punch','magic','cast']){
-  const f=await new FBXLoader().loadAsync('assets/anim_src/'+name+'.fbx');const clip=f.animations.find(a=>a.tracks.length);
+for(const name of LIST){
+  const f=await new FBXLoader().loadAsync('../assets/anim_src/'+name+'.fbx');const clip=f.animations.find(a=>a.tracks.length);
   const Sb={};f.traverse(o=>{if(o.isBone)Sb[o.name.replace('mixamorig','')]=o});
   const mx=new THREE.AnimationMixer(f);mx.clipAction(clip).play();mx.setTime(0);f.updateMatrixWorld(true);
   // rest of source = frame 0 hips world
