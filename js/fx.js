@@ -39,7 +39,7 @@ async function lunge(u,t,dist=.45){if(FAST)return;const dx=(t.x-u.x)*.85,dy=(t.y
   await tween(u,{sq:-.1},70);sfx('dash');u.trail=1;camTo(u.x+dx*.8,u.y+dy-90,1.32,0,.2);
   await tween(u,{ox:dx,oy:dy,sq:.12},130);u.trail=0;await tween(u,{sq:0},60)}
 async function back(u){if(FAST){u.ox=0;u.oy=0;return}const ox=u.ox,oy=u.oy;if(!ox&&!oy)return;u.trail=1;const t0=performance.now(),dur=280/TS();
-  await new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-(1-k)*(1-k);u.ox=ox*(1-e);u.oy=oy*(1-e)-Math.sin(k*Math.PI)*70;u.sq=k<.9?-.04:0;if(k<1)requestAnimationFrame(st);else res()})()});
+  await new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-(1-k)*(1-k);u.ox=ox*(1-e);u.oy=oy*(1-e);u.jy=-Math.sin(k*Math.PI)*60;u.sq=k<.9?-.04:0;if(k<1)requestAnimationFrame(st);else{u.jy=0;res()}})()});
   u.ox=0;u.oy=0;u.sq=.08;u.trail=0;await tween(u,{sq:0},90)}
 function tween(o,to,ms){if(FAST){for(const k in to)o[k]=to[k];return Promise.resolve()}const fr={};for(const k in to)fr[k]=o[k]||0;const t0=performance.now(),dur=ms/TS();return new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-(1-k)*(1-k);for(const p in to)o[p]=fr[p]+(to[p]-fr[p])*e;if(k<1)requestAnimationFrame(st);else res()})()})}
 async function cutIn(u,name){if(FAST)return;sfx('ult');const el=$('cut');el.style.setProperty('--c',C[u.name].c);const ci=el.querySelector('img');ci.src=bustSrc(u.name);ci.classList.add('hi');el.querySelector('h2').innerHTML=`${name}<small>${u.name} · Ultimate</small>`;el.classList.remove('hide');el.querySelectorAll('.band,img,h2').forEach(x=>{x.style.animation='none';x.offsetWidth;x.style.animation=''});dark=.55;await sleep(900);el.classList.add('hide');}

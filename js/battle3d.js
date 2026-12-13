@@ -105,7 +105,38 @@ async function loadModel(name){const J=await (await fetch('models/'+name+'.gltf'
 const clipJSON=n=>fetch('data/anims/'+n+'.json').then(r=>r.ok?r.json():null).catch(()=>null);
 const noPos=c=>{c=c.clone();c.tracks=c.tracks.filter(t=>!t.name.endsWith('.position'));return c};
 /* heroes with their own 3D model; everyone else uses a stand-in body in their colours until their model is made */
-const OWN={Kael:'kael',Veyra:'veyra'};
+const OWN={Kael:'kael'};
+/* heroes with their own rigged model (models/<file>.gltf). idle: a shared idle clip (data/anims) or one of the model's clips.
+   moves: clip, speed, and optionally a start/end in seconds to use only part of a long clip */
+const HEROES={
+  Veyra:{file:'veyra2',json:['veyra_idle','veyra_v_fire','veyra_v_gunplay'],moves:{basic:['v_fire',1.1],active:['v_gunplay',1.2],ult:['Forward_Roll_and_Fire',1.35]}},
+  Biozen:{file:'biozen',json:['kael_idle'],moves:{basic:['mage_soell_cast',1.4],active:['mage_soell_cast_7',1.3],ult:['_360_Power_Spin_Jump',1.25]}},
+  Elys:{file:'elys',json:['veyra_idle'],moves:{basic:['mage_soell_cast_4',1.4],active:['mage_soell_cast_7',1.3],ult:['mage_soell_cast_5',1.3,0,3.4]}},
+  Mira:{file:'mira',json:['kael_idle'],moves:{basic:['Sword_Judgment',1.5,0,2.4],active:['Double_Blade_Spin',1.45,0,3.2],ult:['Phantom_Dance',1.2]}},
+  Nyx:{file:'nyx',json:['veyra_idle'],moves:{basic:['Right_Uppercut_from_Guard',1.1],active:['mage_soell_cast_4',1.3],ult:['mage_soell_cast_6',1.2]}},
+  Riven:{file:'riven',json:['kael_idle'],moves:{basic:['Heavy_Hammer_Swing',1.3],active:['Weapon_Combo_2',1.5,0,2.8],ult:['Axe_Spin_Attack',1.2]}},
+  Toran:{file:'toran',idle:'Combat_Stance',moves:{basic:['Double_Combo_Attack',1.4],active:['Chest_Pound_Taunt',1.4,0,2.6],ult:['Triple_Combo_Attack',1.3]}}};
+/* keep the hips' height but pin them in place, so a clip never walks the hero off their spot */
+function inPlace(c){c=c.clone();c.tracks=c.tracks.filter(t=>!t.name.endsWith('.position')||/Hips\.position$/.test(t.name));
+  for(const t of c.tracks)if(t.name.endsWith('.position')){const v=t.values,x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}}return c}
+const LOADING={};
+function needHero(n){const H=HEROES[n];if(!H||BASE[n]||LOADING[n])return;LOADING[n]=(async()=>{
+  const g=await loadModel(H.file);const L=await Promise.all((H.json||[]).map(clipJSON));
+  while(!BASE.kael||!BASE.veyra)await new Promise(r=>setTimeout(r,100));
+  /* shared clips were made for Kael's or Veyra's body: retarget them as changes from that body's rest pose onto this one's */
+  const restOf=sc=>{const m={};sc.traverse(o=>{if(o.isBone)m[o.name]=o.quaternion.clone()});return m};const tgt=restOf(g.scene);
+  const clips=L.filter(Boolean).map((j,i)=>{const src=restOf(BASE[(H.json[i]||'').startsWith('veyra')?'veyra':'kael'].scene);const c=noPos(THREE.AnimationClip.parse(j));
+    const qs=new THREE.Quaternion(),qa=new THREE.Quaternion();
+    for(const t of c.tracks){const bone=t.name.split('.')[0],sb=src[bone],tb=tgt[bone];if(!sb||!tb||/Shoulder|Arm|Hand/.test(bone))continue;/* arms copy as they are; body and legs retarget */const inv=sb.clone().invert(),v=t.values;
+      for(let k=0;k<v.length;k+=4){qs.fromArray(v,k);qa.copy(tb).multiply(inv).multiply(qs);qa.toArray(v,k)}}
+    c.userData={hip:j.hipY};return c});
+  for(const a of g.animations){if(a.name==='Running'){clips.push(noPos(a));continue}let c=inPlace(a);
+    const mv=Object.values(H.moves).find(m=>m[0]===a.name);if(mv&&mv[3]){c=THREE.AnimationUtils.subclip(c,a.name,Math.round((mv[2]||0)*30),Math.round(mv[3]*30),30)}
+    if(H.idle===a.name){c=c.clone();c.name='idle'}clips.push(c)}
+  let tex=null;g.scene.traverse(o=>{if(o.isMesh&&!tex)tex=o.material.map});
+  g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene,true),h=bb.max.y-bb.min.y;
+  BASE[n]={scene:g.scene,clips,tex,scale:h>.3?HERO_H3/h:1};MOVES[n]=H.moves})().catch(e=>{console.error('model '+n,e);LOADING[n]='failed'})}
+B3D.need=names=>names.forEach(needHero);
 const FEMALE=new Set(['Veyra','Elys','Azhara','Graviss','Nyx','Rinael']);
 const BASE={};let gunBase=null;
 function hueOf(hex){const c=new THREE.Color(hex),h={};c.getHSL(h);return h.h*360}
@@ -131,12 +162,13 @@ function prep(root,map,rim,ink=0x120c26){const mats=[];root.traverse(o=>{if(o.is
 const TEXCACHE={};
 function heroView(u,sc=S){const n=u.name,col=C[n].c;
   if(n==='Bombo')return bomboView(u,sc);
-  const own=OWN[n],key=own||(FEMALE.has(n)?'veyra':'kael'),B_=BASE[key];
+  if(HEROES[n])needHero(n);const mine=HEROES[n]&&BASE[n];
+  const own=mine?n:OWN[n],key=own||(FEMALE.has(n)?'veyra':'kael'),B_=BASE[key];
   const root=skClone(B_.scene);let map=null;
   if(!own){map=TEXCACHE[n]||(TEXCACHE[n]=recolor(B_.tex.image,{hue:hueOf(col),sat:1.1,light:1}))}
   const mats=prep(root,map,new THREE.Color(col).lerp(new THREE.Color(0xffffff),.45).getHex());sc.add(root);
   const mixer=new THREE.AnimationMixer(root),A={};for(const c of B_.clips)A[c.name]=mixer.clipAction(c);
-  const v={u,root,mats,mixer,A,act:null,key,hero:true,h:HERO_H3,bones:{},pend:null,last:V(),spd:0,yaw:Math.PI};
+  const v={u,root,mats,mixer,A,act:null,key,hero:true,h:HERO_H3,bones:{},pend:null,last:V(),spd:0,yaw:Math.PI,s0:B_.scale||1,standin:HEROES[n]&&!mine?n:null};root.scale.setScalar(v.s0);
   root.traverse(o=>{if(o.isBone)v.bones[o.name.replace('mixamorig','')]=o});
   if(n==='Veyra'&&gunBase){v.gun=gunBase.clone();v.gun.scale.setScalar(.95);sc.add(v.gun)}
   play(v,'idle',{fade:0});v.mixer.setTime(Math.random()*3);return v}
@@ -186,7 +218,7 @@ function dropView(u,v){S.remove(v.root);if(v.gun)S.remove(v.gun);VIEWS.delete(u)
 
 /* actions from the battle rules: pick a 3D motion for the skill */
 const MOVES={kael:{basic:['punch',1.3],active:['magic',1.4],ult:['cast',1.2]},veyra:{basic:['v_fire',1.1],active:['v_gunplay',1.2],ult:['v_fire',.55]}};
-B3D.act=(u,kind)=>{const v=VIEWS.get(u);if(!v)return;if(v.hero&&v.key){const m=MOVES[v.key][kind];if(m)v.pend={clip:m[0],ts:m[1],t:performance.now()}}else v.pop=1};
+B3D.act=(u,kind)=>{const v=VIEWS.get(u);if(!v)return;if(v.hero&&v.key){const m=(MOVES[v.key]||{})[kind];if(m)v.pend={clip:m[0],ts:m[1],t:performance.now()}}else v.pop=1};
 
 /* ---------- gun follows Veyra's hands ---------- */
 const gm=new THREE.Matrix4(),gq=new THREE.Quaternion(),gx=V(),gy=V(),gz=V(),UP=V(0,1,0);
@@ -202,14 +234,14 @@ function placeGun(v,dt){const B_=v.bones;if(!B_.RightHand)return;v.root.updateMa
 function damp(a,b,k,dt){const d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*(1-Math.exp(-k*dt))}
 const tmp=V();
 function sync(dt,t){const units=[...B.P,...B.E];
-  for(const [u,v] of VIEWS)if(!units.includes(u))dropView(u,v);
+  for(const [u,v] of VIEWS)if(!units.includes(u)||(v.standin&&BASE[v.standin]))dropView(u,v);
   for(const u of units){const v=viewOf(u);const r=v.root;
     const x=X3(u.x+(u.ox||0)),z=Z3(u.y+(u.oy||0)-(u.kb||0)*.8);tmp.set(x,0,z);
     v.spd=v.last.distanceTo(tmp)/Math.max(dt,1e-3);const dx=tmp.x-v.last.x,dz=tmp.z-v.last.z;v.last.copy(tmp);r.position.set(x,0,z);
     /* facing: toward where it moves, otherwise toward the other side */
     /* heroes face up the screen (away from the camera), enemies face down toward the camera */
     let want=v.hero?Math.PI:-Math.PI/2;if(v.spd>1.2)want=Math.atan2(dx,dz)+(v.hero?0:-Math.PI/2);v.yaw=damp(v.yaw,want,14,dt);r.rotation.y=v.yaw;
-    const sq=u.sq||0;const baseS=v.hero?1:(u.sz||1)*.82;r.scale.set(baseS*(1+sq*.5),baseS*(1-sq),baseS*(1+sq*.5));
+    const sq=u.sq||0;const baseS=v.hero?(v.s0||1):(u.sz||1)*.82;r.scale.set(baseS*(1+sq*.5),baseS*(1-sq),baseS*(1+sq*.5));
     if(!v.hero){/* idle motion */const ud=r.userData;if(v.fly)r.position.y=Math.sin(t*1.8+(u.bob||0))*.08;if(ud.rings)ud.rings.forEach((g,i)=>g.rotation.z+=dt*(1+i));if(ud.sh)ud.sh.forEach((g,i)=>{const a=t*.8+i/8*Math.PI*2;g.position.x=Math.cos(a)*.95;g.position.z=Math.sin(a)*.95;g.rotation.x+=dt*2});
       if(ud.head)ud.head.rotation.z=Math.sin(t*4+(u.bob||0))*.08;
       if(v.pop){v.pop=Math.max(0,v.pop-dt*3);r.position.y+=Math.sin(v.pop*Math.PI)*.25}
@@ -221,6 +253,7 @@ function sync(dt,t){const units=[...B.P,...B.E];
         if(!v.once){if(v.spd>2&&v.A.Running)play(v,'Running',{ts:1.3,fade:.12});else play(v,'idle',{fade:.3})}
         v.mixer.update(dt);const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;if(hip)r.position.y=Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0);
         if(u.hf>0&&v.bones.Spine)v.bones.Spine.rotation.x-=.35*u.hf}
+      if(u.jy)r.position.y+=-u.jy*HERO_H3/HERO_H2;
       if(v.spark)v.spark.material.opacity=.6+.4*Math.sin(t*20);
       if(v.gun){placeGun(v,dt)}}
     /* hit flash */
@@ -286,8 +319,9 @@ B3D.viewer=(canvas,name)=>{B3D.viewerStop();if(!B3D.assets){setTimeout(()=>{if(c
   let lt=performance.now();
   (function loop(t){if(st.stop||!canvas.isConnected){if(VW===st)B3D.viewerStop();return}requestAnimationFrame(loop);
     const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&(canvas.width!==Math.round(w*r.getPixelRatio())||canvas.height!==Math.round(h*r.getPixelRatio()))){r.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix();r.getDrawingBufferSize(OUTU.uRes.value)}
+    if(v.standin&&BASE[v.standin]){B3D.viewer(canvas,name);return}
     const dt=Math.min(.05,(t-lt)/1000);lt=t;if(st.drag==null)st.yaw+=dt*.3;v.root.rotation.y=st.yaw;
-    if(v.mixer)v.mixer.update(dt);if(v.gun)placeGun(v,dt);
+    if(v.mixer){v.mixer.update(dt);const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;v.root.position.y=hip?Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0):0}if(v.gun)placeGun(v,dt);
     const H=v.h||1.7;cm.position.set(0,H*.62,H*2.35);cm.lookAt(0,H*.5,0);r.render(sc,cm)})(lt)};
 
 mkGrads();

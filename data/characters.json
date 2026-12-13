@@ -545,7 +545,7 @@
   "cls": "Dual Blader",
   "role": "Agile DPS / Combo",
   "weapon": "Dual Swords",
-  "c": "#60ff6e",
+  "c": "#ff3d8b",
   "prio": true,
   "st": {
    "hp": 8800,
@@ -588,7 +588,7 @@
   "cls": "Guardian",
   "role": "Tank / Protector",
   "weapon": "Shield / Gauntlet",
-  "c": "#ffd760",
+  "c": "#ff8a3d",
   "prio": false,
   "st": {
    "hp": 13000,

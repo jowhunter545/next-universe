@@ -2,8 +2,9 @@
 const EXo=-265,EYo=-70;
 /* NEXT UNIVERSE – skills of the 15 heroes: rules call core.js, looks call fx.js. Numbers: data/characters.json (u.p) */
 const K={};
-const H_=o=>({x:o.x+(o.ox||0),y:o.side==='P'?o.y+(o.oy||0)-95:o.y-55*(o.sz||1)});
-const P_=u=>({x:u.x+(u.ox||0)+30,y:u.y+(u.oy||0)-105});
+const H_=o=>({x:o.x+(o.ox||0),y:o.side==='P'?o.y+(o.oy||0)+(o.jy||0)-95:o.y+(o.oy||0)-55*(o.sz||1)});
+/* where a hero's shots start: chest height (heroes face up the field now, so no sideways offset) */
+const P_=u=>({x:u.x+(u.ox||0),y:u.y+(u.oy||0)+(u.jy||0)-112});
 const PP=o=>{if(!FAST)parts.push(o)};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const randE=()=>{const e=live('E');return e.length?pick(e):null};
@@ -28,7 +29,7 @@ K.Kael=async(u,t,kind,b)=>{
   const PUR=C.Kael.c,LIL='#fffbe0';
   const w8=async(w,tt,m=1)=>{if(!tt||!tt.alive)return;const H=H_(tt),Pp=P_(u);const hit=(a,t,k,bal,o,c)=>hitK(a,t,k*m,bal,o,c);
     if(w==='sword'){await flyW(Pp,H,'sword',220);crescent(H.x,H.y,PUR,1.1);await hit(u,tt,1.1,15,{b},LIL)}
-    else if(w==='gun'){PP({weap:1,kind:'gun',x:Pp.x+20,y:Pp.y,rot:Math.atan2(H.y-Pp.y,H.x-Pp.x),l:500,m:500,c:LIL,s:1});beam(Pp.x+60,Pp.y,H.x,H.y,PUR,5,180);await hit(u,tt,.9,10,{cb:.2,b},LIL)}
+    else if(w==='gun'){PP({weap:1,kind:'gun',x:Pp.x+20,y:Pp.y,rot:Math.atan2(H.y-Pp.y,H.x-Pp.x),l:500,m:500,c:LIL,s:1});beam(Pp.x,Pp.y,H.x,H.y,PUR,5,180);await hit(u,tt,.9,10,{cb:.2,b},LIL)}
     else if(w==='magic'){await proj(Pp,H,PUR,11,260);ring(H.x,H.y,PUR,60);await hit(u,tt,1,10,{b},LIL);u.en=Math.min(100,u.en+5)}
     else if(w==='pistol'){PP({weap:1,kind:'gun',x:Pp.x+20,y:Pp.y,rot:Math.atan2(H.y-Pp.y,H.x-Pp.x),l:600,m:600,c:LIL,s:1});for(let i=0;i<2;i++){beam(Pp.x+60,Pp.y,H.x,H.y,PUR,4,120);await hit(u,tt,.45,5,{b},LIL);await sleep(90)}}
     else if(w==='fireball'){const ns=neighbors(tt);await flyW(Pp,H,'axe',260);ring(H.x,H.y,PUR,110,500,10);burst(H.x,H.y,LIL,30,6);await hit(u,tt,.8,10,{b},LIL);for(const n of ns)await hit(u,n,.4,5,{b},LIL)}
@@ -62,7 +63,7 @@ K.Veyra=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;let cb=0,cd=0;
   if(!u.v.hit){cb=P.fcr;cd=P.fcd;if(!FAST){icon(u,2,48);txt(u.x,u.y-285,'Focus!',c,18)}}
   const o={b,cb,cd};
   if(kind==='basic'){await sleep(120);beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,5,180);burst(H_(t).x,H_(t).y,'#fff',16,6);await hit(u,t,P.b,10,o,c)}
-  else if(kind==='active'){const r=rightOf(t);burst(P_(u).x,P_(u).y,c,20,3,3,500);await sleep(260);beam(P_(u).x,P_(u).y,1100,H_(t).y,c,20,480);beam(P_(u).x,P_(u).y,1100,H_(t).y,'#fff',6,480);shake(7);
+  else if(kind==='active'){const r=rightOf(t);burst(P_(u).x,P_(u).y,c,20,3,3,500);await sleep(260);{/* pierce: straight through the target and out the far side */const a=P_(u),h=H_(t),ex=a.x+(h.x-a.x)*2.6,ey=a.y+(h.y-a.y)*2.6;beam(a.x,a.y,ex,ey,c,20,480);beam(a.x,a.y,ex,ey,'#fff',6,480)}shake(7);
     await hit(u,t,P.a,20,o,c);if(debuff(t,'defdown:veyra',P.def,2))txt(H_(t).x,H_(t).y-90,'DEF↓',c,16);for(const x of r)await hit(u,x,P.a2,10,o,c)}
   else{await tween(u,{oy:40},160);for(const e of live('E'))ring(H_(e).x,H_(e).y,c,46,900,3);await sleep(450);flash('#fff',.4);
     for(const e of live('E')){beam(P_(u).x,P_(u).y,H_(e).x,H_(e).y,'#fff',14,500);burst(H_(e).x,H_(e).y,c,30,8,4,700)}shake(16);
@@ -81,9 +82,9 @@ async function rinBond(u){const P=u.p;icon(u,2,50);buff(u,'spdup:rin',P.spd,2);h
 K.Rinael=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await lunge(u,t,.6);crescent(H_(t).x,H_(t).y,c,1);await hit(u,t,P.b,12,{b},c);if(u.st.moon)for(const n of neighbors(t))await hit(u,n,P.b*.5,6,{b},c);await back(u)}
   else if(kind==='active'){popImg(ICON.Rinael[1],u.x+60,u.y-150,90,700);await lunge(u,t,.85);crescent(H_(t).x,H_(t).y,'#fff',1.4);crescent(H_(t).x,H_(t).y,c,1.2);shake(9);await hit(u,t,P.a,30,{b},c);if(t.alive)delay(t);await back(u);await rinBond(u)}
-  else{await tween(u,{oy:-110},220);popImg(ICON.Rinael[3],765+EXo,210+EYo,170,1600,0,'chest');await sleep(450);const rb=['#ff8fe0','#ffb3ec','#e08cff','#fff','#ff8fe0','#c78bff','#fff'];
+  else{await tween(u,{jy:-110},220);popImg(ICON.Rinael[3],765+EXo,210+EYo,170,1600,0,'chest');await sleep(450);const rb=['#ff8fe0','#ffb3ec','#e08cff','#fff','#ff8fe0','#c78bff','#fff'];
     for(let w=0;w<7;w++){for(const e of live('E'))pillar(H_(e).x,rb[w],30,260);shake(4);for(const e of live('E'))await hit(u,e,P.u,4,{b},rb[w]);await sleep(70)}
-    buff(u,'atkup:moon',P.moon,2);u.st.moon=[1,2];txt(u.x,u.y-260,'Moonlight Form',c,22);await tween(u,{oy:0},220);await rinBond(u)}
+    buff(u,'atkup:moon',P.moon,2);u.st.moon=[1,2];txt(u.x,u.y-260,'Moonlight Form',c,22);await tween(u,{jy:0},220);await rinBond(u)}
 };
 K.Dargan=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await lunge(u,t);crescent(H_(t).x,H_(t).y,c,1.2);shake(5);await hit(u,t,P.b,15,{b},c);await back(u)}
@@ -96,7 +97,7 @@ K.Kairo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   const punch=async(m,bal,tt=t)=>{burst(H_(tt).x+rnd(-20,20),H_(tt).y+rnd(-20,20),c,10,5);await hit(u,tt,m,bal,{b},c);await sleep(45)};
   await lunge(u,t,.65);
   if(kind==='basic'){beam(H_(t).x-70,H_(t).y,H_(t).x+20,H_(t).y,c,10,160);await punch(P.b,6);await punch(P.b,6)}
-  else if(kind==='active'){await tween(u,{oy:-70},120);crescent(H_(t).x,H_(t).y-20,c,1.3);crescent(H_(t).x,H_(t).y-20,'#fff',.9);shake(9);await hit(u,t,P.a,40,{b},c);if(t.alive)delay(t);await tween(u,{oy:0},120)}
+  else if(kind==='active'){await tween(u,{jy:-70},120);crescent(H_(t).x,H_(t).y-20,c,1.3);crescent(H_(t).x,H_(t).y-20,'#fff',.9);shake(9);await hit(u,t,P.a,40,{b},c);if(t.alive)delay(t);await tween(u,{jy:0},120)}
   else{for(let i=0;i<12;i++){if(!t.alive)break;if(i%3===0)PP({after:1,n:u.name,x:u.x+u.ox+rnd(-30,30),y:u.y+u.oy,l:300,m:300});await punch(P.u,4)}
     flash(c,.4);for(const e of live('E')){ring(H_(e).x,H_(e).y,c,170,600,14);burst(H_(e).x,H_(e).y,'#bfe6ff',26,8)}shake(18);for(const e of live('E'))await hit(u,e,P.u2,10,{b},c)}
   await back(u)
@@ -142,7 +143,7 @@ const tension=(u,t,b)=>stat(t,'bound')?{b:b+u.p.bonus,balm:1+u.p.bal}:{b};
 K.Riven=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await lunge(u,t,.55);chain(P_(u),H_(t),c);crescent(H_(t).x,H_(t).y,c,1);await hit(u,t,P.b,12,tension(u,t,b),c);await back(u)}
   else if(kind==='active'){chain(P_(u),H_(t),c);for(let i=0;i<3;i++)ring(H_(t).x,H_(t).y,c,60+i*10,800,4);await sleep(260);shake(6);await hit(u,t,P.a,20,tension(u,t,b),c);if(t.alive&&debuff(t,'bound:riv',P.slow,2))txt(H_(t).x,H_(t).y-110,'พันธนาการ',c,18)}
-  else{for(const e of live('E')){chain({x:400,y:-40},H_(e),c);chain({x:1100,y:-40},H_(e),c);chain({x:1100,y:560},H_(e),c)}popImg(ICON.Riven[3],765+EXo,230+EYo,110,1200,0,'chest');await sleep(500);flash(c,.4);shake(14);
+  else{for(const e of live('E')){const h=H_(e);chain(P_(u),h,c);chain({x:h.x-150,y:h.y-170},h,c);chain({x:h.x+150,y:h.y-170},h,c)}popImg(ICON.Riven[3],765+EXo,230+EYo,110,1200,0,'chest');await sleep(500);flash(c,.4);shake(14);
     for(const e of live('E')){const o=tension(u,e,b);debuff(e,'bound:riv',P.slow,2);await hit(u,e,P.u,30,{b:o.b+u.p.bonus,balm:1+u.p.bal},c);if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'ขยับไม่ได้',c,20)}}
 };
 function elysInsight(u,L){for(const e of L)if(e.alive&&Math.random()<.5)debuff(e,'resdown:elys',u.p.res,2)}
@@ -168,7 +169,7 @@ K.Toran=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await lunge(u,t,.6);burst(H_(t).x,H_(t).y,c,24,7);crescent(H_(t).x,H_(t).y,'#ffd34d',1);shake(7);await hit(u,t,P.b,15,{b},c);if(debuff(t,'bind',1,1,P.bind))txt(H_(t).x,H_(t).y-110,'ชะงัก',c,18);await back(u)}
   else if(kind==='active'){ring(400,430,c,300,1100,10);ring(400,430,'#ffd34d',240,1100,6);for(let i=0;i<30;i++){const a=-Math.PI*rnd(0,1);PP({ring:1,x:400+Math.cos(a)*200,y:430+Math.sin(a)*170,r0:8,r1:16,l:900,m:900,c,w:2})}
     for(const p of allies()){giveShield(u,p,p.maxhp*P.sh+u.df*P.shd);buff(p,'dmgred:toran',P.dr,2)}buff(u,'taunt',1,2);txt(u.x,u.y-270,'Fortress Guard · ยั่วยุ',c,18)}
-  else{await tween(u,{oy:-110},200);await tween(u,{oy:0},120);flash('#ffd34d',.5);for(let i=0;i<3;i++)ring(u.x+200,u.y,c,300+i*90,700,14);shake(22);
+  else{await tween(u,{jy:-110},200);await tween(u,{jy:0},120);flash('#ffd34d',.5);for(let i=0;i<3;i++)ring(u.x,u.y,c,300+i*90,700,14);shake(22);
     await aoeHits(u,P.u,40,{b},c);for(const p of allies())giveShield(u,p,p.maxhp*P.ush+u.df*P.ushd);txt(u.x,u.y-270,'Iron Bastion',c,20)}
 };
 K.Nyx=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
