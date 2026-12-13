@@ -3,6 +3,7 @@
    lightning, tracers and a cinematic camera. Skills call these and deal damage at the moments they resolve.
    No battle rules live here. */
 import * as THREE from 'three';
+import {makeKaelUlt} from './kael_ult3d.js';
 
 export function makeVFX(ctx){
 const {S,camera,VIEWS,X3,Z3,glowM,heroMat,outline,softT,HIGH}=ctx;
@@ -12,13 +13,13 @@ const ease={out:k=>1-(1-k)*(1-k),in:k=>k*k,back:k=>{const c=1.9;return 1+(c+1)*M
 const lerp=THREE.MathUtils.lerp,clamp=THREE.MathUtils.clamp;
 
 /* ---------- clock: effects run on battle time (battle speed and slow motion), with a real-time safety net ---------- */
-let T=0,DT=0;const live=[];
+let T=0,DT=0,TSC=1;const live=[];/* TSC: effect time scale (hit-stop / slow motion during cinematics) */
 function add(fn){live.push(fn)}/* fn(dt,T) → false when finished */
-function update(dt){T+=dt;DT=dt;for(let i=live.length-1;i>=0;i--){let keep=false;try{keep=live[i](dt,T)}catch(e){console.error(e)}if(keep===false)live.splice(i,1)}}
+function update(dt){dt*=TSC;T+=dt;DT=dt;for(let i=live.length-1;i>=0;i--){let keep=false;try{keep=live[i](dt,T)}catch(e){console.error(e)}if(keep===false)live.splice(i,1)}}
 function wait(s){const end=T+s;return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};add(()=>{if(T>=end){fin();return false}});
-  setTimeout(fin,(s*1000+400)/Math.max(.2,ctx.speed()))})}
+  setTimeout(fin,(s*1000+400)/Math.max(.2,ctx.speed())+1500)})}
 function tween(dur,fn,e=k=>k){const t0=T;return new Promise(res=>{let done=false;add(()=>{const k=clamp((T-t0)/dur,0,1);fn(e(k),k);if(k>=1){if(!done){done=true;res()}return false}});
-  setTimeout(()=>{if(!done){done=true;fn(1,1);res()}},(dur*1000+600)/Math.max(.2,ctx.speed()))})}
+  setTimeout(()=>{if(!done){done=true;fn(1,1);res()}},(dur*1000+600)/Math.max(.2,ctx.speed())+1500)})}
 function kill(o){if(!o)return;o.parent&&o.parent.remove(o);o.traverse&&o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material&&c.material.dispose)c.material.dispose()})}
 
 /* ---------- textures ---------- */
@@ -336,5 +337,8 @@ function end(u){const st=ST.get(u);if(!st)return;ST.delete(u);
   st.portals.forEach(closePortal);
   if(st.vx){const v=st.vx,s0=v.scale.x;tween(.45,k=>{v.scale.setScalar(s0*(1+k*.4));v.material.uniforms.uK.value=1-k}).then(()=>{v.userData.dead=true;kill(v)})}}
 
+/* Kael's Ultimate (cinematic) lives in kael_ult3d.js and is built from the pieces above */
+const KU=makeKaelUlt({S,camera,ctx,add,wait,tween,kill,sprite,shMat,flameSlash,burst,vortex,eruption,glint,sparks,flashAt,shock,light,impact,explosion,
+  feet,chest,hand,vw,pose,camShot,aura,TX,softT,heroMat,glowM,outline,HIGH,ease,weapon,trail,F_SLASH,ctex,NOISE,VS,setTS:v=>{TSC=v}});
 return{update,dt:()=>DT,camGet,wait,pose,impact,explosion,slashArc,flameSlash,burst,vortex,eruption,glint,aura,auras,dashFx,bolt,tracer,shock,sparks,flashAt,trail,weapon,
-  kael:{summon,ready,strike,dash,finale,boom,end,NAME}}}
+  kael:{summon,ready,strike,dash,finale,boom,end,NAME,ult:KU.ult,mk:KU}}}

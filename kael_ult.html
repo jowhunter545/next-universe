@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kael Ultimate – Fortune's Arsenal (3D preview)</title>
+<meta name="claude:search" content="A portrait 3D preview of an anime RPG ultimate skill: a hero tears open a purple rift, a golden treasure chest bursts out and opens, weapons fly out, and a sword, rifle and pistol attack a row of glitch monsters before a rainbow orb explodes. Toon-shaded with ink outlines and bloom, like a gacha game ultimate cut-in. Tap the button to replay.">
+<style>
+html,body{margin:0;height:100%;background:#07040f;color:#eee;font-family:system-ui,'Segoe UI',sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;overflow:hidden;background:#0b0618}
+#cv3,#hud{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none;z-index:8}
+#ui{position:absolute;left:0;right:0;bottom:3%;display:flex;justify-content:center;gap:10px;z-index:9}
+button{font:700 15px system-ui,sans-serif;color:#fff;background:linear-gradient(#8d4dff,#5a1fc2);border:2px solid #ffd77a;border-radius:999px;padding:10px 22px;box-shadow:0 0 18px #a64dff88}
+button:disabled{opacity:.45}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:#cdb8ff;z-index:10;background:#0b0618}
+#tot{position:absolute;right:5%;top:11%;z-index:9;text-align:right;font:italic 900 34px system-ui,sans-serif;color:#fff;text-shadow:0 0 10px #a64dff,0 2px 0 #3a1270;opacity:0;transition:opacity .3s}
+#tot small{display:block;font:800 12px system-ui,sans-serif;color:#ffd77a;letter-spacing:.12em}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
+</head>
+<body>
+<div id="wrap"><div id="stage"><canvas id="cv3"></canvas><canvas id="hud"></canvas>
+  <div id="tot"><small>TOTAL DAMAGE</small><span>0</span></div>
+  <div id="ui"><button id="go" disabled>▶ อัลติเมท Kael</button></div>
+  <div id="load">กำลังโหลดโมเดล Kael…</div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {makeVFX} from './js/vfx3d.js';
+const $=id=>document.getElementById(id),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const MANUAL=/manual/.test(location.search);const HIGH=!/low/.test(location.search);
+/* test mode: timers run on simulated time so frames can be stepped exactly */
+const _st=window.setTimeout.bind(window),SQ=[];let SIMT=0;
+if(MANUAL)window.setTimeout=(fn,ms=0)=>{SQ.push({at:SIMT+(ms||0)/1000,fn});return SQ.length};
+function runTimers(){for(let i=0;i<SQ.length;i++){if(SQ[i].at<=SIMT){const q=SQ.splice(i,1)[0];i--;try{q.fn()}catch(e){console.error(e)}}}}
+
+/* ---------- renderer, same look as the battle view (toon + ink outline + bloom) ---------- */
+const cv3=$('cv3'),R=new THREE.WebGLRenderer({canvas:cv3,antialias:true,preserveDrawingBuffer:MANUAL});
+R.setPixelRatio(Math.min(1.75,devicePixelRatio));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;
+const S=new THREE.Scene();S.fog=new THREE.Fog(0x1a1240,16,44);const camera=new THREE.PerspectiveCamera(54,9/16,.05,200);
+const composer=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}));
+composer.addPass(new RenderPass(S,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),.5,.45,1));composer.addPass(new OutputPass());
+const OUTU={uRes:{value:new THREE.Vector2(720,1280)}};
+function fit(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);composer.setPixelRatio(R.getPixelRatio());composer.setSize(w,h);camera.aspect=w/h;camera.fov=camera.aspect<1.2?54:38;camera.updateProjectionMatrix();R.getDrawingBufferSize(OUTU.uRes.value);
+  const hd=$('hud');hd.width=w*Math.min(2,devicePixelRatio);hd.height=h*Math.min(2,devicePixelRatio)}
+addEventListener('resize',fit);
+
+const gradHero=(()=>{const n=64,d=new Uint8Array(n*4);for(let i=0;i<n;i++){const x=i/(n-1),k=THREE.MathUtils.smoothstep(x,.4,.5);d.set([Math.round((.64+.36*k)*235),Math.round((.6+.4*k)*235),Math.round((.8+.2*k)*235),255],i*4)}
+  const t=new THREE.DataTexture(d,n,1);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
+const grad=(()=>{const d=new Uint8Array([96,92,120,255,178,172,200,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const toon=o=>new THREE.MeshToonMaterial({gradientMap:grad,...o});
+function heroMat(o,rim=0x9fe8ff,rimK=.5){const m=new THREE.MeshToonMaterial({gradientMap:gradHero,...o});const U={uRim:{value:new THREE.Color(rim)},uRimK:{value:rimK}};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform vec3 uRim;uniform float uRimK;\n'+s.fragmentShader.replace('#include <opaque_fragment>',
+    '{float fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));float r=smoothstep(.58,.82,fr);outgoingLight+=uRim*r*uRimK*(.35+.65*diffuseColor.rgb);}\n#include <opaque_fragment>')};
+  m.customProgramCacheKey=()=>'heroRim';return m}
+function outlineMat(px,col=0x140c22){const m=new THREE.MeshBasicMaterial({color:col,side:THREE.BackSide});const U={uPx:{value:px}};
+  m.onBeforeCompile=s=>{s.uniforms.uRes=OUTU.uRes;Object.assign(s.uniforms,U);s.vertexShader='uniform vec2 uRes;uniform float uPx;\n'+s.vertexShader.replace('#include <project_vertex>',
+    '#include <project_vertex>\n{\n#ifdef USE_SKINNING\nvec3 on_=objectNormal;\n#else\nvec3 on_=normal;\n#endif\nvec4 cn=projectionMatrix*vec4(normalize(normalMatrix*on_),0.);vec2 d=normalize(cn.xy+vec2(1e-5));float k=clamp(4./gl_Position.w,.3,1.);gl_Position.xy+=d/uRes*2.*uPx*k*gl_Position.w;}')};
+  m.customProgramCacheKey=()=>'inkPx';return m}
+function outline(mesh,px,col){const mat=outlineMat(px*(R.getPixelRatio()/1.5+.33),col);const o=mesh.isSkinnedMesh?new THREE.SkinnedMesh(mesh.geometry,mat):new THREE.Mesh(mesh.geometry,mat);
+  if(mesh.isSkinnedMesh)o.bind(mesh.skeleton,mesh.bindMatrix);o.position.copy(mesh.position);o.quaternion.copy(mesh.quaternion);o.scale.copy(mesh.scale);o.frustumCulled=false;mesh.parent.add(o);return o}
+const glowM=(c,k=2.2,o={})=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),...o});
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t}
+const softT=canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.35,'#ffffffaa');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64)});
+
+/* ---------- arena: Silent City at night ---------- */
+S.add(new THREE.HemisphereLight(0x8f86e8,0x22143a,1.05));
+const sun=new THREE.DirectionalLight(0xfff4ec,2.2);sun.position.set(-3.5,8,7);S.add(sun);
+const back=new THREE.DirectionalLight(0xff5fae,1.2);back.position.set(7,4,-7);S.add(back);const fill=new THREE.DirectionalLight(0x5fd8ff,.5);fill.position.set(-8,3,-2);S.add(fill);
+S.add(new THREE.Mesh(new THREE.SphereGeometry(90,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec3 p;float h2(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 n=normalize(p);float h=n.y;vec3 a=vec3(.03,.02,.08),b=vec3(.24,.11,.4),c=vec3(1.,.38,.58);vec3 col=mix(b,a,smoothstep(.0,.5,h));col=mix(c,col,smoothstep(-.05,.2,h));vec2 g=floor(vec2(atan(n.z,n.x)*180.,h*180.));col+=vec3(step(.996,h2(g))*smoothstep(.15,.5,h)*1.4);gl_FragColor=vec4(col,1.);}'})));
+const floorT=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#3b3552';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const o=(y%2)*32;g.fillStyle=`hsl(${250+Math.random()*12},${12+Math.random()*8}%,${22+Math.random()*9}%)`;g.fillRect(x*64+o+2,y*64+2,60,60)}},[10,10]);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),toon({map:floorT}));floor.rotation.x=-Math.PI/2;S.add(floor);
+for(const [r,c,o] of [[5.6,0x49e0ff,.5],[6,0xc06bff,.32]]){const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.08,128),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(1.5),transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.012;S.add(m)}
+const winT=canvasTex(256,512,(g,w,h)=>{g.fillStyle='#1d1838';g.fillRect(0,0,w,h);for(let y=20;y<h-20;y+=34)for(let x=16;x<w-16;x+=30){const on=Math.random()<.45;g.fillStyle=on?(Math.random()<.5?'#ffd98a':'#8fe9ff'):'#2b2550';g.fillRect(x,y,18,22)}});
+const bM=[0xb0a8ff,0xff9ec8,0x9fd8ff].map(c=>toon({map:winT,color:c,emissive:0x6a5a9a,emissiveIntensity:.5}));
+for(let i=0;i<70;i++){const a=i/34*Math.PI*2+Math.random()*.1,r=13+Math.random()*9,h=5+Math.random()*12,w=2.5+Math.random()*3;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),bM[i%3]);b.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r-1);b.rotation.y=-a;S.add(b);outline(b,1.4)}
+
+/* ---------- units ---------- */
+const VIEWS=new Map(),X3=x=>(x-500)/62,Z3=y=>(y-385)/30;
+const kael={name:'Kael',side:'P',alive:true,x:430,y:470};
+const foes=[0,1,2,3].map(i=>({name:'Glitch',side:'E',alive:true,x:330+i*115,y:300,hp:1,hf:0}));
+const loader=new GLTFLoader();
+async function loadModel(name){const J=await (await fetch('models/'+name+'.gltf')).json();
+  const b64=J.buffers[0].uri.split(',')[1],bs=atob(b64),bin=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)bin[i]=bs.charCodeAt(i);
+  delete J.buffers[0].uri;J.buffers[0].byteLength=bin.length;const js=new TextEncoder().encode(JSON.stringify(J));const jl=Math.ceil(js.length/4)*4,bl=Math.ceil(bin.length/4)*4;
+  const out=new Uint8Array(12+8+jl+8+bl),dv=new DataView(out.buffer);dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
+  dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);out.set(bin,28+jl);
+  return new Promise((ok,fail)=>loader.parse(out.buffer,'models/',ok,fail))}
+const clipJSON=n=>fetch('data/anims/'+n+'.json').then(r=>r.ok?r.json():null).catch(()=>null);
+function play(v,n,{fade=.2,ts=1,once=false}={}){const a=v.A[n];if(!a)return false;if(v.act===a&&!once){a.timeScale=ts;return true}
+  if(v.act&&v.act!==a)v.act.fadeOut(fade);a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat);a.clampWhenFinished=once;a.timeScale=ts;a.setEffectiveWeight(1);a.fadeIn(v.act?fade:0).play();v.act=a;v.once=once;return true}
+async function makeKael(){const g=await loadModel('kael');const L=await Promise.all(['idle','punch','magic','cast'].map(n=>clipJSON('kael_'+n)));
+  const clips=L.filter(Boolean).map(j=>{const c=THREE.AnimationClip.parse(j);c.userData={hip:j.hipY};return c});
+  const root=g.scene;root.traverse(o=>{if(o.isMesh){o.material=heroMat({map:o.material.map,side:THREE.DoubleSide},0xb3ecff,.45);o.frustumCulled=false}});
+  const sk=[];root.traverse(o=>{if(o.isSkinnedMesh)sk.push(o)});sk.forEach(o=>outline(o,1.7,0x120c26));S.add(root);
+  const mixer=new THREE.AnimationMixer(root),A={};for(const c of clips)A[c.name]=mixer.clipAction(c);
+  const v={u:kael,root,mixer,A,hero:true,h:1.72,bones:{},pend:null,spd:0};root.traverse(o=>{if(o.isBone)v.bones[o.name.replace('mixamorig','')]=o});
+  root.position.set(X3(kael.x),0,Z3(kael.y));root.rotation.y=Math.PI;play(v,'idle',{fade:0});VIEWS.set(kael,v)}
+function makeFoe(u,i){const g=new THREE.Group(),c=[0xff4fa8,0x49e0ff,0xff8a3a,0xb46bff][i];
+  const body=heroMat({color:0x231b36},c,.7),plate=heroMat({color:0x3c3160},c,.5);
+  const torso=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),body);torso.scale.set(1,1.3,.85);torso.position.y=1.05;g.add(torso);outline(torso,1.6);
+  const head=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),plate);head.position.y=1.95;g.add(head);outline(head,1.6);
+  for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),glowM(c,3));eye.position.set(s*.12,1.98,.24);g.add(eye);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.18,.75,.2),plate);arm.position.set(s*.68,1.0,0);arm.rotation.z=s*.25;g.add(arm);outline(arm,1.5);
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.55,.22),body);leg.position.set(s*.25,.3,0);g.add(leg);outline(leg,1.5)}
+  const core=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),glowM(c,3));core.position.set(0,1.1,.45);g.add(core);
+  g.position.set(X3(u.x),0,Z3(u.y));S.add(g);const mats=[body,plate];
+  VIEWS.set(u,{u,root:g,hero:false,h:2.1,bones:{},mats,base:g.position.clone()})}
+foes.forEach(makeFoe);
+
+/* ---------- effects toolkit ---------- */
+let shakeA=0,camOvOn=false;
+const fx=makeVFX({S,camera,VIEWS,X3,Z3,glowM,heroMat,outline,softT,HIGH,art:'img/art_kael.webp',overlayHost:()=>$('stage'),overlayZ:7,
+  speed:()=>1,shake:a=>{shakeA=Math.max(shakeA,a)},say:()=>{},dt:()=>0,cine:v=>{camOvOn=v},color:()=>'#9fd8ff',
+  pickE:()=>{const e=foes.filter(f=>f.alive);return e[Math.floor(Math.random()*e.length)]||null}});
+
+/* damage numbers on the HUD canvas */
+const NUMS=[];let TOT=0;
+function hit(e,m){const v=VIEWS.get(e);const crit=Math.random()<.4;const d=Math.round(1250*m*(crit?1.8:1)*(.9+Math.random()*.2));TOT+=d;
+  const el=$('tot');el.style.opacity=1;el.querySelector('span').textContent=TOT.toLocaleString();
+  NUMS.push({e,d,crit,t:0,ox:(Math.random()-.5)*.6});if(v){v.flash=1;v.kb=.25}return new Promise(r=>setTimeout(r,60))}
+function drawHud(dt){const hd=$('hud'),g=hd.getContext('2d'),W=hd.width,H=hd.height;g.clearRect(0,0,W,H);const s=W/600;
+  for(let i=NUMS.length-1;i>=0;i--){const n=NUMS[i];n.t+=dt;if(n.t>1.1){NUMS.splice(i,1);continue}const v=VIEWS.get(n.e);if(!v)continue;
+    const p=v.root.position.clone().add(V(n.ox,2.4+n.t*.6,0)).project(camera);const x=(p.x+1)/2*W,y=(1-p.y)/2*H;const sc=n.t<.12?1.6-n.t*5:1;
+    g.globalAlpha=Math.min(1,(1.1-n.t)*3);g.font=`italic 900 ${Math.round((n.crit?30:24)*s*sc)}px system-ui,sans-serif`;g.textAlign='center';g.lineWidth=5*s;g.strokeStyle='#2a0b52';
+    g.strokeText(n.d.toLocaleString(),x,y);g.fillStyle=n.crit?'#ffe07a':'#ffffff';g.fillText(n.d.toLocaleString(),x,y);
+    if(n.crit){g.font=`800 ${Math.round(11*s)}px system-ui,sans-serif`;g.fillStyle='#ffb3f0';g.fillText('CRIT',x,y-26*s*sc)}}g.globalAlpha=1}
+
+/* ---------- camera: the battle view, overridden during the ultimate ---------- */
+const CAMS={look:V(0,.9,-1.6),pos:V(0,7.5,15.5)};
+function camUpdate(dt,t){const look=V(-.3,.9,-1.8),pos=look.clone().add(V(0,.42,1).normalize().multiplyScalar(16.2));
+  const ov=fx.camGet();if(ov){look.copy(ov.look);pos.copy(ov.pos)}
+  const k=ov&&ov.cut?1:1-Math.exp(-(ov?7:6)*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
+  shakeA*=Math.exp(-6*dt);const sh=shakeA*.012;if(sh>.001){const n=t*40;camera.translateX(Math.sin(n)*sh);camera.translateY(Math.sin(n*1.3+1)*sh)}}
+
+let T=0;
+function step(dt){T+=dt;SIMT=T;if(MANUAL)runTimers();fx.update(dt);
+  const kv=VIEWS.get(kael);if(kv){if(kv.pend){play(kv,kv.pend.clip,{once:true,ts:kv.pend.ts,fade:.12});kv.pend=null}
+    if(kv.once&&kv.act&&kv.act.time>=kv.act.getClip().duration-.02){kv.once=false;play(kv,'idle',{fade:.25})}kv.mixer.update(dt);
+    const hip=kv.act&&kv.act.getClip().userData&&kv.act.getClip().userData.hip;if(hip)kv.root.position.y=Math.min(0,hip[Math.min(hip.length-1,Math.floor(kv.act.time*30))]||0)}
+  for(const e of foes){const v=VIEWS.get(e);v.flash=Math.max(0,(v.flash||0)-dt*4);v.kb=Math.max(0,(v.kb||0)-dt*2);for(const m of v.mats)m.emissive.setRGB(v.flash,v.flash*.85,v.flash);
+    v.root.position.copy(v.base).add(V(0,Math.sin(T*1.8+v.base.x)*.05,-v.kb*.8));v.root.rotation.y=Math.sin(T*.7+v.base.x)*.08}
+  camUpdate(dt,T);composer.render(dt);drawHud(dt)}
+
+let busy=false;
+async function runUlt(){if(busy)return;busy=true;$('go').disabled=true;TOT=0;$('tot').style.opacity=0;
+  try{await fx.kael.ult(kael,{foes:()=>foes.filter(f=>f.alive),hit})}catch(e){console.error(e);window.__err=String(e&&e.stack||e)}
+  setTimeout(()=>{$('tot').style.opacity=0},1400);busy=false;$('go').disabled=false;window.__done=true}
+$('go').onclick=runUlt;
+
+window.__render=()=>composer.render();window.__fx=fx;window.__S=S;window.__cam=camera;window.__THREE=THREE;window.__step=step;
+await makeKael();fit();$('load').remove();$('go').disabled=false;
+if(MANUAL){window.__adv=async(sec,fps=30)=>{const n=Math.round(sec*fps);for(let i=0;i<n;i++){step(1/fps);await new Promise(r=>_st(r,0))}};window.__run=()=>{runUlt();return true};window.__ready=true}
+else{let last=performance.now();const loop=now=>{requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;step(dt)};requestAnimationFrame(loop);setTimeout(runUlt,900)}
+</script>
+</body>
+</html>
