@@ -224,7 +224,7 @@ function sync(dt,t){const units=[...B.P,...B.E];
     /* hit flash */
     const f=Math.min(1,(u.hf||0)*1.5);for(const m of v.mats){m.emissive.setRGB(f,f*.85,f);m.opacity=1}}
   if(B3D.fx)try{B3D.fx.auras(units,B.cur)}catch(e){fxOff(e)}
-  const cu=B.cur&&VIEWS.get(B.cur);ringCur.visible=!B3D.fx&&!!(cu&&cu.hero&&B.cur.alive);if(ringCur.visible){ringCur.position.set(cu.root.position.x,.03,cu.root.position.z);ringCur.scale.setScalar(1+Math.sin(t*5)*.06)}}
+  const cu=B.cur&&VIEWS.get(B.cur);ringCur.visible=!!(cu&&cu.hero&&B.cur.alive);if(ringCur.visible){ringCur.position.set(cu.root.position.x,.03,cu.root.position.z);ringCur.scale.setScalar(1+Math.sin(t*5)*.06)}}
 
 /* ---------- camera follows the 2D camera of fx.js ---------- */
 const CAMS={look:V(-.6,1,0),pos:V(-1.2,2.5,9)};

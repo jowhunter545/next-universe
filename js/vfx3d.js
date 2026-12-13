@@ -109,16 +109,46 @@ const FLAME=(()=>{const hs=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;
 /* ---------- hero auras: flame tongues and a soft glow, always on in battle, stronger on the acting hero and during skills ---------- */
 const AURA=new Map();
 function tongue(a,v,big){const s=sprite(FLAME[Math.floor(Math.random()*4)],Math.random()<.35?a.c2:a.c1,1,big?1.15:1);const r=.08+Math.random()*.24*(a.small?.6:1),an=Math.random()*6.28;
-  const H=a.small?1.1:2;const o=V(Math.cos(an)*r,Math.pow(Math.random(),1.3)*H*.6,Math.sin(an)*r);s.position.copy(v.root.position).add(o);S.add(s);
+  const H=a.H||(a.small?1.1:2);const o=V(Math.cos(an)*r,Math.pow(Math.random(),1.3)*H*.6,Math.sin(an)*r);s.position.copy(v.root.position).add(o);S.add(s);
   const life=.5+Math.random()*.45,up=(.7+Math.random()*.8)*(big?1.3:1),w=(.38+Math.random()*.3)*(big?1.25:1)*(a.small?.7:1),hh=w*(2.2+Math.random()*1.2);let t=0;const sw=Math.random()*6.28;
   add(dt=>{t+=dt;const k=t/life;o.y+=up*dt;o.x+=Math.sin(t*6+sw)*dt*.25;s.position.copy(v.root.position).add(o);const e=Math.sin(Math.min(1,k)*Math.PI);
     s.scale.set(w*(.6+.4*e),hh*(.5+.7*k),1);s.material.opacity=e*Math.min(.85,a.k*1.1);if(k>=1){kill(s);return false}})}
-function auras(units,cur){for(const [u,a] of AURA)if(!units.includes(u)||!vw(u)){kill(a.glow);AURA.delete(u)}
-  for(const u of units){if(u.side!=='P')continue;const v=vw(u);if(!v)continue;let a=AURA.get(u);
-    if(!a){const c=ctx.color(u);const glow=new THREE.Object3D();a={k:0,boost:0,bt:0,c,glow,acc:0,small:u.name==='Bombo',c1:c,c2:new THREE.Color(c).lerp(col(WHITE),.55).getHex()};AURA.set(u,a)}
-    const boosted=a.bt>T;const want=!u.alive?0:(boosted?a.boost:(u===cur?.8:.32));a.k=lerp(a.k,want,.1);
-    a.c1=boosted&&a.tint?a.tint[0]:a.c;a.c2=boosted&&a.tint?a.tint[1]:new THREE.Color(a.c).lerp(col(WHITE),.55).getHex();
-        a.acc+=ctx.dt()*a.k*(HIGH?34:18);while(a.acc>1){a.acc-=1;tongue(a,v,a.k>1.2)}}}
+/* status look: buffs light an aura in the buff's colour; debuffs show what they do (bleeding, dizzy, slowed, weakened) */
+const BUFFC={atkup:[0xff5a2a,0xffc36b],defup:[0xffb52e,0xfff0b8],dmgred:[0xffb52e,0xfff0b8],spdup:[0x3ad7ff,0xd8fbff],hot:[0x3dff8a,0xd8ffe6],crup:[0xff4fd8,0xffd0f4],taunt:[0xff2a3a,0xffa0a0],shield:[0x7fe8ff,0xffffff]};
+const BORDER=['atkup','spdup','crup','defup','dmgred','shield','hot','taunt'];
+const DOWN=/^(atkdown|defdown|resdown|vuln|blind)/;
+function statusOf(u){const keys=Object.keys(u.st||{}).filter(k=>u.st[k]&&u.st[k][1]>0).map(k=>k.split(':')[0]);const has=k=>keys.includes(k);
+  const buffs=BORDER.filter(k=>k==='shield'?u.shield>0:has(k));
+  return{buffs,dot:has('dot'),stun:has('bind')||has('bound')||(u.v&&u.v.skip>0),slow:has('slow'),down:keys.some(k=>DOWN.test(k))}}
+function blob(col,size,opa=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:softT,color:new THREE.Color(col),transparent:true,depthWrite:false,opacity:opa}));s.scale.setScalar(size);return s}
+function bleed(u,v){const c=chest(u);const n=HIGH?8:5;const dir=Math.random()<.5?-1:1;
+  for(let i=0;i<n;i++){const s=blob(i%3?0x9a0012:0xd81b2a,.07+Math.random()*.07);s.position.copy(c).add(V((Math.random()-.5)*.2,(Math.random()-.3)*.3,(Math.random()-.5)*.2));S.add(s);
+    const vel=V(dir*(1+Math.random()*2),1.2+Math.random()*2,(Math.random()-.5)*1.2);let t=0;
+    add(dt=>{t+=dt;vel.y-=9.8*dt;s.position.addScaledVector(vel,dt);if(s.position.y<.03){s.position.y=.03;vel.set(0,0,0);s.scale.set(s.scale.x*1.6,s.scale.y*.6,1)}s.material.opacity=Math.max(0,1-t/1.1);if(t>1.1){kill(s);return false}})}
+  const sp=blob(0xc0101e,.35,.85);sp.position.copy(c);S.add(sp);let t=0;add(dt=>{t+=dt;sp.scale.setScalar(.35+t*1.2);sp.material.opacity=Math.max(0,.85-t*4);if(t>.25){kill(sp);return false}})}
+function dizzy(st,u,v){if(!st.stars){st.stars=[0,1,2,3].map(i=>{const s=sprite(TX.star,i%2?0xfff07a:0xffc93a,.24,1.05);S.add(s);return s})}
+  const top=feet(u).add(V(0,(v.hero?(v.small?1.15:1.72):(v.h+(v.fly||0))*.95)+.08,0));st.st=(st.st||0)+DT*5;
+  st.stars.forEach((s,i)=>{const a=st.st+i*Math.PI/2;s.position.set(top.x+Math.cos(a)*.38,top.y+Math.sin(a*2)*.04,top.z+Math.sin(a)*.32);s.material.rotation+=DT*4;s.scale.setScalar(.24+.06*Math.sin(st.st*2+i))})}
+function undizzy(st){if(st.stars){st.stars.forEach(kill);st.stars=null}}
+function heavy(u,v,col=0x7cc8ff){const s=sprite(softT,col,.2+Math.random()*.12,1.1);s.position.copy(feet(u)).add(V((Math.random()-.5)*.6,(v.hero?1.6:v.h)*Math.random()+.3,(Math.random()-.5)*.6));S.add(s);let t=0;
+  add(dt=>{t+=dt;s.position.y-=dt*.9;s.material.opacity=Math.max(0,.8-t);if(t>.8){kill(s);return false}})}
+function weaken(u,v){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:FLAME[Math.floor(Math.random()*4)],color:0x9a4dff,transparent:true,depthWrite:false,opacity:.7,blending:THREE.AdditiveBlending}));
+  const r=.15+Math.random()*.25,an=Math.random()*6.28,H=v.hero?1.6:v.h;const o=V(Math.cos(an)*r,H*(.6+Math.random()*.4),Math.sin(an)*r);s.position.copy(feet(u)).add(o);s.scale.set(.34,-.8,1);S.add(s);let t=0;
+  add(dt=>{t+=dt;o.y-=dt*1.1;s.position.copy(feet(u)).add(o);const e=Math.sin(Math.min(1,t/.8)*Math.PI);s.material.opacity=.7*e;if(t>.8){kill(s);return false}})}
+function auras(units,cur){for(const [u,a] of AURA)if(!units.includes(u)||!vw(u)){undizzy(a);AURA.delete(u)}
+  for(const u of units){const v=vw(u);if(!v)continue;let a=AURA.get(u);
+    if(!a){a={k:0,boost:0,bt:0,c:ctx.color(u),acc:0,small:u.name==='Bombo',c1:0xffffff,c2:0xffffff,tb:0,ts:0,tw:0};AURA.set(u,a)}
+    const sx=u.alive?statusOf(u):{buffs:[]};const boosted=a.bt>T;const hasB=sx.buffs.length>0;
+    /* aura: only while buffed (or during a skill's surge) */
+    const want=!u.alive?0:(boosted?a.boost:(hasB?.85:0));a.k=lerp(a.k,want,.1);
+    if(boosted&&a.tint){a.c1=a.tint[0];a.c2=a.tint[1]}else if(hasB){const b=BUFFC[sx.buffs[Math.floor(T*.7)%sx.buffs.length]];a.c1=b[0];a.c2=b[1]}
+    a.H=v.hero?(a.small?1.1:2):(v.h+(v.fly||0))*1.1;
+    if(a.k>.03){a.acc+=DT*a.k*(HIGH?34:18);while(a.acc>1){a.acc-=1;tongue(a,v,a.k>1.2)}}else a.acc=0;
+    if(!u.alive){undizzy(a);continue}
+    if(sx.dot&&T>a.tb){a.tb=T+.45+Math.random()*.25;bleed(u,v)}
+    if(sx.stun)dizzy(a,u,v);else undizzy(a);
+    if(sx.slow&&Math.random()<DT*22)heavy(u,v);
+    if(sx.down&&T>a.tw){a.tw=T+.09;weaken(u,v)}}}
 function aura(u,k=1.6,dur=1,tint=null){/* boost */const a=AURA.get(u);if(!a)return;a.boost=k;a.bt=T+dur;a.tint=tint}
 
 const add_=(o,parent=S)=>{parent.add(o);return o};
