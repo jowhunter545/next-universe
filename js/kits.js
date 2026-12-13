@@ -52,7 +52,12 @@ K.Kael=async(u,t,kind,b)=>{
     if(!done3){popImg(ICON.Kael[1],u.x+u.ox,u.y-230,64,800,.25,'dice');txt(u.x,u.y-275,'Randomizer!',PUR,20);await sleep(380);
       for(let i=0;i<3;i++){const tt=tgt();if(!tt)break;await w8(RB_2D[pick3[i]],tt,i===2?RB_FIN:1)}}
     await kaelLuck(u)}
-  else{const cX=500,cY=250;dark=.8;camTo(cX,cY,1.55,0,.18);popImg(ICON.Kael[3],cX,cY,120,2600,0,'chest');await sleep(300);flash('#ffcc4d',.35);
+  else{
+    /* 3D: cinematic Fortune's Arsenal (kael_ult3d.js). Per enemy: blade .5 + rifle .5 + pistol shots .25 each + coin .2 + finale 1.0 (× ATK) */
+    const U3=!FAST&&window.B3D&&B3D.on&&B3D.fx&&B3D.fx.kael&&B3D.fx.kael.ult?B3D.fx.kael.ult:null;
+    if(U3){let ok=false;try{B.tot={v:0};await U3(u,{foes:()=>live('E'),hit:(e,m)=>e&&e.alive?hit(u,e,m,8,{b},'#ffd34d'):null});ok=true}
+      catch(e){console.error(e);window.nuErr&&nuErr('ult: '+e.message)}B.tot=null;totalHide();if(ok){await kaelLuck(u);return}}
+    const cX=500,cY=250;dark=.8;camTo(cX,cY,1.55,0,.18);popImg(ICON.Kael[3],cX,cY,120,2600,0,'chest');await sleep(300);flash('#ffcc4d',.35);
     for(let i=0;i<24;i++){const a=i*.2618;beam(cX,cY,cX+Math.cos(a)*600,cY+Math.sin(a)*600,i%2?'#ffcc4d':PUR,6,700)}burst(cX,cY,'#ffcc4d',50,9,4,900);ring(cX,cY,'#ffcc4d',260,800,12);shake(8);await sleep(250);
     camTo(500,300,.92,.03,.1);for(let i=0;i<10;i++){const a=-2.9+i*.3;PP({weap:1,kind:WK[i%6],x:cX,y:cY,rot:a,vx:Math.cos(a)*4.5,vy:Math.sin(a)*4.5,l:650,m:650,c:i%2?'#ffd34d':LIL,s:1.4})}await sleep(550);
     for(let i=0;i<6;i++){const tt=tgt();if(!tt)break;camTo(H_(tt).x-40,H_(tt).y,1.18+i*.03,i%2?.02:-.02,.12);if(Math.random()<.5){await flyW({x:cX,y:cY-60},H_(tt),WK[i%6],200,'#ffd34d');crescent(H_(tt).x,H_(tt).y,i%2?'#ffd34d':PUR,1);await hit(u,tt,.9,8,{b},'#ffd34d')}
