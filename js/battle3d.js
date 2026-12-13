@@ -37,14 +37,14 @@ function setup(){
   composer=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:HDR?THREE.HalfFloatType:THREE.UnsignedByteType,samples:HIGH&&HDR?4:0}));
   composer.addPass(new RenderPass(S,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),HIGH?.5:.4,.45,1));composer.addPass(new OutputPass());if(!HIGH)composer.addPass(new FXAAPass());
   buildWorld();
-  B3D.fx=makeVFX({S,camera,VIEWS,X3,Z3,glowM,heroMat,outline,softT,HIGH,
+  try{B3D.fx=makeVFX({S,camera,VIEWS,X3,Z3,glowM,heroMat,outline,softT,HIGH,
     speed:()=>(typeof SPEED!=='undefined'?SPEED:1)*(typeof slowF!=='undefined'?slowF:1),
     shake:a=>{if(typeof shake==='function')shake(a)},
     say:(u,s,i)=>{if(typeof txt==='function')txt(u.x+(u.ox||0),u.y-255,s,i===2?'#ffd34d':'#e2c2ff',i===2?20:18,650)},
     dt:()=>B3D.fx?B3D.fx.dt():0,
     cine:v=>{B3D.cine=v},
     color:u=>(typeof C!=='undefined'&&C[u.name]?C[u.name].c:'#9fd8ff'),
-    pickE:()=>{const e=typeof live==='function'?live('E'):[];return e.length?e[Math.floor(Math.random()*e.length)]:null}});
+    pickE:()=>{const e=typeof live==='function'?live('E'):[];return e.length?e[Math.floor(Math.random()*e.length)]:null}})}catch(e){console.error('vfx off',e);B3D.fx=null;window.nuErr&&nuErr('vfx: '+e.message)}
   return true}
 function fit(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h,false);composer.setPixelRatio(R.getPixelRatio());composer.setSize(w,h);
   camera.aspect=w/h;camera.fov=camera.aspect<1.2?54:38;camera.updateProjectionMatrix();R.getDrawingBufferSize(OUTU.uRes.value)}
@@ -223,7 +223,7 @@ function sync(dt,t){const units=[...B.P,...B.E];
       if(v.gun){placeGun(v,dt)}}
     /* hit flash */
     const f=Math.min(1,(u.hf||0)*1.5);for(const m of v.mats){m.emissive.setRGB(f,f*.85,f);m.opacity=1}}
-  if(B3D.fx)B3D.fx.auras(units,B.cur);
+  if(B3D.fx)try{B3D.fx.auras(units,B.cur)}catch(e){fxOff(e)}
   const cu=B.cur&&VIEWS.get(B.cur);ringCur.visible=!B3D.fx&&!!(cu&&cu.hero&&B.cur.alive);if(ringCur.visible){ringCur.position.set(cu.root.position.x,.03,cu.root.position.z);ringCur.scale.setScalar(1+Math.sin(t*5)*.06)}}
 
 /* ---------- camera follows the 2D camera of fx.js ---------- */
@@ -231,7 +231,7 @@ const CAMS={look:V(-.6,1,0),pos:V(-1.2,2.5,9)};
 function camUpdate(dt,t){const z=Math.max(.6,cam.z);/* fx.js camera: centre (cam.x,cam.y) in battle space, zoom cam.z */
   const look=V(X3(cam.x),1.05,THREE.MathUtils.clamp(Z3(cam.y+110),-1.2,1.4));const dist=9.4/z;
   const pos=look.clone().add(V(-.18,.33,1).normalize().multiplyScalar(dist));
-  const ov=B3D.fx&&B3D.fx.camGet();if(ov){look.copy(ov.look);pos.copy(ov.pos)}
+  let ov=null;try{ov=B3D.fx&&B3D.fx.camGet()}catch(e){fxOff(e)}if(ov){look.copy(ov.look);pos.copy(ov.pos)}
   const k=ov&&ov.cut?1:1-Math.exp(-(ov?7:6)*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
   const sh=(typeof shakeA!=='undefined'?shakeA:0)*.012;if(sh>.001){const n=t*40;camera.translateX(Math.sin(n)*sh);camera.translateY(Math.sin(n*1.3+1)*sh)}
   camera.rotateZ(-(cam.r||0))}
@@ -249,6 +249,7 @@ B3D.affine=()=>{const st=$('stage'),w=st.clientWidth,h=st.clientHeight,P=[];
   const solve=(A,b)=>{const m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let p=i;for(let k=i+1;k<3;k++)if(Math.abs(m[k][i])>Math.abs(m[p][i]))p=k;[m[i],m[p]]=[m[p],m[i]];const d=m[i][i]||1e-9;for(let k=i;k<4;k++)m[i][k]/=d;for(let r=0;r<3;r++)if(r!==i){const f=m[r][i];for(let k=i;k<4;k++)m[r][k]-=f*m[i][k]}}return m.map(r=>r[3])};
   const a=solve(M,bx),d=solve(M,by);return[a[0],a[1],a[2],d[0],d[1],d[2]]};
 
+function fxOff(e){console.error('vfx off',e);B3D.fx=null;B3D.cine=false;window.nuErr&&nuErr('vfx: '+(e&&e.message))}
 /* ---------- loop ---------- */
 let last=0;
 function frame(ts){requestAnimationFrame(frame);
@@ -259,7 +260,7 @@ function frame(ts){requestAnimationFrame(frame);
   B3D.on=true;cv3.style.display='block';
   const st=$('stage');if(cv3.width!==Math.round(st.clientWidth*R.getPixelRatio())||cv3.height!==Math.round(st.clientHeight*R.getPixelRatio()))fit();
   const DTM=B3D.dtMax||.05,dt=Math.min(DTM,(ts-last)/1000||0)*(typeof SPEED!=='undefined'?Math.min(SPEED,3):1)*(typeof slowF!=='undefined'?slowF:1),t=ts/1000;last=ts;
-  sync(dt,t);if(B3D.fx)B3D.fx.update(Math.min(Math.max(.1,DTM),(ts-(B3D._fxl||ts))/1000)*(typeof SPEED!=='undefined'?Math.min(SPEED,3):1)*(typeof slowF!=='undefined'?slowF:1));B3D._fxl=ts;camUpdate(dt,t);dust.rotation.y+=dt*.02;composer.render(dt)}
+  sync(dt,t);if(B3D.fx)try{B3D.fx.update(Math.min(Math.max(.1,DTM),(ts-(B3D._fxl||ts))/1000)*(typeof SPEED!=='undefined'?Math.min(SPEED,3):1)*(typeof slowF!=='undefined'?slowF:1));}catch(e){fxOff(e)}B3D._fxl=ts;camUpdate(dt,t);dust.rotation.y+=dt*.02;composer.render(dt)}
 
 /* ---------- turntable for the character screen ---------- */
 let VW=null;

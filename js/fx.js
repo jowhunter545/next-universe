@@ -1,6 +1,10 @@
 /* NEXT UNIVERSE – rendering, effects, camera, sound (no game rules here) */
 const $=id=>document.getElementById(id);
 let FAST=false;
+/* shows the first script error on screen so a player can screenshot it */
+window.nuErr=m=>{try{if(window.__nuErrShown)return;window.__nuErrShown=1;const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;max-width:80vw;background:#200a;color:#ffb3c0;font:12px/1.4 monospace;padding:6px 10px;border-radius:6px;pointer-events:auto';d.textContent='⚠ '+String(m).slice(0,240);d.onclick=()=>d.remove();document.body.appendChild(d)}catch(e){}};
+addEventListener('error',e=>nuErr((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+(e.lineno||'')));
+addEventListener('unhandledrejection',e=>nuErr('promise: '+((e.reason&&e.reason.message)||e.reason)));
 /* ================= CANVAS / FX ================= */
 const cv=$('cv'),cx=cv.getContext('2d');
 const W=1000,H=560;let scale=1,dpr=1;
