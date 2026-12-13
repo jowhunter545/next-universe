@@ -12,9 +12,19 @@ function chain(a,b,col){if(FAST)return;beam(a.x,a.y,b.x,b.y,col,5,500,.15);const
 function allies(){return live("P")}
 async function aoeHits(u,mult,bal,o,col,each){for(const e of live('E')){await hit(u,e,mult,bal,o,col);if(each)each(e)}}
 async function kaelLuck(u){if(Math.random()<u.p.luck){popImg(ICON.Kael[2],u.x,u.y-235,58,1100);const r=Math.floor(Math.random()*3);if(r===0){u.st['atkup:kael']=[.15,2];txt(u.x,u.y-280,'Lucky! ATK+15%','#ffd34d',20)}else if(r===1){u.hp=Math.min(u.maxhp,u.hp+.08*u.maxhp);txt(u.x,u.y-280,'Lucky! ฟื้น HP','#4dff9a',20)}else{u.en=Math.min(100,u.en+15);txt(u.x,u.y-280,'Lucky! เกจ +15','#ffcc4d',20)}}}
+/* Randomizer Burst arsenal. Numbers are per hit, as a share of ATK. RB_FIN: extra on the last weapon. */
+const RB_W=['sword','pistol','axe','hammer','spear'],RB_FIN=1.5,LILK='#fff3c4';
+const RB_2D={sword:'sword',pistol:'pistol',axe:'fireball',hammer:'hammer',spear:'lightning'};
+const RB_DMG={
+  sword:(u,t,m,b)=>hit(u,t,1.1*m,15,{b},LILK),
+  pistol:(u,t,m,b)=>hit(u,t,.45*m,5,{b},LILK),/* twice */
+  axe:async(u,t,m,b)=>{const ns=neighbors(t);await hit(u,t,.8*m,10,{b},LILK);for(const n of ns)await hit(u,n,.4*m,5,{b},LILK)},
+  hammer:(u,t,m,b)=>hit(u,t,1.1*m,20,{b},LILK),
+  spear:(u,t,m,b)=>hit(u,t,.35*m,4,{b},LILK)/* three bolts on random enemies */};
+const hitK=(...a)=>hit(...a);
 K.Kael=async(u,t,kind,b)=>{
   const PUR=C.Kael.c,LIL='#fffbe0';
-  const w8=async(w,tt)=>{if(!tt||!tt.alive)return;const H=H_(tt),Pp=P_(u);
+  const w8=async(w,tt,m=1)=>{if(!tt||!tt.alive)return;const H=H_(tt),Pp=P_(u);const hit=(a,t,k,bal,o,c)=>hitK(a,t,k*m,bal,o,c);
     if(w==='sword'){await flyW(Pp,H,'sword',220);crescent(H.x,H.y,PUR,1.1);await hit(u,tt,1.1,15,{b},LIL)}
     else if(w==='gun'){PP({weap:1,kind:'gun',x:Pp.x+20,y:Pp.y,rot:Math.atan2(H.y-Pp.y,H.x-Pp.x),l:500,m:500,c:LIL,s:1});beam(Pp.x+60,Pp.y,H.x,H.y,PUR,5,180);await hit(u,tt,.9,10,{cb:.2,b},LIL)}
     else if(w==='magic'){await proj(Pp,H,PUR,11,260);ring(H.x,H.y,PUR,60);await hit(u,tt,1,10,{b},LIL);u.en=Math.min(100,u.en+5)}
@@ -24,8 +34,19 @@ K.Kael=async(u,t,kind,b)=>{
     else if(w==='lightning'){for(let i=0;i<3;i++){const e=live('E');if(!e.length)break;const r=e[Math.floor(Math.random()*e.length)];beam(H_(r).x,-20,H_(r).x,H_(r).y,PUR,7,260,1);await hit(u,r,.35,4,{b},LIL);await sleep(80)}}
     await sleep(110)};
   if(kind==='basic'){const w=['sword','gun','magic'][Math.floor(Math.random()*3)];if(w==='sword'){await lunge(u,t,.55);crescent(H_(t).x,H_(t).y,PUR,1.3);await hit(u,t,1.1,15,{b},LIL);await back(u)}else await w8(w,t)}
-  else if(kind==='active'){popImg(ICON.Kael[1],u.x+u.ox,u.y-230,64,800,.25,'dice');txt(u.x,u.y-275,'Randomizer!',PUR,20);await sleep(380);
-    for(let i=0;i<3;i++){const tt=tgt();if(!tt)break;await w8(['sword','pistol','fireball','hammer','lightning'][Math.floor(Math.random()*5)],tt)}
+  else if(kind==='active'){
+    /* Randomizer Burst: 3 different weapons from the arsenal, each with its own hits; the last one hits harder */
+    const pick3=RB_W.slice().sort(()=>Math.random()-.5).slice(0,3);
+    const V3=!FAST&&window.B3D&&B3D.on&&B3D.fx?B3D.fx.kael:null;
+    if(V3){txt(u.x,u.y-290,'Randomizer Burst!','#ffd34d',22,1100);
+      await V3.summon(u,pick3);
+      for(let i=0;i<3;i++){const tt=tgt();if(!tt)break;const fin=i===2,m=fin?RB_FIN:1;
+        await V3.ready(u,i);if(fin){txt(H_(tt).x,H_(tt).y-150,'FINAL STRIKE!','#ffd34d',26,1000);V3.finale(u,tt)}
+        await V3.strike(u,i,pick3[i],tt,fin,(t,k)=>RB_DMG[pick3[i]](u,t,m,b,k,tt));
+        if(fin){V3.boom(tt);await sleep(350)}}
+      V3.end(u);await sleep(200)}
+    else{popImg(ICON.Kael[1],u.x+u.ox,u.y-230,64,800,.25,'dice');txt(u.x,u.y-275,'Randomizer!',PUR,20);await sleep(380);
+      for(let i=0;i<3;i++){const tt=tgt();if(!tt)break;await w8(RB_2D[pick3[i]],tt,i===2?RB_FIN:1)}}
     await kaelLuck(u)}
   else{const cX=560,cY=250;dark=.8;camTo(cX,cY,1.55,0,.18);popImg(ICON.Kael[3],cX,cY,120,2600,0,'chest');await sleep(300);flash('#ffcc4d',.35);
     for(let i=0;i<24;i++){const a=i*.2618;beam(cX,cY,cX+Math.cos(a)*600,cY+Math.sin(a)*600,i%2?'#ffcc4d':PUR,6,700)}burst(cX,cY,'#ffcc4d',50,9,4,900);ring(cX,cY,'#ffcc4d',260,800,12);shake(8);await sleep(250);

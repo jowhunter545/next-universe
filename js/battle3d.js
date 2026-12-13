@@ -9,6 +9,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {FXAAPass} from 'three/addons/postprocessing/FXAAPass.js';
+import {makeVFX} from './vfx3d.js';
 
 const $=id=>document.getElementById(id);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -35,7 +36,13 @@ function setup(){
   const HDR=R.extensions.has('EXT_color_buffer_half_float')||R.extensions.has('EXT_color_buffer_float');
   composer=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:HDR?THREE.HalfFloatType:THREE.UnsignedByteType,samples:HIGH&&HDR?4:0}));
   composer.addPass(new RenderPass(S,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(256,256),HIGH?.5:.4,.45,1));composer.addPass(new OutputPass());if(!HIGH)composer.addPass(new FXAAPass());
-  buildWorld();return true}
+  buildWorld();
+  B3D.fx=makeVFX({S,camera,VIEWS,X3,Z3,glowM,heroMat,outline,softT,HIGH,
+    speed:()=>(typeof SPEED!=='undefined'?SPEED:1)*(typeof slowF!=='undefined'?slowF:1),
+    shake:a=>{if(typeof shake==='function')shake(a)},
+    say:(u,s,i)=>{if(typeof txt==='function')txt(u.x+(u.ox||0),u.y-255,s,i===2?'#ffd34d':'#e2c2ff',i===2?20:18,650)},
+    pickE:()=>{const e=typeof live==='function'?live('E'):[];return e.length?e[Math.floor(Math.random()*e.length)]:null}});
+  return true}
 function fit(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h,false);composer.setPixelRatio(R.getPixelRatio());composer.setSize(w,h);
   camera.aspect=w/h;camera.fov=camera.aspect<1.2?54:38;camera.updateProjectionMatrix();R.getDrawingBufferSize(OUTU.uRes.value)}
 
@@ -220,7 +227,8 @@ const CAMS={look:V(-.6,1,0),pos:V(-1.2,2.5,9)};
 function camUpdate(dt,t){const z=Math.max(.6,cam.z);/* fx.js camera: centre (cam.x,cam.y) in battle space, zoom cam.z */
   const look=V(X3(cam.x),1.05,THREE.MathUtils.clamp(Z3(cam.y+110),-1.2,1.4));const dist=9.4/z;
   const pos=look.clone().add(V(-.18,.33,1).normalize().multiplyScalar(dist));
-  const k=1-Math.exp(-6*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
+  const ov=B3D.fx&&B3D.fx.camGet();if(ov){look.copy(ov.look);pos.copy(ov.pos)}
+  const k=1-Math.exp(-(ov?7:6)*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
   const sh=(typeof shakeA!=='undefined'?shakeA:0)*.012;if(sh>.001){const n=t*40;camera.translateX(Math.sin(n)*sh);camera.translateY(Math.sin(n*1.3+1)*sh)}
   camera.rotateZ(-(cam.r||0))}
 
@@ -246,8 +254,8 @@ function frame(ts){requestAnimationFrame(frame);
   if(!inBattle||!B3D.ready||B3D.failed){if(B3D.on&&!inBattle){B3D.on=false}last=ts;return}
   B3D.on=true;cv3.style.display='block';
   const st=$('stage');if(cv3.width!==Math.round(st.clientWidth*R.getPixelRatio())||cv3.height!==Math.round(st.clientHeight*R.getPixelRatio()))fit();
-  const dt=Math.min(.05,(ts-last)/1000||0)*(typeof SPEED!=='undefined'?Math.min(SPEED,3):1),t=ts/1000;last=ts;
-  sync(dt,t);camUpdate(dt,t);dust.rotation.y+=dt*.02;composer.render(dt)}
+  const DTM=B3D.dtMax||.05,dt=Math.min(DTM,(ts-last)/1000||0)*(typeof SPEED!=='undefined'?Math.min(SPEED,3):1)*(typeof slowF!=='undefined'?slowF:1),t=ts/1000;last=ts;
+  sync(dt,t);if(B3D.fx)B3D.fx.update(Math.min(Math.max(.1,DTM),(ts-(B3D._fxl||ts))/1000)*(typeof SPEED!=='undefined'?Math.min(SPEED,3):1)*(typeof slowF!=='undefined'?slowF:1));B3D._fxl=ts;camUpdate(dt,t);dust.rotation.y+=dt*.02;composer.render(dt)}
 
 /* ---------- turntable for the character screen ---------- */
 let VW=null;
