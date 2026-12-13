@@ -24,6 +24,10 @@ function ring(x,y,col,r=60,life=450,w=6){if(FAST)return;if(r>=110)sfx('boom',Mat
 function slash(x,y,col,ang=-.6,len=110,life=320,w=14){if(FAST)return;sfx('slash');parts.push({slash:1,x,y,a:ang,len,l:life,m:life,c:col,w})}
 function beam(x1,y1,x2,y2,col,w=10,life=380,jag=0){if(FAST)return;sfx(w>=14?'beam':'shot');beams.push({x1,y1,x2,y2,c:col,w,l:life,m:life,jag})}
 function txt(x,y,s,col,size=26,life=900){if(FAST)return;texts.push({x,y,s,c:col,size,l:life,m:life})}
+/* running TOTAL for a skill, shown in the corner like a damage counter */
+function totalShow(v){if(FAST)return;let el=$('dmgTotal');if(!el){el=document.createElement('div');el.id='dmgTotal';el.style.cssText='position:absolute;right:5%;top:14%;z-index:5;pointer-events:none;text-align:right;font:italic 800 clamp(24px,4.4vw,50px) "Chakra Petch",Kanit;color:#fff;text-shadow:0 0 14px #c06bff,0 3px 0 #000;transition:opacity .4s, transform .12s';$('stage').appendChild(el)}
+  el.innerHTML='<span style="display:block;font-size:.42em;color:#ffd34d;letter-spacing:.06em">TOTAL</span>'+Math.round(v).toLocaleString();el.style.opacity=1;el.style.transform='scale(1.12)';clearTimeout(el._t);el._t=setTimeout(()=>el.style.transform='scale(1)',90)}
+function totalHide(ms=700){const el=$('dmgTotal');if(el)setTimeout(()=>el.style.opacity=0,ms/TS())}
 function shake(a){if(FAST)return;shakeA=Math.max(shakeA,a)}
 function flash(c,a=.5){if(FAST)return;flashC=c;flashA=a}
 async function proj(a,b,col,size=8,ms=240,arc=0){if(FAST)return;sfx('shot',.6);const p={proj:1,x:a.x,y:a.y,c:col,s:size,l:1,m:1};parts.push(p);const t0=performance.now(),dur=ms/TS();return new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur);p.x=a.x+(b.x-a.x)*k;p.y=a.y+(b.y-a.y)*k-Math.sin(k*Math.PI)*arc;parts.push({x:p.x,y:p.y,vx:0,vy:0,l:220,m:220,s:size*.7,c:col,g:0});if(k<1)requestAnimationFrame(st);else{p.l=0;res()}})()})}
@@ -185,7 +189,7 @@ function frame(t){
     for(const u of [...B.E,...B.P]){if(u.kb){u.kb*=Math.pow(.86,dt/16);if(Math.abs(u.kb)<.3)u.kb=0}if(u.trail&&B.P.includes(u)&&Math.random()<.9)parts.push({after:1,n:u.name,x:u.x+u.ox,y:u.y+u.oy,l:240,m:240,c:C[u.name].c})}
     if(B.field>0){for(let i=0;i<B.field;i++){cx.strokeStyle=`rgba(192,139,255,${.45-i*.1})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(760,330,250-i*40+Math.sin(t/300+i)*6,70-i*10,0,0,7);cx.stroke()}}
     const all=[...B.E.filter(e=>e.alive),...B.P].sort((a,b)=>a.y-b.y);
-    for(const u of all){u.hf=Math.max(0,u.hf-dt/250);if(u.side==='E')drawEnemy(u,t);else drawHero(u,t)}
+    const CINE=D3&&B3D.cine;for(const u of all){u.hf=Math.max(0,u.hf-dt/250);if(CINE)continue;if(u.side==='E')drawEnemy(u,t);else drawHero(u,t)}
     if(dark>0){cx.save();if(AF)cx.setTransform(1,0,0,1,0,0);cx.fillStyle=`rgba(0,0,0,${dark*(AF?.7:1)})`;AF?cx.fillRect(0,0,w,h):cx.fillRect(-600,-600,W+1200,H+1200);cx.restore();dark=Math.max(0,dark-dt/1800)}
     // beams
     cx.globalCompositeOperation='lighter';
@@ -208,7 +212,7 @@ function frame(t){
     cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
     if(WAIT3){cx.save();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0b0820';cx.globalAlpha=.9;cx.fillRect(0,0,w,h);cx.globalAlpha=1;cx.fillStyle='#cdbbff';cx.font=`600 ${18*dpr}px Kanit`;cx.textAlign='center';cx.fillText('กำลังโหลดฉาก 3D…',w/2,h/2);cx.restore()}
     texts=texts.filter(s=>(s.l-=dt)>0);cx.textAlign='center';
-    for(const s of texts){const k=s.l/s.m,up=(1-k)*40;cx.globalAlpha=Math.min(1,k*2);cx.font=`700 ${Math.round(s.size*Math.min(TK,1.6))}px "Chakra Petch",Kanit`;cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(s.s,s.x,s.y-up);cx.fillStyle=s.c;cx.fillText(s.s,s.x,s.y-up)}
+    for(const s of texts){if(CINE)continue;const k=s.l/s.m,up=(1-k)*40;cx.globalAlpha=Math.min(1,k*2);cx.font=`700 ${Math.round(s.size*Math.min(TK,1.6))}px "Chakra Petch",Kanit`;cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(s.s,s.x,s.y-up);cx.fillStyle=s.c;cx.fillText(s.s,s.x,s.y-up)}
     cx.globalAlpha=1;
     if(flashA>0){cx.save();if(AF)cx.setTransform(1,0,0,1,0,0);cx.fillStyle=flashC;cx.globalAlpha=Math.min(.35,flashA);AF?cx.fillRect(0,0,w,h):cx.fillRect(-600,-600,W+1200,H+1200);cx.restore();cx.globalAlpha=1;flashA=Math.max(0,flashA-dt/400)}
   }

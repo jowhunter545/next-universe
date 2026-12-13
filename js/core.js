@@ -95,6 +95,7 @@ async function hit(a,t,mult,bal,o={},col){
     if(t.name==='Toran'){t.st['defup:toran']=[Math.min(.3,stat(t,'defup:toran')+t.p.def),99];const h=t.maxhp*t.p.heal;t.hp=Math.min(t.maxhp,t.hp+h);t.heal+=h}
     if(t.name==='Dargan'&&!t.v.will&&t.hp<t.maxhp*.4){t.v.will=1;giveShield(t,t,t.maxhp*t.p.shield);txt(t.x,t.y-230,'Unyielding Will!','#ff3b4a',18)}
   }
+  if(B.tot&&a.side==='P'){B.tot.v+=r.dmg;totalShow(B.tot.v)}
   if(!FAST){
     t.hf=1;t.kb=(t.side==='E'?1:-1)*Math.min(34,8+mult*7)*(r.crit?1.4:1);burst(hx+rnd(-15,15),hy+rnd(-15,15),col||'#fff',r.crit?16:9,r.crit?6:4,3,420);
     sfx(r.crit?'crit':'hit',Math.min(1,.5+mult*.25));if(r.brk)sfx('break');

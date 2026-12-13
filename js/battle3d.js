@@ -41,6 +41,9 @@ function setup(){
     speed:()=>(typeof SPEED!=='undefined'?SPEED:1)*(typeof slowF!=='undefined'?slowF:1),
     shake:a=>{if(typeof shake==='function')shake(a)},
     say:(u,s,i)=>{if(typeof txt==='function')txt(u.x+(u.ox||0),u.y-255,s,i===2?'#ffd34d':'#e2c2ff',i===2?20:18,650)},
+    dt:()=>B3D.fx?B3D.fx.dt():0,
+    cine:v=>{B3D.cine=v},
+    color:u=>(typeof C!=='undefined'&&C[u.name]?C[u.name].c:'#9fd8ff'),
     pickE:()=>{const e=typeof live==='function'?live('E'):[];return e.length?e[Math.floor(Math.random()*e.length)]:null}});
   return true}
 function fit(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h,false);composer.setPixelRatio(R.getPixelRatio());composer.setSize(w,h);
@@ -220,7 +223,8 @@ function sync(dt,t){const units=[...B.P,...B.E];
       if(v.gun){placeGun(v,dt)}}
     /* hit flash */
     const f=Math.min(1,(u.hf||0)*1.5);for(const m of v.mats){m.emissive.setRGB(f,f*.85,f);m.opacity=1}}
-  const cu=B.cur&&VIEWS.get(B.cur);ringCur.visible=!!(cu&&cu.hero&&B.cur.alive);if(ringCur.visible){ringCur.position.set(cu.root.position.x,.03,cu.root.position.z);ringCur.scale.setScalar(1+Math.sin(t*5)*.06)}}
+  if(B3D.fx)B3D.fx.auras(units,B.cur);
+  const cu=B.cur&&VIEWS.get(B.cur);ringCur.visible=!B3D.fx&&!!(cu&&cu.hero&&B.cur.alive);if(ringCur.visible){ringCur.position.set(cu.root.position.x,.03,cu.root.position.z);ringCur.scale.setScalar(1+Math.sin(t*5)*.06)}}
 
 /* ---------- camera follows the 2D camera of fx.js ---------- */
 const CAMS={look:V(-.6,1,0),pos:V(-1.2,2.5,9)};
@@ -228,7 +232,7 @@ function camUpdate(dt,t){const z=Math.max(.6,cam.z);/* fx.js camera: centre (cam
   const look=V(X3(cam.x),1.05,THREE.MathUtils.clamp(Z3(cam.y+110),-1.2,1.4));const dist=9.4/z;
   const pos=look.clone().add(V(-.18,.33,1).normalize().multiplyScalar(dist));
   const ov=B3D.fx&&B3D.fx.camGet();if(ov){look.copy(ov.look);pos.copy(ov.pos)}
-  const k=1-Math.exp(-(ov?7:6)*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
+  const k=ov&&ov.cut?1:1-Math.exp(-(ov?7:6)*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
   const sh=(typeof shakeA!=='undefined'?shakeA:0)*.012;if(sh>.001){const n=t*40;camera.translateX(Math.sin(n)*sh);camera.translateY(Math.sin(n*1.3+1)*sh)}
   camera.rotateZ(-(cam.r||0))}
 

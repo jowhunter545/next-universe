@@ -38,13 +38,14 @@ K.Kael=async(u,t,kind,b)=>{
     /* Randomizer Burst: 3 different weapons from the arsenal, each with its own hits; the last one hits harder */
     const pick3=RB_W.slice().sort(()=>Math.random()-.5).slice(0,3);
     const V3=!FAST&&window.B3D&&B3D.on&&B3D.fx?B3D.fx.kael:null;
-    if(V3){txt(u.x,u.y-290,'Randomizer Burst!','#ffd34d',22,1100);
-      await V3.summon(u,pick3);
+    if(V3){txt(u.x,u.y-290,'Randomizer Burst!','#ffd34d',22,1100);B.tot={v:0};
+      await V3.summon(u,pick3,tgt());let moved=false;
       for(let i=0;i<3;i++){const tt=tgt();if(!tt)break;const fin=i===2,m=fin?RB_FIN:1;
+        if(fin){V3.dash(u,.6);await tween(u,{ox:(tt.x-u.x)*.62-60,oy:(tt.y-u.y)*.6},300);moved=true}
         await V3.ready(u,i);if(fin){txt(H_(tt).x,H_(tt).y-150,'FINAL STRIKE!','#ffd34d',26,1000);V3.finale(u,tt)}
         await V3.strike(u,i,pick3[i],tt,fin,(t,k)=>RB_DMG[pick3[i]](u,t,m,b,k,tt));
         if(fin){V3.boom(tt);await sleep(350)}}
-      V3.end(u);await sleep(200)}
+      B.tot=null;totalHide();V3.end(u);if(moved){V3.dash(u,.45);await tween(u,{ox:0,oy:0},340)}await sleep(150)}
     else{popImg(ICON.Kael[1],u.x+u.ox,u.y-230,64,800,.25,'dice');txt(u.x,u.y-275,'Randomizer!',PUR,20);await sleep(380);
       for(let i=0;i<3;i++){const tt=tgt();if(!tt)break;await w8(RB_2D[pick3[i]],tt,i===2?RB_FIN:1)}}
     await kaelLuck(u)}
