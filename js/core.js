@@ -19,8 +19,9 @@ function mkUnit(n,side,i){
 }
 const stat=(u,k)=>{let s=0;for(const key in u.st)if(key.split(':')[0]===k)s+=u.st[key][0];return s};
 const live=s=>(s==='P'?B.P:B.E).filter(u=>u.alive);
-const PPOS=[[530,395],[410,340],[400,465],[285,400]];
-function placeE(){const n=B.E.length;const xs=n===1?[740]:n===2?[680,830]:[655,765,862];const ys=n===1?[420]:n===2?[350,390]:[330,400,330];B.E.forEach((e,i)=>{e.x=xs[i];e.y=ys[i]})}
+/* behind-the-team view: our row at the bottom (near the camera), enemies in a row further up */
+const PPOS=[[459,470],[541,470],[377,470],[623,470]];
+function placeE(){const n=B.E.length,gap=n>3?95:115;B.E.forEach((e,i)=>{e.x=500+(i-(n-1)/2)*gap;e.y=325-(e.boss?14:0)})}
 function placeP(){B.P.forEach((p,i)=>{p.x=PPOS[i][0];p.y=PPOS[i][1]})}
 function neighbors(t){const e=B.E.filter(u=>u.alive||u===t),i=e.indexOf(t);return[e[i-1],e[i+1]].filter(x=>x&&x!==t&&x.alive)}
 function rightOf(t){const e=B.E.filter(u=>u.alive||u===t),i=e.indexOf(t);return e.slice(i+1).filter(x=>x.alive)}
@@ -127,7 +128,7 @@ async function startOfTurn(u){
 async function doUlt(u){
   const t=tgt();if(!t)return;B.busy=true;B.ultU=u;B.actKind='ult';R_();let b=0;if(B.chain>=5){b+=.25;B.chain=0}
   logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);await cutIn(u,C[u.name].sk[3].n);window.B3D&&B3D.act(u,'ult');
-  camTo(u.x+80,u.y-110,1.35,-.03,.25);await sleep(260);camTo(700,300,1.08,.02,.06);
+  camTo(u.x+80,u.y-110,1.35,-.03,.25);await sleep(260);camTo(500,330,1.08,.02,.06);
   await K[u.name](u,t,'ult',b);B.actKind=null;camReset(.06);u.en=5;u.ults=(u.ults||0)+1;bump('ult');dark=0;B.ultU=null;await sleep(250);B.busy=false;R_()
 }
 const AI={
@@ -177,13 +178,13 @@ async function enemyAct(e){
   if(!FAST){
     if(A.k==='aoe')camTo(500,300,.94,0,.08);else camTo((e.x+t.x)/2,(e.y+t.y)/2-80,1.16,0,.1);
     if(A.k==='aoe'){ring(e.x,e.y-40,e.col,160,500,14);await sleep(300);for(const p of P)ring(p.x,p.y-60,e.col,90,450,10);shake(14);flash(e.col,.3)}
-    else{sfx('dash');await tween(e,{ox:(t.x-e.x)*.35},150);slash(t.x,t.y-95,e.col,-.7,120,280,14);if(A.k==='blast')tg.slice(1).forEach(p=>ring(p.x,p.y-60,e.col,70,400,8))}
+    else{sfx('dash');await tween(e,{ox:(t.x-e.x)*.35,oy:(t.y-e.y)*.45},150);slash(t.x,t.y-95,e.col,-.7,120,280,14);if(A.k==='blast')tg.slice(1).forEach(p=>ring(p.x,p.y-60,e.col,70,400,8))}
   }
   const dk=A.deb&&A.deb[0];
   for(let i=0;i<tg.length;i++){const p=tg[i];const d=await hit(e,p,m*(A.k==='blast'&&i?.5:1),0,{},e.col);p.en=Math.min(100,p.en+10);
     if(d&&dk&&p.alive&&pdebuff(p,dk+':'+e.name,A.deb[1],A.deb[2]))txt(p.x,p.y-170,dk==='dot'?'กัดกร่อน':'ATK↓','#c46bff',16)}
   if(A.cw){e.v.cw=1;if(!FAST)txt(e.x,e.y-150*e.sz,'เปิดช่อง! (Counter Window)','#ffd24d',20,1300)}
-  if(!FAST){await tween(e,{ox:0},150);camReset()}R_()
+  if(!FAST){await tween(e,{ox:0,oy:0},150);camReset()}R_()
 }
 let waitRes=null;
 function waitInput(){return new Promise(r=>waitRes=r)}

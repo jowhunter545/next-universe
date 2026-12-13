@@ -1,3 +1,5 @@
+/* battle layout: enemy row centre moved from (765,~330) to (500,~260) for the behind-the-team view */
+const EXo=-265,EYo=-70;
 /* NEXT UNIVERSE – skills of the 15 heroes: rules call core.js, looks call fx.js. Numbers: data/characters.json (u.p) */
 const K={};
 const H_=o=>({x:o.x+(o.ox||0),y:o.side==='P'?o.y+(o.oy||0)-95:o.y-55*(o.sz||1)});
@@ -41,7 +43,7 @@ K.Kael=async(u,t,kind,b)=>{
     let done3=false;if(V3)try{txt(u.x,u.y-290,'Randomizer Burst!','#ffd34d',22,1100);B.tot={v:0};
       await V3.summon(u,pick3,tgt());let moved=false;
       for(let i=0;i<3;i++){const tt=tgt();if(!tt)break;const fin=i===2,m=fin?RB_FIN:1;
-        if(fin){V3.dash(u,.6);await tween(u,{ox:(tt.x-u.x)*.62-60,oy:(tt.y-u.y)*.6},300);moved=true}
+        if(fin){V3.dash(u,.6);await tween(u,{ox:(tt.x-u.x)*.8,oy:(tt.y-u.y)*.62+45},300);moved=true}
         await V3.ready(u,i);if(fin){txt(H_(tt).x,H_(tt).y-150,'FINAL STRIKE!','#ffd34d',26,1000);V3.finale(u,tt)}
         await V3.strike(u,i,pick3[i],tt,fin,(t,k)=>RB_DMG[pick3[i]](u,t,m,b,k,tt));
         if(fin){V3.boom(tt);await sleep(350)}}
@@ -49,9 +51,9 @@ K.Kael=async(u,t,kind,b)=>{
     if(!done3){popImg(ICON.Kael[1],u.x+u.ox,u.y-230,64,800,.25,'dice');txt(u.x,u.y-275,'Randomizer!',PUR,20);await sleep(380);
       for(let i=0;i<3;i++){const tt=tgt();if(!tt)break;await w8(RB_2D[pick3[i]],tt,i===2?RB_FIN:1)}}
     await kaelLuck(u)}
-  else{const cX=560,cY=250;dark=.8;camTo(cX,cY,1.55,0,.18);popImg(ICON.Kael[3],cX,cY,120,2600,0,'chest');await sleep(300);flash('#ffcc4d',.35);
+  else{const cX=500,cY=250;dark=.8;camTo(cX,cY,1.55,0,.18);popImg(ICON.Kael[3],cX,cY,120,2600,0,'chest');await sleep(300);flash('#ffcc4d',.35);
     for(let i=0;i<24;i++){const a=i*.2618;beam(cX,cY,cX+Math.cos(a)*600,cY+Math.sin(a)*600,i%2?'#ffcc4d':PUR,6,700)}burst(cX,cY,'#ffcc4d',50,9,4,900);ring(cX,cY,'#ffcc4d',260,800,12);shake(8);await sleep(250);
-    camTo(620,290,.92,.03,.1);for(let i=0;i<10;i++){const a=-2.9+i*.3;PP({weap:1,kind:WK[i%6],x:cX,y:cY,rot:a,vx:Math.cos(a)*4.5,vy:Math.sin(a)*4.5,l:650,m:650,c:i%2?'#ffd34d':LIL,s:1.4})}await sleep(550);
+    camTo(500,300,.92,.03,.1);for(let i=0;i<10;i++){const a=-2.9+i*.3;PP({weap:1,kind:WK[i%6],x:cX,y:cY,rot:a,vx:Math.cos(a)*4.5,vy:Math.sin(a)*4.5,l:650,m:650,c:i%2?'#ffd34d':LIL,s:1.4})}await sleep(550);
     for(let i=0;i<6;i++){const tt=tgt();if(!tt)break;camTo(H_(tt).x-40,H_(tt).y,1.18+i*.03,i%2?.02:-.02,.12);if(Math.random()<.5){await flyW({x:cX,y:cY-60},H_(tt),WK[i%6],200,'#ffd34d');crescent(H_(tt).x,H_(tt).y,i%2?'#ffd34d':PUR,1);await hit(u,tt,.9,8,{b},'#ffd34d')}
       else{for(const e of live('E'))for(let j=0;j<2;j++)PP({weap:1,kind:WK[(i+j)%6],x:H_(e).x+rnd(-30,30),y:H_(e).y-260,rot:1.57,vx:0,vy:16,l:300,m:300,c:'#ffd34d',s:1.2});await sleep(300);for(const e of live('E'))burst(H_(e).x,H_(e).y,'#ffd34d',14,6);shake(6);for(const e of live('E'))await hit(u,e,.5,4,{b},'#ffd34d')}await sleep(90)}
     dark=0;await kaelLuck(u)}
@@ -62,24 +64,24 @@ K.Veyra=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;let cb=0,cd=0;
   if(kind==='basic'){await sleep(120);beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,5,180);burst(H_(t).x,H_(t).y,'#fff',16,6);await hit(u,t,P.b,10,o,c)}
   else if(kind==='active'){const r=rightOf(t);burst(P_(u).x,P_(u).y,c,20,3,3,500);await sleep(260);beam(P_(u).x,P_(u).y,1100,H_(t).y,c,20,480);beam(P_(u).x,P_(u).y,1100,H_(t).y,'#fff',6,480);shake(7);
     await hit(u,t,P.a,20,o,c);if(debuff(t,'defdown:veyra',P.def,2))txt(H_(t).x,H_(t).y-90,'DEF↓',c,16);for(const x of r)await hit(u,x,P.a2,10,o,c)}
-  else{await tween(u,{ox:-50},160);for(const e of live('E'))ring(H_(e).x,H_(e).y,c,46,900,3);await sleep(450);flash('#fff',.4);
+  else{await tween(u,{oy:40},160);for(const e of live('E'))ring(H_(e).x,H_(e).y,c,46,900,3);await sleep(450);flash('#fff',.4);
     for(const e of live('E')){beam(P_(u).x,P_(u).y,H_(e).x,H_(e).y,'#fff',14,500);burst(H_(e).x,H_(e).y,c,30,8,4,700)}shake(16);
     for(const e of live('E')){await hit(u,e,P.u,20,o,c);if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-110,'หยุดนิ่ง',c,20)}await back(u)}
 };
 async function bioInsight(u){const P=u.p;icon(u,2,52);for(const p of allies())buff(p,'atkup:bio',P.tatk,2);heal(u,u,u.maxhp*P.heal)}
 K.Biozen=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await proj(P_(u),H_(t),c,9,240);burst(H_(t).x,H_(t).y,c,18,6);await hit(u,t,P.b,10,{b},c)}
-  else if(kind==='active'){await proj(P_(u),{x:765,y:360},c,12,320,80);for(let i=0;i<3;i++)ring(765,380,c,200+i*50,800,8);for(let i=0;i<40;i++)PP({x:rnd(620,900),y:rnd(330,420),vx:0,vy:-rnd(1,3),l:700,m:700,s:4,c,g:0});shake(6);
+  else if(kind==='active'){await proj(P_(u),{x:765+EXo,y:360+EYo},c,12,320,80);for(let i=0;i<3;i++)ring(765+EXo,380+EYo,c,200+i*50,800,8);for(let i=0;i<40;i++)PP({x:rnd(620+EXo,900+EXo),y:rnd(330+EYo,420+EYo),vx:0,vy:-rnd(1,3),l:700,m:700,s:4,c,g:0});shake(6);
     await aoeHits(u,P.a,12,{b},c,e=>{debuff(e,'defdown:bio',P.adef,2);debuff(e,'resdown:bio',P.ares,2)});await bioInsight(u)}
   else{for(let i=0;i<60;i++){const k=i/60;PP({x:620+k*260+Math.sin(k*18)*20,y:420-k*280,vx:0,vy:0,l:900,m:900,s:5,c:i%2?c:'#d7ff5a',g:0});PP({x:620+k*260-Math.sin(k*18)*20,y:420-k*280,vx:0,vy:0,l:900,m:900,s:5,c:'#fff',g:0})}
-    popImg(ICON.Biozen[3],765,220,110,1300,0,'chest');await sleep(500);flash(c,.4);for(const e of live('E')){ring(H_(e).x,H_(e).y,c,160,700,14);burst(H_(e).x,H_(e).y,c,30,8)}shake(16);
+    popImg(ICON.Biozen[3],765+EXo,220+EYo,110,1300,0,'chest');await sleep(500);flash(c,.4);for(const e of live('E')){ring(H_(e).x,H_(e).y,c,160,700,14);burst(H_(e).x,H_(e).y,c,30,8)}shake(16);
     await aoeHits(u,P.u,25,{b},c,e=>{debuff(e,'defdown:bio2',P.udef,2);debuff(e,'resdown:bio2',P.ures,2)});await bioInsight(u)}
 };
 async function rinBond(u){const P=u.p;icon(u,2,50);buff(u,'spdup:rin',P.spd,2);heal(u,u,u.maxhp*P.heal)}
 K.Rinael=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await lunge(u,t,.6);crescent(H_(t).x,H_(t).y,c,1);await hit(u,t,P.b,12,{b},c);if(u.st.moon)for(const n of neighbors(t))await hit(u,n,P.b*.5,6,{b},c);await back(u)}
   else if(kind==='active'){popImg(ICON.Rinael[1],u.x+60,u.y-150,90,700);await lunge(u,t,.85);crescent(H_(t).x,H_(t).y,'#fff',1.4);crescent(H_(t).x,H_(t).y,c,1.2);shake(9);await hit(u,t,P.a,30,{b},c);if(t.alive)delay(t);await back(u);await rinBond(u)}
-  else{await tween(u,{oy:-110},220);popImg(ICON.Rinael[3],765,210,170,1600,0,'chest');await sleep(450);const rb=['#ff8fe0','#ffb3ec','#e08cff','#fff','#ff8fe0','#c78bff','#fff'];
+  else{await tween(u,{oy:-110},220);popImg(ICON.Rinael[3],765+EXo,210+EYo,170,1600,0,'chest');await sleep(450);const rb=['#ff8fe0','#ffb3ec','#e08cff','#fff','#ff8fe0','#c78bff','#fff'];
     for(let w=0;w<7;w++){for(const e of live('E'))pillar(H_(e).x,rb[w],30,260);shake(4);for(const e of live('E'))await hit(u,e,P.u,4,{b},rb[w]);await sleep(70)}
     buff(u,'atkup:moon',P.moon,2);u.st.moon=[1,2];txt(u.x,u.y-260,'Moonlight Form',c,22);await tween(u,{oy:0},220);await rinBond(u)}
 };
@@ -104,7 +106,7 @@ K.Azhara=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await lunge(u,t,.6);crescent(H_(t).x,H_(t).y,c,1.1);await hit(u,t,P.b,10,{b},c);await back(u)}
   else if(kind==='active'){for(let i=0;i<3;i++)ring(H_(t).x,H_(t).y,c,70+i*25,900,4);popImg(ICON.Azhara[1],H_(t).x,H_(t).y,80,900);chain({x:H_(t).x-200,y:H_(t).y-60},H_(t),c);chain({x:H_(t).x+200,y:H_(t).y-40},H_(t),c);await sleep(300);shake(6);
     await hit(u,t,P.a,20,{b},c);if(t.alive){debuff(t,'slow:az',P.aspd,2);debuff(t,'defdown:az',P.adef,2);txt(H_(t).x,H_(t).y-110,'SPD↓ DEF↓',c,16)}azTime(u)}
-  else{for(let i=0;i<4;i++)ring(765,330,i%2?'#ffcc4d':c,180+i*50,1200,6);for(const e of live('E'))popImg(ICON.Azhara[3],H_(e).x,H_(e).y-120,70,1200,0,'chest');await sleep(600);flash('#fff',.5);
+  else{for(let i=0;i<4;i++)ring(765+EXo,330+EYo,i%2?'#ffcc4d':c,180+i*50,1200,6);for(const e of live('E'))popImg(ICON.Azhara[3],H_(e).x,H_(e).y-120,70,1200,0,'chest');await sleep(600);flash('#fff',.5);
     for(const e of live('E'))pillar(H_(e).x,c,60,600);shake(14);
     await aoeHits(u,P.u,20,{b},c,e=>{debuff(e,'vuln:az',P.vuln,2);if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'ถูกล็อก','#ffcc4d',20)});azTime(u)}
 };
@@ -115,14 +117,14 @@ K.Bombo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){const ns=neighbors(t);await proj(P_(u),H_(t),'#1a1a1a',13,340,90);boom(H_(t).x,H_(t).y);shake(6);await hit(u,t,P.b,12,{b},c);for(const n of ns)await hit(u,n,P.b/2,6,{b},c)}
   else if(kind==='active'){for(const e of live('E'))proj(P_(u),H_(e),'#1a1a1a',11,400,150);await sleep(FAST?0:420);for(const e of live('E'))boom(H_(e).x,H_(e).y,120);shake(10);
     await aoeHits(u,P.a,15,{b},c,e=>debuff(e,'defdown:bomb',P.adef,2))}
-  else{await sleep(200);popImg(ICON.Bombo[3],765,240,150,1300,0,'chest');await sleep(400);flash('#fff',.7);for(let i=0;i<12;i++){boom(rnd(600,950),rnd(220,440),rnd(90,180))}ring(765,330,'#fff',360,800,20);shake(24);
+  else{await sleep(200);popImg(ICON.Bombo[3],765+EXo,240+EYo,150,1300,0,'chest');await sleep(400);flash('#fff',.7);for(let i=0;i<12;i++){boom(rnd(600+EXo,950+EXo),rnd(220+EYo,440+EYo),rnd(90,180))}ring(765+EXo,330+EYo,'#fff',360,800,20);shake(24);
     await aoeHits(u,P.u,30,{b},c)}
 };
 K.Graviss=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){PP({card:1,x:P_(u).x,y:P_(u).y,vx:(H_(t).x-P_(u).x)/14,vy:(H_(t).y-P_(u).y)/14,l:230,m:230,c});await sleep(220);burst(H_(t).x,H_(t).y,c,20,6);await hit(u,t,P.b,10,{b},c)}
-  else if(kind==='active'){B.field=Math.min(3,B.field+1);B.fieldT=3;popImg(ICON.Graviss[1],765,260,90,900);for(let i=0;i<B.field;i++)ring(765,360,c,230-i*30,900,6);shake(5);
-    await aoeHits(u,P.a,12,{b},c,e=>debuff(e,'slow:field',P.slow*B.field,2));txt(765,170,`Force Layer ×${B.field}`,c,22);icon(u,2,46)}
-  else{B.field=3;B.fieldT=3;for(let k=0;k<4;k++)for(let i=0;i<3;i++)PP({ring:1,x:765,y:400-k*60,r0:200,r1:230,l:1100,m:1100,c,w:5});popImg(ICON.Graviss[3],765,200,120,1300,0,'chest');await sleep(500);flash(c,.5);shake(14);
+  else if(kind==='active'){B.field=Math.min(3,B.field+1);B.fieldT=3;popImg(ICON.Graviss[1],765+EXo,260+EYo,90,900);for(let i=0;i<B.field;i++)ring(765+EXo,360+EYo,c,230-i*30,900,6);shake(5);
+    await aoeHits(u,P.a,12,{b},c,e=>debuff(e,'slow:field',P.slow*B.field,2));txt(765+EXo,170+EYo,`Force Layer ×${B.field}`,c,22);icon(u,2,46)}
+  else{B.field=3;B.fieldT=3;for(let k=0;k<4;k++)for(let i=0;i<3;i++)PP({ring:1,x:765+EXo,y:400+EYo-k*60,r0:200,r1:230,l:1100,m:1100,c,w:5});popImg(ICON.Graviss[3],765+EXo,200+EYo,120,1300,0,'chest');await sleep(500);flash(c,.5);shake(14);
     await aoeHits(u,P.u,25,{b},c,e=>{if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'ล็อก',c,20)});
     for(const p of allies()){heal(u,p,p.maxhp*P.heal);buff(p,'defup:grav',P.udef,2)}}
   if(kind!=='active'&&B.fieldT>0){B.fieldT--;if(B.fieldT===0)B.field=0}
@@ -140,15 +142,15 @@ const tension=(u,t,b)=>stat(t,'bound')?{b:b+u.p.bonus,balm:1+u.p.bal}:{b};
 K.Riven=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await lunge(u,t,.55);chain(P_(u),H_(t),c);crescent(H_(t).x,H_(t).y,c,1);await hit(u,t,P.b,12,tension(u,t,b),c);await back(u)}
   else if(kind==='active'){chain(P_(u),H_(t),c);for(let i=0;i<3;i++)ring(H_(t).x,H_(t).y,c,60+i*10,800,4);await sleep(260);shake(6);await hit(u,t,P.a,20,tension(u,t,b),c);if(t.alive&&debuff(t,'bound:riv',P.slow,2))txt(H_(t).x,H_(t).y-110,'พันธนาการ',c,18)}
-  else{for(const e of live('E')){chain({x:400,y:-40},H_(e),c);chain({x:1100,y:-40},H_(e),c);chain({x:1100,y:560},H_(e),c)}popImg(ICON.Riven[3],765,230,110,1200,0,'chest');await sleep(500);flash(c,.4);shake(14);
+  else{for(const e of live('E')){chain({x:400,y:-40},H_(e),c);chain({x:1100,y:-40},H_(e),c);chain({x:1100,y:560},H_(e),c)}popImg(ICON.Riven[3],765+EXo,230+EYo,110,1200,0,'chest');await sleep(500);flash(c,.4);shake(14);
     for(const e of live('E')){const o=tension(u,e,b);debuff(e,'bound:riv',P.slow,2);await hit(u,e,P.u,30,{b:o.b+u.p.bonus,balm:1+u.p.bal},c);if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'ขยับไม่ได้',c,20)}}
 };
 function elysInsight(u,L){for(const e of L)if(e.alive&&Math.random()<.5)debuff(e,'resdown:elys',u.p.res,2)}
 K.Elys=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,7,220);burst(H_(t).x,H_(t).y,'#e6ccff',18,6);await hit(u,t,P.b,10,{b},c)}
-  else if(kind==='active'){for(let i=0;i<5;i++)ring(765,360,i%2?'#fff':c,260-i*40,900,6);for(let i=0;i<40;i++){const a=Math.random()*6.283;PP({x:765+Math.cos(a)*260,y:360+Math.sin(a)*120,vx:-Math.cos(a)*7,vy:-Math.sin(a)*3,l:500,m:500,s:3,c,g:0})}await sleep(380);shake(8);
+  else if(kind==='active'){for(let i=0;i<5;i++)ring(765+EXo,360+EYo,i%2?'#fff':c,260-i*40,900,6);for(let i=0;i<40;i++){const a=Math.random()*6.283;PP({x:(765+EXo)+Math.cos(a)*260,y:(360+EYo)+Math.sin(a)*120,vx:-Math.cos(a)*7,vy:-Math.sin(a)*3,l:500,m:500,s:3,c,g:0})}await sleep(380);shake(8);
     await aoeHits(u,P.a,12,{b},c,e=>{if(e.alive){debuff(e,'dot:elys',u.atk*P.dot,2);e.v.dotSrc=u;debuff(e,'slow:elys',P.slow,2)}});elysInsight(u,live('E'))}
-  else{for(let i=0;i<3;i++)ring(765,120,c,260-i*60,1500,6);popImg(ICON.Elys[3],765,120,110,1500,0,'chest');await sleep(500);
+  else{for(let i=0;i<3;i++)ring(765+EXo,120+EYo,c,260-i*60,1500,6);popImg(ICON.Elys[3],765+EXo,120+EYo,110,1500,0,'chest');await sleep(500);
     for(let i=0;i<6;i++){const e=randE();if(!e)break;pillar(H_(e).x+rnd(-20,20),c,46,420);burst(H_(e).x,H_(e).y,'#fff',16,6);shake(6);await hit(u,e,P.u,4,{b},c);await sleep(60)}
     flash('#fff',.5);for(const e of live('E'))ring(H_(e).x,H_(e).y,c,170,600,14);shake(14);
     await aoeHits(u,P.u2,20,{b},c,e=>{if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'มึนงง',c,20)});elysInsight(u,live('E'))}

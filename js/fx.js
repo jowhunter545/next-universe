@@ -17,7 +17,7 @@ const TS=()=>SPEED*slowF;
 function resize(){const st=$('stage'),w=st.clientWidth,vh0=window.innerHeight||800;const narrow=w<700;
   const h=Math.round(narrow?Math.max(560,vh0):Math.min(w*.5625,vh0));st.style.height=h+'px';
   dpr=Math.min(2,window.devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;
-  const vw=narrow?760:W,vh=narrow?380:H,c0=narrow?560:500,c1=narrow?320:280;scale=Math.min(w/vw,h/vh);VC0=c0;VC1=c1;VX=w/2-c0*scale;VY=(narrow?h*.36:h/2)-c1*scale;TK=Math.min(2.2,Math.max(1,.62/scale));}
+  const vw=narrow?760:W,vh=narrow?380:H,c0=500,c1=385;scale=Math.min(w/vw,h/vh);VC0=c0;VC1=c1;VX=w/2-c0*scale;VY=(narrow?h*.36:h/2)-c1*scale;TK=Math.min(2.2,Math.max(1,.62/scale));}
 addEventListener('resize',resize);
 const ro=new ResizeObserver(resize);ro.observe($('stage'));
 let SPEED=1,parts=[],texts=[],shakeA=0,flashC=null,flashA=0,dark=0,beams=[];
@@ -35,7 +35,7 @@ function totalHide(ms=700){const el=$('dmgTotal');if(el)setTimeout(()=>el.style.
 function shake(a){if(FAST)return;shakeA=Math.max(shakeA,a)}
 function flash(c,a=.5){if(FAST)return;flashC=c;flashA=a}
 async function proj(a,b,col,size=8,ms=240,arc=0){if(FAST)return;sfx('shot',.6);const p={proj:1,x:a.x,y:a.y,c:col,s:size,l:1,m:1};parts.push(p);const t0=performance.now(),dur=ms/TS();return new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur);p.x=a.x+(b.x-a.x)*k;p.y=a.y+(b.y-a.y)*k-Math.sin(k*Math.PI)*arc;parts.push({x:p.x,y:p.y,vx:0,vy:0,l:220,m:220,s:size*.7,c:col,g:0});if(k<1)requestAnimationFrame(st);else{p.l=0;res()}})()})}
-async function lunge(u,t,dist=.45){if(FAST)return;const dx=(t.x-u.x)*Math.max(dist,.7)-60,dy=(t.y-u.y)*.6;
+async function lunge(u,t,dist=.45){if(FAST)return;const dx=(t.x-u.x)*.85,dy=(t.y-u.y)*Math.max(dist,.7)+(u.side==='P'?45:-45);
   await tween(u,{sq:-.1},70);sfx('dash');u.trail=1;camTo(u.x+dx*.8,u.y+dy-90,1.32,0,.2);
   await tween(u,{ox:dx,oy:dy,sq:.12},130);u.trail=0;await tween(u,{sq:0},60)}
 async function back(u){if(FAST){u.ox=0;u.oy=0;return}const ox=u.ox,oy=u.oy;if(!ox&&!oy)return;u.trail=1;const t0=performance.now(),dur=280/TS();
@@ -193,13 +193,18 @@ function frame(t){
     for(const u of [...B.E,...B.P]){if(u.kb){u.kb*=Math.pow(.86,dt/16);if(Math.abs(u.kb)<.3)u.kb=0}if(u.trail&&B.P.includes(u)&&Math.random()<.9)parts.push({after:1,n:u.name,x:u.x+u.ox,y:u.y+u.oy,l:240,m:240,c:C[u.name].c})}
     if(B.field>0){for(let i=0;i<B.field;i++){cx.strokeStyle=`rgba(192,139,255,${.45-i*.1})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(760,330,250-i*40+Math.sin(t/300+i)*6,70-i*10,0,0,7);cx.stroke()}}
     const all=[...B.E.filter(e=>e.alive),...B.P].sort((a,b)=>a.y-b.y);
-    const CINE=D3&&B3D.cine;for(const u of all){u.hf=Math.max(0,u.hf-dt/250);if(CINE)continue;if(u.side==='E')drawEnemy(u,t);else drawHero(u,t)}
+    const CINE=D3&&B3D.cine,LOC=AF&&B3D.local?B3D.local():null;
+    const useT=m=>cx.setTransform(dpr*m[0],0,0,dpr*m[3],dpr*m[4],dpr*m[5]);
+    const near=(x,y)=>{let best=null,bd=1e9;if(LOC)for(const m of LOC.values()){const d=(m[6]-x)**2+(m[7]-y)**2*1.6;if(d<bd){bd=d;best=m}}return best};
+    const at=(x,y)=>{const m=near(x,y);if(m)useT(m)};
+    for(const u of all){u.hf=Math.max(0,u.hf-dt/250);if(CINE)continue;const m=LOC&&LOC.get(u);if(m)useT(m);if(u.side==='E')drawEnemy(u,t);else drawHero(u,t)}
+    if(AF)cx.setTransform(dpr*AF[0],dpr*AF[3],dpr*AF[1],dpr*AF[4],dpr*AF[2],dpr*AF[5]);
     if(dark>0){cx.save();if(AF)cx.setTransform(1,0,0,1,0,0);cx.fillStyle=`rgba(0,0,0,${dark*(AF?.7:1)})`;AF?cx.fillRect(0,0,w,h):cx.fillRect(-600,-600,W+1200,H+1200);cx.restore();dark=Math.max(0,dark-dt/1800)}
     // beams
     cx.globalCompositeOperation='lighter';
     beams=beams.filter(b=>(b.l-=dt)>0);for(const b of beams){const k=b.l/b.m;cx.strokeStyle=b.c;cx.globalAlpha=k;cx.lineWidth=b.w*(.4+.6*k);cx.lineCap='round';cx.beginPath();if(b.jag){cx.moveTo(b.x1,b.y1);for(let i=1;i<=8;i++){const f=i/8;cx.lineTo(b.x1+(b.x2-b.x1)*f+(i<8?rnd(-14,14)*b.jag:0),b.y1+(b.y2-b.y1)*f+(i<8?rnd(-10,10)*b.jag:0))}}else{cx.moveTo(b.x1,b.y1);cx.lineTo(b.x2,b.y2)}cx.stroke();cx.lineWidth=b.w*.35*k;cx.strokeStyle='#fff';cx.stroke()}
     parts=parts.filter(p=>(p.l-=dt)>0);
-    for(const p of parts){const k=p.l/p.m;cx.globalAlpha=Math.min(1,k*1.5);
+    for(const p of parts){const k=p.l/p.m;cx.globalAlpha=Math.min(1,k*1.5);if(LOC)at(p.x,p.y);
       if(p.ring){const r=p.r0+(p.r1-p.r0)*(1-k*k);cx.strokeStyle=p.c;cx.lineWidth=p.w*k;cx.beginPath();cx.ellipse(p.x,p.y,r,r*.55,0,0,7);cx.stroke()}
       else if(p.slash){cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);const L=p.len*(1.2-k*.4);cx.strokeStyle=p.c;cx.lineWidth=p.w*k;cx.lineCap='round';cx.beginPath();cx.arc(0,L*.9,L,-2.2,-0.95);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=p.w*k*.35;cx.stroke();cx.restore()}
       else if(p.proj){cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,p.s*.45,0,7);cx.fill()}
@@ -216,7 +221,7 @@ function frame(t){
     cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
     if(WAIT3){cx.save();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0b0820';cx.globalAlpha=.9;cx.fillRect(0,0,w,h);cx.globalAlpha=1;cx.fillStyle='#cdbbff';cx.font=`600 ${18*dpr}px Kanit`;cx.textAlign='center';cx.fillText('กำลังโหลดฉาก 3D…',w/2,h/2);cx.restore()}
     texts=texts.filter(s=>(s.l-=dt)>0);cx.textAlign='center';
-    for(const s of texts){if(CINE)continue;const k=s.l/s.m,up=(1-k)*40;cx.globalAlpha=Math.min(1,k*2);cx.font=`700 ${Math.round(s.size*Math.min(TK,1.6))}px "Chakra Petch",Kanit`;cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(s.s,s.x,s.y-up);cx.fillStyle=s.c;cx.fillText(s.s,s.x,s.y-up)}
+    for(const s of texts){if(CINE)continue;if(LOC)at(s.x,s.y);const k=s.l/s.m,up=(1-k)*40;cx.globalAlpha=Math.min(1,k*2);cx.font=`700 ${Math.round(s.size*Math.min(TK,1.6))}px "Chakra Petch",Kanit`;cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(s.s,s.x,s.y-up);cx.fillStyle=s.c;cx.fillText(s.s,s.x,s.y-up)}
     cx.globalAlpha=1;
     if(flashA>0){cx.save();if(AF)cx.setTransform(1,0,0,1,0,0);cx.fillStyle=flashC;cx.globalAlpha=Math.min(.35,flashA);AF?cx.fillRect(0,0,w,h):cx.fillRect(-600,-600,W+1200,H+1200);cx.restore();cx.globalAlpha=1;flashA=Math.max(0,flashA-dt/400)}
   }

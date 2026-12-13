@@ -94,8 +94,8 @@ TX.glint=ctex(256,64,(g,w,h)=>{const r=g.createLinearGradient(0,0,w,0);['#ff5ac8
 function glint(p,size=1.6,life=.35){const s=sprite(TX.glint,WHITE,1,1.2);s.position.copy(p);S.add(s);s.material.rotation=-.35+Math.random()*.3;const s2=sprite(TX.star,WHITE,size*.35,1.2);s2.position.copy(p);S.add(s2);let t=0;
   add(dt=>{t+=dt;const k=t/life;s.scale.set(size*2.2*(.4+.6*ease.out(Math.min(1,k*3))),size*.55,1);s.material.opacity=1-k;s2.scale.setScalar(size*.5*(1-k*.6));s2.material.opacity=1-k;if(k>=1){kill(s);kill(s2);return false}})}
 /* wind streaks behind a dashing body */
-function dashFx(u,dur=.5,c1=PUR){let t=0;add(dt=>{t+=dt;const v=vw(u);if(!v||t>dur)return false;if(v.spd<1.5)return;for(let i=0;i<(HIGH?2:1);i++){const s=sprite(softT,i?c1:GOLD2,1,.9);const p=v.root.position.clone().add(V(-.2,.3+Math.random()*1.4,(Math.random()-.5)*.6));s.position.copy(p);s.scale.set(1.4,.06,1);S.add(s);let ts=0;
-    add(d=>{ts+=d;s.material.opacity=1-ts/.3;s.position.x-=d*3;s.scale.x=1.4+ts*3;if(ts>.3){kill(s);return false}})}})}
+function dashFx(u,dur=.5,c1=PUR){let t=0;add(dt=>{t+=dt;const v=vw(u);if(!v||t>dur)return false;if(v.spd<1.5)return;for(let i=0;i<(HIGH?2:1);i++){const s=sprite(softT,i?c1:GOLD2,1,.9);const p=v.root.position.clone().add(V((Math.random()-.5)*.8,.3+Math.random()*1.4,.3));s.position.copy(p);s.scale.set(.07,1.1,1);S.add(s);let ts=0;
+    add(d=>{ts+=d;s.material.opacity=1-ts/.3;s.position.z+=d*3;s.scale.y=1.1+ts*3;if(ts>.3){kill(s);return false}})}})}
 
 /* ---------- flame tongues (canvas textures from noise, a few shapes) ---------- */
 const FLAME=(()=>{const hs=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)},vn2=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);
@@ -262,8 +262,8 @@ function pose(u,clip,ts=1){const v=vw(u);if(v&&v.A&&v.A[clip])v.pend={clip,ts,t:
 const NAME={sword:'Phantom Blade',pistol:'Twin Fang',axe:'Ember Axe',hammer:'Meteor Hammer',spear:'Storm Spear'};
 const ST=new Map();
 /* over-the-shoulder shot: the caster large in front, the enemy in the distance */
-function shoulder(u,tt,dur=1.2){const k0=feet(u),t0=chest(tt);return camShot(k=>{const e=ease.inOut(k);const back=V(-2.5,0,.25);
-  const pos=k0.clone().add(back).add(V(e*.3,2.45-e*.25,e*.2)),look=t0.clone().lerp(chest(u),.25).add(V(0,.35,0));return{pos,look}},dur,true)}
+function shoulder(u,tt,dur=1.2){const k0=feet(u),t0=chest(tt);return camShot(k=>{const e=ease.inOut(k);const tall=camera.aspect<1,back=tall?V(-.55,0,3.3):V(.45,0,2.5);
+  const pos=k0.clone().add(back).add(V(e*.25,(tall?3.4:2.25)-e*.25,-e*.3)),look=t0.clone().lerp(chest(u),.25).add(V(0,.35,0));return{pos,look}},dur,true)}
 async function summon(u,kinds,tt){const st={kinds,portals:[],weaps:[]};ST.set(u,st);const f=feet(u);
   pose(u,'cast',1.15);shoulder(u,tt,1.25);aura(u,1.5,1.3,[PUR,GOLD2]);
   /* energy vortex at the feet: the dice of chance spinning up */
@@ -273,11 +273,11 @@ async function summon(u,kinds,tt){const st={kinds,portals:[],weaps:[]};ST.set(u,
   eruption(f,PUR,GOLD2,.6,.65);glint(hand(u),1.5,.35);light(chest(u),PUR,4,.6);
   await wait(.35);
   /* three swirling rifts open behind Kael, each giving up a weapon */
-  const OFF=[V(-1.15,1.45,-.35),V(-.7,2.35,-.45),V(.1,2.8,-.4)];
-  for(let i=0;i<3;i++){const P=new THREE.Group();P.position.copy(f).add(OFF[i]);S.add(P);P.lookAt(P.position.clone().add(V(.7,0,1)));
+  const OFF=[V(-1.05,2.05,.25),V(0,2.75,.35),V(1.05,2.05,.25)];
+  for(let i=0;i<3;i++){const P=new THREE.Group();P.position.copy(f).add(OFF[i]);S.add(P);P.lookAt(P.position.clone().add(V(0,-.15,1)));
     const d=vortex(1.25,PUR,GOLD2);P.add(d);const d2=vortex(.8,0x6a2bd6,WHITE);d2.position.z=.01;d2.rotation.z=1;P.add(d2);P.userData.v=[d,d2];
     P.scale.setScalar(.01);st.portals.push(P);tween(.35,k=>P.scale.setScalar(Math.max(.01,k)),ease.back);
-    const w=weapon(kinds[i],.85);w.position.copy(P.position).add(V(0,-.45,0));w.lookAt(w.position.clone().add(V(.7,0,1)));w.scale.setScalar(.01);S.add(w);st.weaps.push(w);
+    const w=weapon(kinds[i],.85);w.position.copy(P.position).add(V(0,-.45,0));w.lookAt(w.position.clone().add(V(0,0,1)));w.scale.setScalar(.01);S.add(w);st.weaps.push(w);
     const base=w.position.clone();let tw=0;add(dt=>{if(!w.parent||w.userData.busy)return w.parent?undefined:false;tw+=dt;w.position.y=base.y+Math.sin(tw*3+i)*.05;w.rotation.z=Math.sin(tw*2+i)*.08});
     tween(.4,k=>w.scale.setScalar(Math.max(.01,.85*k)),ease.back);glint(P.position,1.2,.3);
     await wait(.16)}
@@ -291,14 +291,14 @@ async function ready(u,i){const st=ST.get(u);if(!st)return null;const w=st.weaps
 async function strike(u,i,kind,tt,fin,dmg){const st=ST.get(u),w=st&&st.weaps[i];if(!w)return;const S2=fin?1.35:1;
   const tp=()=>chest(tt);
   if(kind==='sword'){pose(u,'punch',1.3);let tr=null;
-    const start=w.position.clone(),abv=tp().add(V(-.7,1.1,.3));
+    const start=w.position.clone(),abv=tp().add(V(-.3,1.1,.75));
     await tween(.26,k=>{w.position.lerpVectors(start,abv,k);w.position.y+=Math.sin(k*Math.PI)*.6;w.scale.setScalar(.85*S2)},ease.inOut);
-    const piv=tp().add(V(-.45,-.1,.35)),R=.18;tr=trail(w,PUR,12,.8);
+    const piv=tp().add(V(-.3,-.1,.55)),R=.18;tr=trail(w,PUR,12,.8);
     await tween(.17,k=>{const a=lerp(2.2,-.9,k);w.position.set(piv.x+Math.cos(a)*R,piv.y+Math.sin(a)*R,piv.z);w.lookAt(camera.position);w.rotateZ(a-Math.PI/2)},ease.in);
     flameSlash(tp(),PUR,GOLD2,1.7*S2,-.6);flameSlash(tp(),GOLD,WHITE,1.25*S2,-.35,.3);impact(tp(),PUR,S2);ctx.shake(fin?10:6);
     await dmg(tt,0);tr.stop()}
   else if(kind==='pistol'){pose(u,'magic',1.3);const tr=trail(w,GOLD,10,.6);
-    const spot=()=>chest(u).add(V(.65,.25,.35));const start=w.position.clone();
+    const spot=()=>chest(u).add(V(.5,.3,-.55));const start=w.position.clone();
     await tween(.24,k=>{w.position.lerpVectors(start,spot(),k);w.scale.setScalar(.85*S2)},ease.inOut);
     for(let s=0;s<2;s++){w.lookAt(tp());w.rotateY(-Math.PI/2);const mz=wpt(w,'muzzle');
       glint(mz,1*S2,.2);burst(mz,GOLD,WHITE,.8*S2,.25);tracer(mz,tp(),GOLD,.03*S2);tracer(mz,tp(),PUR,.06*S2,.1);impact(tp(),GOLD,.75*S2);
@@ -328,9 +328,9 @@ async function strike(u,i,kind,tt,fin,dmg){const st=ST.get(u),w=st&&st.weaps[i];
 function dash(u,dur=.5){dashFx(u,dur,PUR);aura(u,2,dur+.3,[PUR,GOLD2])}
 async function finale(u,tt){const k0=feet(u),t0=chest(tt);
   return camShot(k=>{const e=ease.inOut(Math.min(1,k*1.3));const mid=k0.clone().lerp(t0,.5);
-    const fromP=mid.clone().add(V(.4,3.4,5.6)),fromL=mid.clone().add(V(0,.8,0));
-    const toP=t0.clone().add(V(-1.3,1.0,3.3)),toL=t0.clone().add(V(-.5,.05,0));return{pos:fromP.lerp(toP,e),look:fromL.lerp(toL,e)}},1.5)}
-function boom(tt,big=1.1){explosion(chest(tt),PUR,big);ctx.shake(16)}
+    const tall=camera.aspect<1;const fromP=mid.clone().add(tall?V(.4,4.4,7.8):V(.4,3.4,5.6)),fromL=mid.clone().add(V(0,.8,0));
+    const toP=t0.clone().add(tall?V(-.9,1.6,5):V(-1.3,1.0,3.3)),toL=t0.clone().add(V(-.5,.05,0));return{pos:fromP.lerp(toP,e),look:fromL.lerp(toL,e)}},1.5)}
+function boom(tt,big=camera.aspect<1?.85:1.1){explosion(chest(tt),PUR,big);ctx.shake(16)}
 function end(u){const st=ST.get(u);if(!st)return;ST.delete(u);
   st.weaps.forEach(w=>{if(w.parent){const p=w.getWorldPosition(V());sparks(p,PUR,10,2.5,.45,.11,0);const s0=w.scale.x;tween(.25,k=>w.scale.setScalar(Math.max(.01,s0*(1-k)))).then(()=>kill(w))}});
   st.portals.forEach(closePortal);

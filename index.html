@@ -439,7 +439,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #rot b{display:block;font:700 22px Kanit;margin:14px 0 6px}#rot p{color:var(--mute);margin:0 0 16px}
 #rot .ph{width:60px;height:96px;margin:0 auto;border:3px solid var(--cyan);border-radius:12px;animation:rot 2s ease-in-out infinite}
 @keyframes rot{40%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (max-width:700px){body:not(.portraitOk) #rot{display:grid}}
+/* the game is played in portrait now: no rotate prompt */
+@media (orientation:portrait){#battle .aname{left:12px;right:auto;width:min(56vw,250px);bottom:100px}#battle .aname b{font-size:15px}#battle .log{top:104px;bottom:auto;left:12px;right:12px;max-width:none;transform:none;text-align:center}#battle .bust{display:none}}
 @media (max-height:460px){.lmenu{top:62px}.adv{min-height:84px;padding:10px 14px}.mb{height:58px}.mb small{display:none}.lban{display:none}}
 </style>
 <style>

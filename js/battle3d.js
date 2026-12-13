@@ -19,8 +19,9 @@ const HIGH=Q==='high';
 const B3D={on:false,ready:false,affine:null,act:()=>{},failed:false};window.B3D=B3D;
 
 /* ---------- 2D battle space → 3D ground ---------- */
-const PXM=110;/* 2D px per metre across */
-const X3=x=>(x-580)/PXM,Z3=y=>(y-390)/40;
+const PXM=62;/* 2D px per metre across */
+/* x runs across the screen; y runs into it: our row (y≈470) near the camera, enemies (y≈300) further away */
+const X3=x=>(x-500)/PXM,Z3=y=>(y-385)/30;
 const HERO_H2=205,HERO_H3=1.72;/* hero height: 2D px ↔ metres */
 const EN_H3=s=>1.05*s;
 
@@ -135,7 +136,7 @@ function heroView(u,sc=S){const n=u.name,col=C[n].c;
   if(!own){map=TEXCACHE[n]||(TEXCACHE[n]=recolor(B_.tex.image,{hue:hueOf(col),sat:1.1,light:1}))}
   const mats=prep(root,map,new THREE.Color(col).lerp(new THREE.Color(0xffffff),.45).getHex());sc.add(root);
   const mixer=new THREE.AnimationMixer(root),A={};for(const c of B_.clips)A[c.name]=mixer.clipAction(c);
-  const v={u,root,mats,mixer,A,act:null,key,hero:true,h:HERO_H3,bones:{},pend:null,last:V(),spd:0,yaw:Math.PI/2};
+  const v={u,root,mats,mixer,A,act:null,key,hero:true,h:HERO_H3,bones:{},pend:null,last:V(),spd:0,yaw:Math.PI};
   root.traverse(o=>{if(o.isBone)v.bones[o.name.replace('mixamorig','')]=o});
   if(n==='Veyra'&&gunBase){v.gun=gunBase.clone();v.gun.scale.setScalar(.95);sc.add(v.gun)}
   play(v,'idle',{fade:0});v.mixer.setTime(Math.random()*3);return v}
@@ -149,7 +150,7 @@ function bomboView(u,sc=S){const g=new THREE.Group();sc.add(g);const body=heroMa
   const fuse=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,16,Math.PI),heroMat({color:0xc8b48a}));fuse.position.set(.1,1.1,0);g.add(fuse);
   const spark=glowSprite(0xffc66d,.35,2.5);spark.position.set(.22,1.12,0);g.add(spark);
   for(const s of [-1,1]){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.12,4,8),body);f.position.set(s*.2,.12,0);g.add(f)}
-  return{u,root:g,mats:[body],hero:true,h:1.15,bones:{},yaw:Math.PI/2,last:V(),spd:0,spark,mixer:null,A:{}}}
+  return{u,root:g,mats:[body],hero:true,h:1.15,bones:{},yaw:Math.PI,last:V(),spd:0,spark,mixer:null,A:{}}}
 
 /* enemies: six silhouettes, coloured by each enemy */
 function enemyView(u){const g=new THREE.Group(),c=u.col||'#ff7a3d',look=u.look||'hound';
@@ -203,10 +204,11 @@ const tmp=V();
 function sync(dt,t){const units=[...B.P,...B.E];
   for(const [u,v] of VIEWS)if(!units.includes(u))dropView(u,v);
   for(const u of units){const v=viewOf(u);const r=v.root;
-    const x=X3(u.x+(u.ox||0)+(u.kb||0)),z=Z3(u.y+(u.oy||0)*.3);tmp.set(x,0,z);
+    const x=X3(u.x+(u.ox||0)),z=Z3(u.y+(u.oy||0)-(u.kb||0)*.8);tmp.set(x,0,z);
     v.spd=v.last.distanceTo(tmp)/Math.max(dt,1e-3);const dx=tmp.x-v.last.x,dz=tmp.z-v.last.z;v.last.copy(tmp);r.position.set(x,0,z);
     /* facing: toward where it moves, otherwise toward the other side */
-    let want=v.hero?Math.PI/2:-Math.PI/2;if(v.spd>1.2)want=Math.atan2(dx,dz);v.yaw=damp(v.yaw,want,14,dt);r.rotation.y=v.yaw;
+    /* heroes face up the screen (away from the camera), enemies face down toward the camera */
+    let want=v.hero?Math.PI:-Math.PI/2;if(v.spd>1.2)want=Math.atan2(dx,dz)+(v.hero?0:-Math.PI/2);v.yaw=damp(v.yaw,want,14,dt);r.rotation.y=v.yaw;
     const sq=u.sq||0;const baseS=v.hero?1:(u.sz||1)*.82;r.scale.set(baseS*(1+sq*.5),baseS*(1-sq),baseS*(1+sq*.5));
     if(!v.hero){/* idle motion */const ud=r.userData;if(v.fly)r.position.y=Math.sin(t*1.8+(u.bob||0))*.08;if(ud.rings)ud.rings.forEach((g,i)=>g.rotation.z+=dt*(1+i));if(ud.sh)ud.sh.forEach((g,i)=>{const a=t*.8+i/8*Math.PI*2;g.position.x=Math.cos(a)*.95;g.position.z=Math.sin(a)*.95;g.rotation.x+=dt*2});
       if(ud.head)ud.head.rotation.z=Math.sin(t*4+(u.bob||0))*.08;
@@ -229,8 +231,9 @@ function sync(dt,t){const units=[...B.P,...B.E];
 /* ---------- camera follows the 2D camera of fx.js ---------- */
 const CAMS={look:V(-.6,1,0),pos:V(-1.2,2.5,9)};
 function camUpdate(dt,t){const z=Math.max(.6,cam.z);/* fx.js camera: centre (cam.x,cam.y) in battle space, zoom cam.z */
-  const look=V(X3(cam.x),1.05,THREE.MathUtils.clamp(Z3(cam.y+110),-1.2,1.4));const dist=9.4/z;
-  const pos=look.clone().add(V(-.18,.33,1).normalize().multiplyScalar(dist));
+  /* camera behind and above our row, looking up the field toward the enemies */
+  const look=V(X3(cam.x)*.6,.9,THREE.MathUtils.clamp(Z3(cam.y)-(camera.aspect<1?2.6:.9),-4.5,2));const dist=(camera.aspect<.75?16.2:camera.aspect<1.2?14:10.5)/z;
+  const pos=look.clone().add(V(0,.42,1).normalize().multiplyScalar(dist));
   let ov=null;try{ov=B3D.fx&&B3D.fx.camGet()}catch(e){fxOff(e)}if(ov){look.copy(ov.look);pos.copy(ov.pos)}
   const k=ov&&ov.cut?1:1-Math.exp(-(ov?7:6)*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
   const sh=(typeof shakeA!=='undefined'?shakeA:0)*.012;if(sh>.001){const n=t*40;camera.translateX(Math.sin(n)*sh);camera.translateY(Math.sin(n*1.3+1)*sh)}
@@ -240,7 +243,7 @@ function camUpdate(dt,t){const z=Math.max(.6,cam.z);/* fx.js camera: centre (cam
 const pv=V();
 function proj(x,y,z,w,h){pv.set(x,y,z).project(camera);return[(pv.x+1)/2*w,(1-pv.y)/2*h]}
 B3D.affine=()=>{const st=$('stage'),w=st.clientWidth,h=st.clientHeight,P=[];
-  for(const [u,v] of VIEWS){const ux=u.x+(u.ox||0)+(u.kb||0),uy=u.y+(u.oy||0)*.3,X=X3(ux),Z=Z3(uy),top=v.hero?HERO_H2:127*(u.sz||1);
+  for(const [u,v] of VIEWS){const ux=u.x+(u.ox||0),uy=u.y+(u.oy||0),X=X3(ux),Z=Z3(uy-(u.kb||0)*.8),top=v.hero?HERO_H2:127*(u.sz||1);
     P.push([ux,uy,...proj(X,0,Z,w,h)]);P.push([ux,uy-top,...proj(X,v.hero?HERO_H3:v.h+(v.fly||0),Z,w,h)])}
   if(P.length<3)return null;
   /* least squares for sx=a·x+b·y+c and sy=d·x+e·y+f */
@@ -250,6 +253,12 @@ B3D.affine=()=>{const st=$('stage'),w=st.clientWidth,h=st.clientHeight,P=[];
   const a=solve(M,bx),d=solve(M,by);return[a[0],a[1],a[2],d[0],d[1],d[2]]};
 
 function fxOff(e){console.error('vfx off',e);B3D.fx=null;B3D.cine=false;window.nuErr&&nuErr('vfx: '+(e&&e.message))}
+/* per-unit mapping for the 2D overlay: near units draw bigger than far ones, like the 3D view */
+let LOCF=-1,LOC=null;
+B3D.local=()=>{if(!camera)return null;const f=R?R.info.render.frame:0;if(LOC&&LOCF===f)return LOC;const st=$('stage'),w=st.clientWidth,h=st.clientHeight;LOC=new Map();LOCF=f;
+  camera.updateMatrixWorld();for(const [u,v] of VIEWS){const ux=u.x+(u.ox||0),uy=u.y+(u.oy||0),p=v.root.position,top=v.hero?HERO_H2:127*(u.sz||1);
+    const a=proj(p.x,0,p.z,w,h),b=proj(p.x,(v.hero?HERO_H3:v.h+(v.fly||0)),p.z,w,h);const s=Math.max(.05,Math.hypot(a[0]-b[0],a[1]-b[1])/top);
+    LOC.set(u,[s,0,0,s,a[0]-s*ux,a[1]-s*uy,ux,uy])}return LOC};
 /* ---------- loop ---------- */
 let last=0;
 function frame(ts){requestAnimationFrame(frame);
