@@ -355,22 +355,22 @@ async function lucky(u,kind,tt,dmg){pose(u,'cast',1.35);const hp=hand(u);glint(h
 const tallK=()=>camera.aspect<1?1.4:1;
 /* a in radians around the hero: 0 = straight in front of them (toward the enemies), + = to their left side on screen */
 function frontShot(u,dur,o,cut=true){return camShot(k=>{const e=ease.inOut(k),f=feet(u),c=chest(u),a=lerp(o.a0,o.a1,e),R=lerp(o.r0,o.r1,e)*tallK();
-  return{pos:f.clone().add(V(Math.sin(a)*R,lerp(o.h0,o.h1,e),-Math.cos(a)*R)),look:c.clone().add(V(0,lerp(o.l0||0,o.l1||.1,e),0))}},dur,cut)}
-function behindShot(u,tt,dur,o={},cut=true){const{r0=2.3,r1=3.2,h0=1.9,h1=2.4,side=.75,mid=.55}=o;
+  return{pos:f.clone().add(V(Math.sin(a)*R,lerp(o.h0,o.h1,e),-Math.cos(a)*R)),look:c.clone().add(V(0,lerp(o.l0||0,o.l1||.1,e),0)),roll:lerp(o.q0||0,o.q1||0,e)}},dur,cut)}
+function behindShot(u,tt,dur,o={},cut=true){const{r0=2.3,r1=3.2,h0=1.9,h1=2.4,side=.75,mid=.55,roll=.07}=o;
   return camShot(k=>{const e=ease.out(k),f=feet(u);const tp=tt&&vw(tt)?chest(tt):f.clone().add(V(0,1,-6));const dir=tp.clone().sub(f);dir.y=0;if(dir.lengthSq()<1e-4)dir.set(0,0,-1);dir.normalize();
     const R=lerp(r0,r1,e)*tallK(),right=V(-dir.z,0,dir.x);
-    return{pos:f.clone().addScaledVector(dir,-R).addScaledVector(right,side*tallK()).add(V(0,lerp(h0,h1,e),0)),look:f.clone().lerp(tp,mid).add(V(0,1,0))}},dur,cut)}
+    return{pos:f.clone().addScaledVector(dir,-R).addScaledVector(right,side*tallK()).add(V(0,lerp(h0,h1,e),0)),look:f.clone().lerp(tp,mid).add(V(0,1,0)),roll:roll*Math.sin(Math.min(1,k*1.6)*Math.PI*.5)*(1-k*.4)}},dur,cut)}
 async function skillCam(u,tt,kind,opt={}){const col=ctx.color(u);
   if(kind==='active'){aura(u,1.8,1.2,[col,WHITE]);light(chest(u),col,3,.9);sparks(chest(u),col,12,1.6,.6,.09,1.5);
-    await frontShot(u,opt.front||.85,{r0:3,r1:2.1,h0:1.05,h1:1.35,a0:-.6,a1:.25});
+    await frontShot(u,opt.front||.85,{r0:3,r1:2.1,h0:1.05,h1:1.35,a0:-.6,a1:.25,q0:-.06,q1:.05});
     if(opt.back!==false)behindShot(u,tt,opt.backDur||1.9);return}
   /* Ultimate */
   aura(u,2.6,2.2,[col,GOLD2]);eruption(feet(u),col,WHITE,.6,1.3);light(chest(u),col,5,1.4);
-  await frontShot(u,.65,{r0:5.4,r1:4,h0:.55,h1:.75,a0:.75,a1:.45,l0:.35,l1:.3});
+  await frontShot(u,.65,{r0:5.4,r1:4,h0:.55,h1:.75,a0:.75,a1:.45,l0:.35,l1:.3,q0:.12,q1:.08});
   glint(chest(u),1.6,.5);sparks(feet(u).add(V(0,.2,0)),col,20,2.5,.8,.1,3);
-  await frontShot(u,.85,{r0:4,r1:1.65,h0:.75,h1:1.45,a0:.45,a1:-.12,l0:.3,l1:.15},false);
+  await frontShot(u,.85,{r0:4,r1:1.65,h0:.75,h1:1.45,a0:.45,a1:-.12,l0:.3,l1:.15,q0:.08,q1:-.05},false);
   flashAt(chest(u),WHITE,2.4,.3);burst(chest(u),col,WHITE,1.8,.4);ctx.shake(5);
-  if(opt.back!==false)behindShot(u,tt,opt.backDur||2.8,{r0:1.5,r1:5.4,h0:1.5,h1:3.5,side:.6,mid:.5})}
+  if(opt.back!==false)behindShot(u,tt,opt.backDur||2.8,{r0:1.5,r1:5.4,h0:1.5,h1:3.5,side:.6,mid:.5,roll:-.11})}
 
 /* Kael's Ultimate (cinematic) lives in kael_ult3d.js and is built from the pieces above */
 const KU=makeKaelUlt({S,camera,ctx,add,wait,tween,kill,sprite,shMat,flameSlash,burst,vortex,eruption,glint,sparks,flashAt,shock,light,impact,explosion,
