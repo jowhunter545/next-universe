@@ -10,6 +10,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {FXAAPass} from 'three/addons/postprocessing/FXAAPass.js';
 import {makeVFX} from './vfx3d.js';
+import {makeGear,GEAR} from './gear.js';
 
 const $=id=>document.getElementById(id);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -105,36 +106,40 @@ async function loadModel(name){const J=await (await fetch('models/'+name+'.gltf'
   const out=new Uint8Array(12+8+jl+8+bl),dv=new DataView(out.buffer);dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
   dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);out.set(bin,28+jl);
   return new Promise((ok,fail)=>loader.parse(out.buffer,'models/',ok,fail))}
-const clipJSON=n=>fetch('data/anims/'+n+'.json').then(r=>r.ok?r.json():null).catch(()=>null);
+/* three.js reads a clip's userData as a JSON string: a clip file that stores it as an object would fail to load, so drop it */
+const clipJSON=n=>fetch('data/anims/'+n+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j.userData!=='string')delete j.userData;return j}).catch(()=>null);
 const noPos=c=>{c=c.clone();c.tracks=c.tracks.filter(t=>!t.name.endsWith('.position'));return c};
 /* heroes with their own 3D model; everyone else uses a stand-in body in their colours until their model is made */
+/* weapons in the heroes' hands (js/gear.js): toon metal with the same ink line as the bodies */
+const GEARK=makeGear(THREE,{metal:()=>toon({color:0xc9cede}),dark:()=>toon({color:0x2b2634}),gold:()=>toon({color:0xe8b64e}),glow:(c,k,o)=>glowM(c,k,o),ink:m=>{if(m.material.isMeshToonMaterial)outline(m,1.2)}});
 const OWN={Kael:'kael'};
 /* heroes with their own rigged model (models/<file>.gltf). idle: a shared idle clip (data/anims) or one of the model's clips.
    moves: clip, speed, and optionally a start/end in seconds to use only part of a long clip */
 const HEROES={
   Veyra:{file:'veyra2',json:['veyra_idle','veyra_v_fire','veyra_v_gunplay'],moves:{basic:['v_fire',1.1],active:['v_fire',.8],ult:['Forward_Roll_and_Fire',1.35]}},
   Biozen:{file:'biozen',json:['kael_idle'],moves:{basic:['mage_soell_cast',1.4],active:['mage_soell_cast_7',1.3],ult:['_360_Power_Spin_Jump',1.25]}},
-  Elys:{file:'elys',json:['veyra_idle'],moves:{basic:['mage_soell_cast_4',1.4],active:['mage_soell_cast_7',1.15],ult:['mage_soell_cast_5',1.1,3.0,6.0],pose:{active:['mage_soell_cast_4',.9],ult:['mage_soell_cast_7',.8]}}},
+  Elys:{file:'elys',json:['veyra_idle','elys_lash'],moves:{basic:['e_lash',1.2],active:['mage_soell_cast_7',1.15],ult:['mage_soell_cast_5',1.1,3.0,6.0],pose:{active:['mage_soell_cast_4',.9],ult:['mage_soell_cast_7',.8]}}},
   /* Mira casts star magic: spell clips made for Kael's body (data/anims/mira_*), retargeted onto her model like the idle */
   Mira:{file:'mira',json:['kael_idle','mira_spark','mira_quasar','mira_nova'],moves:{basic:['m_spark',1.35],active:['m_quasar',1.1],ult:['m_nova',1.0],pose:{active:['Phantom_Dance',1.3],ult:['Phantom_Dance',1.0]}}},
   Nyx:{file:'nyx',json:['veyra_idle','nyx_order'],moves:{basic:['mage_soell_cast_4',1.4],active:['mage_soell_cast_6',1.1],ult:['n_order',1.0],pose:{active:['mage_soell_cast_4',.9],ult:['mage_soell_cast_6',.8]}}},
-  Riven:{file:'riven',json:['kael_idle'],moves:{basic:['Heavy_Hammer_Swing',1.3],active:['Weapon_Combo_2',1.6],ult:['Axe_Spin_Attack',1.0],pose:{active:['Axe_Spin_Attack',.8],ult:['Heavy_Hammer_Swing',.7]}}},
+  Riven:{file:'riven',json:['kael_idle','riven_saw'],moves:{basic:['r_saw',1.25],active:['Weapon_Combo_2',1.6],ult:['Axe_Spin_Attack',1.0],pose:{active:['Axe_Spin_Attack',.8],ult:['Heavy_Hammer_Swing',.7]}}},
   Toran:{file:'toran',idle:'Combat_Stance',moves:{basic:['Double_Combo_Attack',1.4],active:['Double_Combo_Attack',.95],ult:['Triple_Combo_Attack',1.25],pose:{active:['Chest_Pound_Taunt',1.4],ult:['Chest_Pound_Taunt',1.1]}}}};
 /* keep the hips' height but pin them in place, so a clip never walks the hero off their spot */
-function inPlace(c){c=c.clone();c.tracks=c.tracks.filter(t=>!t.name.endsWith('.position')||/Hips\.position$/.test(t.name));
-  for(const t of c.tracks)if(t.name.endsWith('.position')){const v=t.values,x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}}return c}
+function inPlace(c,rest){c=c.clone();c.tracks=c.tracks.filter(t=>!t.name.endsWith('.position')||/Hips\.position$/.test(t.name));
+  for(const t of c.tracks)if(t.name.endsWith('.position')){const v=t.values,x0=rest?rest.x:v[0],z0=rest?rest.z:v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}}return c}
 const LOADING={};
 function needHero(n){const H=HEROES[n];if(!H||BASE[n]||LOADING[n])return;LOADING[n]=(async()=>{
   const g=await loadModel(H.file);const L=await Promise.all((H.json||[]).map(clipJSON));
   while(!BASE.kael||!BASE.veyra)await new Promise(r=>setTimeout(r,100));
   /* shared clips were made for Kael's or Veyra's body: retarget them as changes from that body's rest pose onto this one's */
   const restOf=sc=>{const m={};sc.traverse(o=>{if(o.isBone)m[o.name]=o.quaternion.clone()});return m};const tgt=restOf(g.scene);
-  const clips=L.filter(Boolean).map((j,i)=>{const src=restOf(BASE[(H.json[i]||'').startsWith('veyra')?'veyra':'kael'].scene);const c=noPos(THREE.AnimationClip.parse(j));
+  const clips=L.filter(Boolean).map((j,i)=>{if(j.body===H.file){const c=noPos(THREE.AnimationClip.parse(j));c.userData={hip:j.hipY};return c}const src=restOf(BASE[(H.json[i]||'').startsWith('veyra')?'veyra':'kael'].scene);const c=noPos(THREE.AnimationClip.parse(j));
     const qs=new THREE.Quaternion(),qa=new THREE.Quaternion();
     for(const t of c.tracks){const bone=t.name.split('.')[0],sb=src[bone],tb=tgt[bone];if(!sb||!tb||/Shoulder|Arm|Hand/.test(bone))continue;/* arms copy as they are; body and legs retarget */const inv=sb.clone().invert(),v=t.values;
       for(let k=0;k<v.length;k+=4){qs.fromArray(v,k);qa.copy(tb).multiply(inv).multiply(qs);qa.toArray(v,k)}}
     c.userData={hip:j.hipY};return c});
-  for(const a of g.animations){if(a.name==='Running'){clips.push(noPos(a));continue}let c=inPlace(a);
+  let hip0=null;g.scene.traverse(o=>{if(o.isBone&&/Hips$/.test(o.name)&&!hip0)hip0=o.position.clone()});
+  for(const a of g.animations){if(a.name==='Running'){clips.push(noPos(a));continue}let c=inPlace(a,hip0);
     const mv=Object.values(H.moves).find(m=>m[0]===a.name);if(mv&&mv[3]){c=THREE.AnimationUtils.subclip(c,a.name,Math.round((mv[2]||0)*30),Math.round(mv[3]*30),30)}
     if(H.idle===a.name){c=c.clone();c.name='idle'}clips.push(c)}
   let tex=null;g.scene.traverse(o=>{if(o.isMesh&&!tex)tex=o.material.map});
@@ -167,7 +172,7 @@ function prep(root,map,rim,ink=0x120c26){const mats=[];root.traverse(o=>{if(o.is
 const TEXCACHE={};
 /* ---------- fingers: a hand pose built from each hand's own finger bones (models that have them), for clips that leave the fingers straight ----------
    each finger joint bends toward the palm about its own axis, found once in the bind pose; the thumb bends less */
-const GRIP={Toran:'grip',Veyra:'grip',Elys:'grip',Kairo:'fist',Kael:'fist'};
+const GRIP={Toran:'grip',Veyra:'grip',Elys:'grip',Kairo:'fist',Kael:'fist',Riven:'grip',Dargan:'grip',Rinael:'grip',Azhara:'grip',Umbrix:'grip',Mira:'soft',Nyx:'soft'};
 const GRIPA={fist:[[1.45,1.6,1.1],[.55,.65,.5]],grip:[[1.2,1.4,1.0],[.45,.55,.4]],soft:[[.3,.45,.35],[.12,.18,.12]]};
 function fingerRig(root,mode){const out=[];root.updateMatrixWorld(true);const P=o=>o.getWorldPosition(V()),hips=root.getObjectByName('mixamorigHips');if(!hips)return null;const hx=P(hips);
   for(const side of ['Right','Left']){const h=root.getObjectByName('mixamorig'+side+'Hand');if(!h)continue;const hp=P(h);
@@ -194,6 +199,7 @@ function heroView(u,sc=S){const n=u.name,col=C[n].c;
   const mixer=new THREE.AnimationMixer(root),A={};for(const c of B_.clips)A[c.name]=mixer.clipAction(c);needX(n);addX(n,mixer,A);
   const v={u,root,mats,mixer,A,act:null,key,hero:true,h:HERO_H3,bones:{},pend:null,last:V(),spd:0,yaw:Math.PI,s0:B_.scale||1,standin:HEROES[n]&&!mine?n:null};root.scale.setScalar(v.s0);
   root.traverse(o=>{if(o.isBone)v.bones[o.name.replace('mixamorig','')]=o});v.fing=fingerRig(root,GRIP[n]||'soft');
+  if(GEAR[n])v.gear=GEARK.attach(root,v.bones,GEAR[n],col,sc);
   if(n==='Veyra'&&gunBase){v.gun=gunBase.clone();v.gun.scale.setScalar(.95);sc.add(v.gun)}
   play(v,'idle',{fade:0});v.mixer.setTime(Math.random()*3);return v}
 function play(v,n,{fade=.2,ts=1,once=false}={}){const a=v.A[n];if(!a)return false;if(v.act===a&&!once){a.timeScale=ts;return true}
@@ -238,31 +244,31 @@ function enemyView(u){const g=new THREE.Group(),c=u.col||'#ff7a3d',look=u.look||
   const s=(u.sz||1)*.82;g.scale.setScalar(s);S.add(g);
   return{u,root:g,mats,hero:false,h:EN_H3(u.sz||1),fly:fly*s,look,yaw:-Math.PI/2,last:V(),spd:0,mixer:null,A:{}}}
 function viewOf(u){let v=VIEWS.get(u);if(!v){v=u.side==='P'?heroView(u):enemyView(u);VIEWS.set(u,v)}return v}
-function dropView(u,v){S.remove(v.root);if(v.gun)S.remove(v.gun);VIEWS.delete(u)}
+function dropView(u,v){GEARK.drop(v.gear);S.remove(v.root);if(v.gun)S.remove(v.gun);VIEWS.delete(u)}
 
 /* actions from the battle rules: pick a 3D motion for the skill */
 const MOVES={kael:{basic:['punch',1.3],active:['magic',1.4],ult:['cast',1.2]},veyra:{basic:['v_fire',1.1],active:['v_gunplay',1.2],ult:['v_fire',.55]},
   /* heroes on a stand-in body with their own extra clips (data/anims/<file>.json, made for Kael's body from the fighters' rigs) */
-  Kairo:{basic:['punch',1.35],active:['k_combo',1.3],ult:['k_double',1.2],pose:{active:['k_taunt',1.25],ult:['k_stance',.9]}},
-  Dargan:{basic:['d_heavy',1.2],active:['d_spin',1.15],ult:['d_heavy',.9],pose:{active:['cast',1.2],ult:['cast',.85]}},
-  Rinael:{basic:['r_thrust',1.3],active:['r_spin',1.2],ult:['r_jump',1.05],pose:{active:['r_dance',1.2],ult:['r_spin',.8]}},
+  Kairo:{basic:['k_upper',1.15],active:['k_combo',1.3],ult:['k_double',1.2],pose:{active:['k_taunt',1.25],ult:['k_stance',.9]}},
+  Dargan:{basic:['d_smash',1.3],active:['d_spin',1.15],ult:['d_heavy',1.0],pose:{active:['cast',1.2],ult:['cast',.85]}},
+  Rinael:{basic:['r_lunge',1.2],active:['r_spin',1.2],ult:['r_jump',1.05],pose:{active:['r_dance',1.2],ult:['r_spin',.8]}},
   Azhara:{basic:['a_flick',1.25],active:['a_ray',1.1],ult:['a_dominion',1.0],pose:{active:['a_call',1.2],ult:['a_call',.9]}},
   Graviss:{basic:['g_toss',1.35],active:['g_field',1.1],ult:['g_collapse',.95],pose:{active:['g_raise',1.1],ult:['g_raise',.8]}},
-  Umbrix:{basic:['u_stab',1.3],active:['u_break',1.1],ult:['u_kill',1.15],pose:{active:['u_scan',1.2],ult:['u_scan',.9]}}};
+  Umbrix:{basic:['u_jab',1.25],active:['u_break',1.1],ult:['u_kill',1.15],pose:{active:['u_scan',1.2],ult:['u_scan',.9]}}};
 /* the clip each hero holds while the camera shows them before an Active or Ultimate (falls back to the move's own clip) */
 const POSE={kael:{active:['cast',1.2],ult:['cast',1.1]},Biozen:{active:['mage_soell_cast',1.1],ult:['mage_soell_cast_7',.95]},Veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]},veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]}};
 /* when the blow lands, in seconds into each clip (from the hand speed of each clip), so hits wait for the swing */
-const HITAT={punch:[.37],magic:[1.1],cast:[.63],k_combo:[.37,.77,1.53,2.27],k_double:[.63,1.2],d_heavy:[.78],d_spin:[.93],v_fire:[.25],v_gunplay:[.9],
+const HITAT={punch:[.37],magic:[1.1],cast:[.63],k_upper:[.58],k_combo:[.36,.75,1.54,2.25],k_double:[.68,1.19],d_heavy:[1.52],d_smash:[1.22],d_spin:[.91],d_combo:[1.14,1.99,3.01],r_lunge:[.54],r_saw:[.34,1.19],e_lash:[.55],u_jab:[.25,1.04],v_fire:[.25],v_gunplay:[.9],
   r_thrust:[1.0],r_spin:[.83,1.17,1.53],r_jump:[1.2],a_flick:[.6],a_ray:[1.87],a_dominion:[.8,1.5],
   mage_soell_cast:[.6],mage_soell_cast_7:[.8,1.87],_360_Power_Spin_Jump:[.73,1.0,1.2,2.0],
-  g_toss:[.5],g_field:[.8],g_collapse:[.4,1.0,1.9],u_stab:[.9],u_break:[.87],u_kill:[.37,.77,1.53,2.27],
+  g_toss:[.5],g_field:[.8],g_collapse:[.4,1.0,1.9],u_stab:[.9],u_break:[.68,1.19],u_kill:[.36,.75,1.54,2.25],
   m_spark:[.6],m_quasar:[.8,1.87],m_nova:[.83,1.37,1.97],n_order:[.27,1.0,1.9],
   mage_soell_cast_4:[.5],mage_soell_cast_6:[.8,1.5],mage_soell_cast_5:[.4,1.0,1.9,2.77],
   Heavy_Hammer_Swing:[1.53],Weapon_Combo_2:[1.13,2.0,3.03],Axe_Spin_Attack:[.33,.93,1.03],
   Double_Combo_Attack:[.63,1.2],Triple_Combo_Attack:[.37,.77,1.53,2.27]};
-const XCLIP={Kairo:['kairo_combo','kairo_double','kairo_stance','kairo_taunt'],Dargan:['dargan_heavy','dargan_spin','dargan_combo'],
-  Rinael:['rinael_thrust','rinael_spin','rinael_dance','rinael_jump'],Azhara:['azhara_flick','azhara_ray','azhara_dominion','azhara_call'],
-  Graviss:['graviss_toss','graviss_field','graviss_collapse','graviss_raise'],Umbrix:['umbrix_stab','umbrix_break','umbrix_scan','umbrix_kill']};const XC={};
+const XCLIP={Kairo:['kairo_upper','kairo_combo','kairo_double','kairo_stance','kairo_taunt'],Dargan:['dargan_smash','dargan_heavy','dargan_spin','dargan_combo'],
+  Rinael:['rinael_lunge','rinael_spin','rinael_dance','rinael_jump'],Azhara:['azhara_flick','azhara_ray','azhara_dominion','azhara_call'],
+  Graviss:['graviss_toss','graviss_field','graviss_collapse','graviss_raise'],Umbrix:['umbrix_jab','umbrix_break','umbrix_scan','umbrix_kill']};const XC={};
 function needX(n){if(!XCLIP[n]||XC[n])return;XC[n]=Promise.all(XCLIP[n].map(clipJSON)).then(L=>XC[n]=L.filter(Boolean).map(j=>{const c=THREE.AnimationClip.parse(j);c.userData={hip:j.hipY};return c})).catch(()=>XC[n]=[])}
 const movesOf=v=>MOVES[v.u.name]||MOVES[v.key]||{};
 /* skill → NU VFX Studio effect, from data/skill_vfx.json ("Name:kind": file in vfx/, kind = basic | active | ult); plays beside the skill, never holds it up */
@@ -284,12 +290,6 @@ B3D.cue=(u,name,t)=>{if(!B3D.on||!B3D.fx||!B3D.fx.nu)return;B3D.fx.nu.play('cue_
 /* camera for the skill: Active = in front of the hero for the pose, then behind for the attack; Ultimate = wind-up push-in, then pull out behind */
 B3D.intro=async(u,t,kind,opt)=>{if(!B3D.on||!B3D.fx||!B3D.fx.skillCam)return;B3D.pose(u,kind);try{await B3D.fx.skillCam(u,t,kind,opt||{})}catch(e){console.error('cam',e)}};
 
-/* ---------- a greatsword in Dargan's hands: Kael's sword mesh, bigger, in his colours, held by the right hand bone ---------- */
-const BLADE={Dargan:{size:1.75,col:0xff3040,rot:[Math.PI/2,0,0],off:[0,.06,.02]},Rinael:{kind:'spear',size:1.25,col:0xff60af,rot:[Math.PI/2,0,0],off:[0,.06,.02]}};
-function heldBlade(v,o){const w=B3D.fx.weapon(o.kind||'sword',1);const hb=v.bones.RightHand;hb.updateMatrixWorld(true);const ws=hb.getWorldScale(V()).x||1;
-  w.traverse(m=>{const mt=m.material;if(mt&&mt.color&&(m.isSprite||mt.blending===THREE.AdditiveBlending||mt.type==='MeshBasicMaterial'))mt.color.setHex(o.col)});
-  w.scale.setScalar(o.size/ws);w.rotation.set(...o.rot);w.position.set(...o.off).multiplyScalar(1/ws);hb.add(w);return w}
-B3D.blade=(n,rot,off)=>{const o=BLADE[n];if(rot)o.rot=rot;if(off)o.off=off;for(const [u,v] of VIEWS)if(u.name===n&&v.blade){v.blade.parent.remove(v.blade);v.blade=null}};
 /* ---------- gun follows Veyra's hands ---------- */
 const gm=new THREE.Matrix4(),gq=new THREE.Quaternion(),gx=V(),gy=V(),gz=V(),UP=V(0,1,0);
 function placeGun(v,dt){const B_=v.bones;if(!B_.RightHand)return;v.root.updateMatrixWorld(true);
@@ -333,7 +333,7 @@ function sync(dt,t){const units=[...B.P,...B.E];
         /* lean into a dash and settle back: a damped tilt of the spine on top of the clip */
         v.lean=(v.lean||0)+((v.run?Math.min(.22,v.spd*.03):0)-(v.lean||0))*(1-Math.exp(-8*dt));if(v.bones.Spine&&v.lean>.002)v.bones.Spine.rotation.x+=v.lean;const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;if(hip)r.position.y=Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0);
         if(u.hf>0&&v.bones.Spine)v.bones.Spine.rotation.x-=.35*u.hf
-        if(BLADE[u.name]&&!v.blade&&B3D.fx&&B3D.fx.weapon&&v.bones.RightHand)v.blade=heldBlade(v,BLADE[u.name])}
+        if(v.gear)GEARK.tick(v.gear,dt)}
       if(u.jy)r.position.y+=-u.jy*HERO_H3/HERO_H2;
       if(v.spark)v.spark.material.opacity=.6+.4*Math.sin(t*20);
       if(v.gun){placeGun(v,dt)}}
@@ -403,7 +403,7 @@ B3D.viewer=(canvas,name)=>{B3D.viewerStop();if(!B3D.assets){setTimeout(()=>{if(c
     const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&(canvas.width!==Math.round(w*r.getPixelRatio())||canvas.height!==Math.round(h*r.getPixelRatio()))){r.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix();r.getDrawingBufferSize(OUTU.uRes.value)}
     if(v.standin&&BASE[v.standin]){B3D.viewer(canvas,name);return}
     const dt=Math.min(.05,(t-lt)/1000);lt=t;if(st.drag==null)st.yaw+=dt*.3;v.root.rotation.y=st.yaw;
-    if(v.mixer){v.mixer.update(dt);if(v.fing)fingers(v);const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;v.root.position.y=hip?Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0):0}if(v.gun)placeGun(v,dt);
+    if(v.mixer){v.mixer.update(dt);if(v.fing)fingers(v);const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;v.root.position.y=hip?Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0):0}if(v.gun)placeGun(v,dt);if(v.gear)GEARK.tick(v.gear,dt);
     const H=v.h||1.7;cm.position.set(0,H*.62,H*2.35);cm.lookAt(0,H*.5,0);r.render(sc,cm)})(lt)};
 
 mkGrads();
