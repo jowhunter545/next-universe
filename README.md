@@ -22,8 +22,9 @@
 | models/ | โมเดล 3D (kael.gltf + ลายผ้า) ย่อจากไฟล์ Meshy ต้นฉบับใน assets/models_src |
 | lib/three/ | ไลบรารี Three.js (สัญญาอนุญาต MIT) |
 | js/kael_ult3d.js | อัลติเมท Kael แบบ 3D (ฉากเปิดหีบ อาวุธ 3 ชิ้น ลูกพลังรุ้ง) ใช้ใน vfx3d.js |
+| js/veyra_ult3d.js | อัลติเมท Veyra "Final Lockdown" แบบ 3D (ถอยหลัง ล็อกทุกเป้า ยิงชุด กระสุนหอกปิดท้าย กล้อง 4 ช็อต) ใช้เอฟเฟกต์ vfx/veyra_final_lockdown.json |
 | js/nu_vfx.js | ตัวเล่นเอฟเฟกต์จาก NU VFX Studio (อ่านไฟล์เอฟเฟกต์ .json แล้วเล่นในฉาก 3D) |
-| vfx/ | ไฟล์เอฟเฟกต์ที่ทำจาก NU VFX Studio (ลำแสง ระเบิดจักรวาล ลูกพลังรุ้ง ฮีล บัฟ ฯลฯ) |
+| vfx/ | ไฟล์เอฟเฟกต์ที่ทำจาก NU VFX Studio (ลำแสง ระเบิดจักรวาล ลูกพลังรุ้ง ฮีล บัฟ Final Lockdown ของ Veyra ฯลฯ) |
 | data/skill_vfx.json | ผูกสกิลกับไฟล์เอฟเฟกต์ เช่น `"Veyra:ult": "beam"` (ชนิดสกิล basic, active, ult) |
 | kael_ult.html | หน้าดูตัวอย่างอัลติเมท Kael (แนวตั้ง กดเล่นซ้ำได้) |
 | js/home.js | ล็อบบี้ แผนที่ผจญภัย กิจกรรมล็อกอิน หน้าต่างตัวละคร (เลเวล สกิล อุปกรณ์) |

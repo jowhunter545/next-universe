@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import {makeKaelUlt} from './kael_ult3d.js';
 import {createVFX} from './nu_vfx.js';
+import {makeVeyraUlt} from './veyra_ult3d.js';
 
 export function makeVFX(ctx){
 const {S,camera,VIEWS,X3,Z3,glowM,heroMat,outline,softT,HIGH}=ctx;
@@ -347,7 +348,10 @@ const NUC=new Map();
 function nuLoad(name){if(!NUC.has(name))NUC.set(name,fetch('vfx/'+encodeURIComponent(name)+'.json').then(r=>{if(!r.ok)throw new Error('vfx/'+name+'.json '+r.status);return r.json()}).catch(e=>{NUC.delete(name);throw e}));return NUC.get(name)}
 /* play an effect from caster u toward target t (units); fx is a file name in vfx/ or a recipe object; resolves when it ends */
 async function nuPlay(fx,u,t,mods={}){if(!NU)return;const rec=typeof fx==='string'?await nuLoad(fx):fx;if(!NU)return;
-  return NU.play(rec,{caster:u?feet(u):undefined,target:t?feet(t):undefined},mods)}
+  const tg=Array.isArray(mods.targets)?mods.targets.filter(Boolean).map(feet):undefined;/* mods.targets: every unit for layers placed at "each" */
+  return NU.play(rec,{caster:u?feet(u):undefined,target:t?feet(t):undefined,targets:tg},mods)}
 const nu={play:nuPlay,load:nuLoad,clear:()=>{if(NU)NU.clear()},get shake(){return NU?NU.shake:null},setPx:h=>{if(NU)NU.setPixelHeight(h)}};
-return{update,dt:()=>DT,nu,camGet,wait,pose,impact,explosion,slashArc,flameSlash,burst,vortex,eruption,glint,aura,auras,dashFx,bolt,tracer,shock,sparks,flashAt,trail,weapon,
+/* Veyra's Ultimate "Final Lockdown" (veyra_ult3d.js): Studio recipe + her motion, camera and timing */
+const VU=makeVeyraUlt({camera,feet,chest,pose,camShot,wait,ease,dashFx,nu,setTS:v=>{TSC=v}});
+return{update,dt:()=>DT,nu,veyra:{ult:VU.ult},camGet,wait,pose,impact,explosion,slashArc,flameSlash,burst,vortex,eruption,glint,aura,auras,dashFx,bolt,tracer,shock,sparks,flashAt,trail,weapon,
   kael:{summon,ready,strike,dash,finale,boom,end,NAME,ult:KU.ult,mk:KU}}}

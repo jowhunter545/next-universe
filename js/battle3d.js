@@ -222,7 +222,7 @@ const MOVES={kael:{basic:['punch',1.3],active:['magic',1.4],ult:['cast',1.2]},ve
 /* skill → NU VFX Studio effect, from data/skill_vfx.json ("Name:kind": file in vfx/, kind = basic | active | ult); plays beside the skill, never holds it up */
 let SVM=null;
 B3D.skillVfx=async(u,kind,t)=>{if(!B3D.on||!B3D.fx||!B3D.fx.nu)return;try{if(!SVM)SVM=fetch('data/skill_vfx.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
-  const fx=(await SVM)[u.name+':'+kind];if(fx)await B3D.fx.nu.play(fx,u,t)}catch(e){console.error('nu vfx',e)}};
+  const fx=(await SVM)[u.name+':'+kind];if(fx)await B3D.fx.nu.play(fx,u,t,{targets:t&&typeof live==='function'?live(t.side):undefined})}catch(e){console.error('nu vfx',e)}};
 B3D.act=(u,kind)=>{const v=VIEWS.get(u);if(!v)return;if(v.hero&&v.key){const m=(MOVES[v.key]||{})[kind];if(m)v.pend={clip:m[0],ts:m[1],t:performance.now()}}else v.pop=1};
 
 /* ---------- gun follows Veyra's hands ---------- */
