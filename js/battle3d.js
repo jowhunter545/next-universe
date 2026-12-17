@@ -165,6 +165,25 @@ const VIEWS=new Map();
 function prep(root,map,rim,ink=0x120c26){const mats=[];root.traverse(o=>{if(o.isMesh){const m=heroMat({map:map||o.material.map,side:THREE.DoubleSide},rim,.45);if(m.map)m.map.anisotropy=MAXANI;o.material=m;mats.push(m);o.castShadow=HIGH;o.frustumCulled=false}});
   const L=[];root.traverse(o=>{if(o.isSkinnedMesh)L.push(o)});L.forEach(o=>outline(o,1.7,ink));return mats}
 const TEXCACHE={};
+/* ---------- fingers: a hand pose built from each hand's own finger bones (models that have them), for clips that leave the fingers straight ----------
+   each finger joint bends toward the palm about its own axis, found once in the bind pose; the thumb bends less */
+const GRIP={Toran:'grip',Veyra:'grip',Elys:'grip',Kairo:'fist',Kael:'fist'};
+const GRIPA={fist:[[1.45,1.6,1.1],[.55,.65,.5]],grip:[[1.2,1.4,1.0],[.45,.55,.4]],soft:[[.3,.45,.35],[.12,.18,.12]]};
+function fingerRig(root,mode){const out=[];root.updateMatrixWorld(true);const P=o=>o.getWorldPosition(V()),hips=root.getObjectByName('mixamorigHips');if(!hips)return null;const hx=P(hips);
+  for(const side of ['Right','Left']){const h=root.getObjectByName('mixamorig'+side+'Hand');if(!h)continue;const hp=P(h);
+    const ch=h.children.filter(c=>c.isBone).map(c=>{const L=[c];while(L.length<4){const n=L[L.length-1].children.find(x=>x.isBone);if(!n)break;L.push(n)}return L}).filter(L=>L.length>=2);if(ch.length<4)continue;
+    const base=ch.map(L=>P(L[0])),th=base.reduce((b,p,i)=>p.distanceTo(hp)<base[b].distanceTo(hp)?i:b,0),oth=ch.map((_,i)=>i).filter(i=>i!==th);
+    const f=oth.reduce((a,i)=>a.add(base[i]),V()).multiplyScalar(1/oth.length).sub(hp);
+    const far=oth.reduce((b,i)=>base[i].distanceTo(base[th])>base[b].distanceTo(base[th])?i:b,oth[0]),near=oth.reduce((b,i)=>base[i].distanceTo(base[th])<base[b].distanceTo(base[th])?i:b,oth[0]);
+    const n=V().crossVectors(f,V().subVectors(base[near],base[far])).normalize();if(n.dot(V(hx.x,hp.y,hp.z).sub(hp))<0)n.negate();
+    ch.forEach((L,i)=>{for(let k=0;k<Math.min(3,L.length);k++){const b=L[k],d=k+1<L.length?P(L[k+1]).sub(P(b)):P(b).sub(P(L[k-1]));
+      const wq=b.getWorldQuaternion(new THREE.Quaternion()).invert(),ax=V().crossVectors(d,n).normalize().applyQuaternion(wq);
+      out.push({b,bind:b.quaternion.clone(),ax,k,thumb:i===th,q:new THREE.Quaternion(),tq:new THREE.Quaternion()})}})}
+  if(!out.length)return null;const A=GRIPA[mode]||GRIPA.soft;for(const f of out)f.q.setFromAxisAngle(f.ax,A[f.thumb?1:0][f.k]);return out}
+/* how much of the pose now playing comes from clips that move the fingers themselves */
+const FTR=new WeakMap();
+function fingW(v){let w=0;for(const a of v.mixer._actions){if(!a.isRunning())continue;const c=a.getClip();let h=FTR.get(c);if(h===undefined){const names=new Set(v.fing.map(f=>f.b.name));h=c.tracks.some(t=>names.has(t.name.split('.')[0]));FTR.set(c,h)}if(h)w+=a.getEffectiveWeight()}return Math.min(1,w)}
+function fingers(v){const w=fingW(v);for(const f of v.fing){f.tq.copy(f.bind).multiply(f.q);if(w>.001)f.b.quaternion.slerp(f.tq,1-w);else f.b.quaternion.copy(f.tq)}}
 function heroView(u,sc=S){const n=u.name,col=C[n].c;
   if(n==='Bombo')return bomboView(u,sc);
   if(HEROES[n])needHero(n);const mine=HEROES[n]&&BASE[n];
@@ -174,7 +193,7 @@ function heroView(u,sc=S){const n=u.name,col=C[n].c;
   const mats=prep(root,map,new THREE.Color(col).lerp(new THREE.Color(0xffffff),.45).getHex());sc.add(root);
   const mixer=new THREE.AnimationMixer(root),A={};for(const c of B_.clips)A[c.name]=mixer.clipAction(c);needX(n);addX(n,mixer,A);
   const v={u,root,mats,mixer,A,act:null,key,hero:true,h:HERO_H3,bones:{},pend:null,last:V(),spd:0,yaw:Math.PI,s0:B_.scale||1,standin:HEROES[n]&&!mine?n:null};root.scale.setScalar(v.s0);
-  root.traverse(o=>{if(o.isBone)v.bones[o.name.replace('mixamorig','')]=o});
+  root.traverse(o=>{if(o.isBone)v.bones[o.name.replace('mixamorig','')]=o});v.fing=fingerRig(root,GRIP[n]||'soft');
   if(n==='Veyra'&&gunBase){v.gun=gunBase.clone();v.gun.scale.setScalar(.95);sc.add(v.gun)}
   play(v,'idle',{fade:0});v.mixer.setTime(Math.random()*3);return v}
 function play(v,n,{fade=.2,ts=1,once=false}={}){const a=v.A[n];if(!a)return false;if(v.act===a&&!once){a.timeScale=ts;return true}
@@ -250,6 +269,7 @@ const movesOf=v=>MOVES[v.u.name]||MOVES[v.key]||{};
 let SVM=null;
 B3D.skillVfx=async(u,kind,t)=>{if(!B3D.on||!B3D.fx||!B3D.fx.nu)return;try{if(!SVM)SVM=fetch('data/skill_vfx.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
   const fx=(await SVM)[u.name+':'+kind];if(fx)await B3D.fx.nu.play(fx,u,t,{targets:t&&typeof live==='function'?live(t.side):undefined})}catch(e){console.error('nu vfx',e)}};
+B3D.isHero=u=>{const v=VIEWS.get(u);return !!(v&&v.hero&&v.mixer)};B3D.meters=(dx,dy)=>Math.hypot(dx/PXM,dy/30);
 B3D.act=(u,kind)=>{const v=VIEWS.get(u);if(!v)return;if(v.hero&&v.key){const m=movesOf(v)[kind];if(m&&v.A[m[0]])v.pend={clip:m[0],ts:m[1],t:performance.now()};else{const f=MOVES[v.key]&&MOVES[v.key][kind];if(f)v.pend={clip:f[0],ts:f[1],t:performance.now()}}}else v.pop=1};
 /* the skill's showing pose: played at once, while the camera is in front of the hero */
 B3D.pose=(u,kind)=>{const v=VIEWS.get(u);if(!v||!v.hero||!v.mixer)return;const mv=movesOf(v),m=(mv.pose&&mv.pose[kind])||(POSE[u.name]||POSE[v.key]||{})[kind]||mv[kind];
@@ -290,7 +310,9 @@ function sync(dt,t){const units=[...B.P,...B.E];
     v.spd=v.last.distanceTo(tmp)/Math.max(dt,1e-3);const dx=tmp.x-v.last.x,dz=tmp.z-v.last.z;v.last.copy(tmp);r.position.set(x,0,z);
     /* facing: toward where it moves, otherwise toward the other side */
     /* heroes face up the screen (away from the camera), enemies face down toward the camera */
-    let want=v.hero?Math.PI:-Math.PI/2;if(v.spd>1.2)want=Math.atan2(dx,dz)+(v.hero?0:-Math.PI/2);v.yaw=damp(v.yaw,want,14,dt);r.rotation.y=v.yaw;
+    let want=v.hero?Math.PI:-Math.PI/2;const fv=v.hero&&u.ft&&VIEWS.get(u.ft);
+    /* a hero who has run in keeps facing the foe through the strike */
+    if(fv&&!u.run){const fp=fv.root.position;want=Math.atan2(fp.x-x,fp.z-z)}else if(v.spd>1.2)want=Math.atan2(dx,dz)+(v.hero?0:-Math.PI/2);v.yaw=damp(v.yaw,want,14,dt);r.rotation.y=v.yaw;
     const sq=u.sq||0;const baseS=v.hero?(v.s0||1):(u.sz||1)*.82;r.scale.set(baseS*(1+sq*.5),baseS*(1-sq),baseS*(1+sq*.5));
     if(!v.hero){/* idle motion */const ud=r.userData;if(v.fly)r.position.y=Math.sin(t*1.8+(u.bob||0))*.08;if(ud.rings)ud.rings.forEach((g,i)=>g.rotation.z+=dt*(1+i));if(ud.sh)ud.sh.forEach((g,i)=>{const a=t*.8+i/8*Math.PI*2;g.position.x=Math.cos(a)*.95;g.position.z=Math.sin(a)*.95;g.rotation.x+=dt*2});
       if(ud.head)ud.head.rotation.z=Math.sin(t*4+(u.bob||0))*.08;
@@ -299,11 +321,15 @@ function sync(dt,t){const units=[...B.P,...B.E];
     else{if(!u.alive){r.rotation.z=Math.max(-1.4,(r.rotation.z||0)-dt*4)}else r.rotation.z=0;
       if(v.mixer){/* attack clip once the hero has stopped dashing */
         if(!v.xok&&XCLIP[u.name])v.xok=addX(u.name,v.mixer,v.A);
-        if(v.pend&&v.spd<.8&&performance.now()-v.pend.t>120){play(v,v.pend.clip,{once:true,ts:v.pend.ts,fade:.18});v.pend=null}
+        /* the strike starts as the run slows down (u.arr), or once a hero who did not run has settled */
+        if(v.pend&&!u.run&&(u.arr||(v.spd<.8&&performance.now()-v.pend.t>120))){play(v,v.pend.clip,{once:true,ts:v.pend.ts,fade:u.arr?.14:.18});v.pend=null;u.arr=0}
+        if(u.run&&v.once){v.once=false}
         /* start blending back to idle a little before the attack clip ends, so the body never freezes on its last frame */
         if(v.once&&v.act){const d=v.act.getClip().duration,ts=Math.max(.2,v.act.timeScale||1);if(v.act.time>=d-.3*ts){v.once=false;play(v,'idle',{fade:.32})}}
-        if(!v.once){v.run=v.run?v.spd>.9:v.spd>2.2;if(v.run&&v.A.Running)play(v,'Running',{ts:1.3,fade:.18});else play(v,'idle',{fade:.35})}
-        v.mixer.update(dt);
+        if(!v.once){v.run=u.run?true:v.run?v.spd>.9:v.spd>2.2;
+          /* the run's steps keep pace with the ground it covers */
+          if(v.run&&v.A.Running)play(v,'Running',{ts:Math.min(1.7,Math.max(.8,v.spd/3.7)),fade:u.run?.12:.18});else play(v,'idle',{fade:.3})}
+        v.mixer.update(dt);if(v.fing)fingers(v);
         /* lean into a dash and settle back: a damped tilt of the spine on top of the clip */
         v.lean=(v.lean||0)+((v.run?Math.min(.22,v.spd*.03):0)-(v.lean||0))*(1-Math.exp(-8*dt));if(v.bones.Spine&&v.lean>.002)v.bones.Spine.rotation.x+=v.lean;const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;if(hip)r.position.y=Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0);
         if(u.hf>0&&v.bones.Spine)v.bones.Spine.rotation.x-=.35*u.hf
@@ -377,7 +403,7 @@ B3D.viewer=(canvas,name)=>{B3D.viewerStop();if(!B3D.assets){setTimeout(()=>{if(c
     const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&(canvas.width!==Math.round(w*r.getPixelRatio())||canvas.height!==Math.round(h*r.getPixelRatio()))){r.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix();r.getDrawingBufferSize(OUTU.uRes.value)}
     if(v.standin&&BASE[v.standin]){B3D.viewer(canvas,name);return}
     const dt=Math.min(.05,(t-lt)/1000);lt=t;if(st.drag==null)st.yaw+=dt*.3;v.root.rotation.y=st.yaw;
-    if(v.mixer){v.mixer.update(dt);const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;v.root.position.y=hip?Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0):0}if(v.gun)placeGun(v,dt);
+    if(v.mixer){v.mixer.update(dt);if(v.fing)fingers(v);const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;v.root.position.y=hip?Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0):0}if(v.gun)placeGun(v,dt);
     const H=v.h||1.7;cm.position.set(0,H*.62,H*2.35);cm.lookAt(0,H*.5,0);r.render(sc,cm)})(lt)};
 
 mkGrads();

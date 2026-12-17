@@ -35,10 +35,19 @@ function totalHide(ms=700){const el=$('dmgTotal');if(el)setTimeout(()=>el.style.
 function shake(a){if(FAST)return;shakeA=Math.max(shakeA,a)}
 function flash(c,a=.5){if(FAST)return;flashC=c;flashA=a}
 async function proj(a,b,col,size=8,ms=240,arc=0){if(FAST)return;sfx('shot',.6);const p={proj:1,x:a.x,y:a.y,c:col,s:size,l:1,m:1};parts.push(p);const t0=performance.now(),dur=ms/TS();return new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur);p.x=a.x+(b.x-a.x)*k;p.y=a.y+(b.y-a.y)*k-Math.sin(k*Math.PI)*arc;parts.push({x:p.x,y:p.y,vx:0,vy:0,l:220,m:220,s:size*.7,c:col,g:0});if(k<1)requestAnimationFrame(st);else{p.l=0;res()}})()})}
+/* 3D heroes run on their feet: a real run in, with speed that builds and eases off, the strike starting as they slow down; then they turn and run home */
+const run3=u=>!!(window.B3D&&B3D.on&&B3D.isHero&&B3D.isHero(u));
+function stride(k,a,d){const vm=1/(1-a/2-d/2);if(k<a)return vm*k*k/(2*a);if(k<1-d)return vm*(a/2+(k-a));const r=1-k;return 1-vm*r*r/(2*d)}
+function runMove(u,dx,dy,mps,onK){const ox=u.ox||0,oy=u.oy||0,m=B3D.meters(dx-ox,dy-oy),dur=Math.min(680,Math.max(340,m/mps*1000))/TS(),t0=performance.now();
+  return new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur),e=stride(k,.22,.28);u.ox=ox+(dx-ox)*e;u.oy=oy+(dy-oy)*e;if(onK)onK(k);if(k<1)requestAnimationFrame(st);else res()})()})}
+async function runTo(u,dx,dy,t){u.ft=t;u.run=1;u.arr=0;camTo(u.x+dx*.8,u.y+dy-90,1.32,0,.2);sfx('dash');
+  await runMove(u,dx,dy,4.3,k=>{if(k>=.78&&u.run){u.run=0;u.arr=1}});u.run=0}
+async function runBack(u){u.ft=null;u.arr=0;u.run=1;await runMove(u,0,0,3.9);u.run=0;u.ox=0;u.oy=0}
 async function lunge(u,t,dist=.45){if(FAST)return;const dx=(t.x-u.x)*.85,dy=(t.y-u.y)*Math.max(dist,.7)+(u.side==='P'?45:-45);
+  if(run3(u))return runTo(u,dx,dy,t);
   await tween(u,{sq:-.1},70);sfx('dash');u.trail=1;camTo(u.x+dx*.8,u.y+dy-90,1.32,0,.2);
   await tween(u,{ox:dx,oy:dy,sq:.12},130);u.trail=0;await tween(u,{sq:0},60)}
-async function back(u){if(FAST){u.ox=0;u.oy=0;return}const ox=u.ox,oy=u.oy;if(!ox&&!oy)return;u.trail=1;const t0=performance.now(),dur=280/TS();
+async function back(u){if(FAST){u.ox=0;u.oy=0;return}const ox=u.ox,oy=u.oy;if(!ox&&!oy)return;if(run3(u))return runBack(u);u.trail=1;const t0=performance.now(),dur=280/TS();
   await new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-(1-k)*(1-k);u.ox=ox*(1-e);u.oy=oy*(1-e);u.jy=-Math.sin(k*Math.PI)*60;u.sq=k<.9?-.04:0;if(k<1)requestAnimationFrame(st);else{u.jy=0;res()}})()});
   u.ox=0;u.oy=0;u.sq=.08;u.trail=0;await tween(u,{sq:0},90)}
 function tween(o,to,ms){if(FAST){for(const k in to)o[k]=to[k];return Promise.resolve()}const fr={};for(const k in to)fr[k]=o[k]||0;const t0=performance.now(),dur=ms/TS();return new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-(1-k)*(1-k);for(const p in to)o[p]=fr[p]+(to[p]-fr[p])*e;if(k<1)requestAnimationFrame(st);else res()})()})}
