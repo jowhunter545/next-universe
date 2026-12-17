@@ -1,0 +1,37 @@
+{
+ "v": 1,
+ "name": "Engine Pressure: RPM full",
+ "layers": [
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ff3a2a",
+   "at": "caster",
+   "life": 0.7,
+   "size": 0.8
+  },
+  {
+   "type": "wave",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ff3a2a",
+   "at": "caster",
+   "life": 0.5,
+   "size": 1.0,
+   "ground": true,
+   "y": 0.05
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ffe08a",
+   "at": "caster",
+   "life": 0.5,
+   "size": 0.6,
+   "count": 50,
+   "y": 1.0
+  }
+ ]
+}

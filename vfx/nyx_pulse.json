@@ -1,0 +1,60 @@
+{
+ "v": 1,
+ "name": "Nyx · Creature Pulse",
+ "layers": [
+  {
+   "type": "vortex",
+   "start": 0,
+   "c1": "#ffd76a",
+   "c2": "#fff6d8",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.6,
+   "ground": false,
+   "y": 1.6,
+   "spin": 3
+  },
+  {
+   "type": "orb",
+   "start": 0.02,
+   "c1": "#ffd76a",
+   "c2": "#fff6d8",
+   "at": "path",
+   "life": 0.42,
+   "size": 0.6,
+   "arc": 0.8
+  },
+  {
+   "type": "wave",
+   "start": 0.43,
+   "c1": "#ffd76a",
+   "c2": "#fff6d8",
+   "at": "target",
+   "life": 0.4,
+   "size": 1.0,
+   "ground": false,
+   "y": 1.1
+  },
+  {
+   "type": "burst",
+   "start": 0.43,
+   "c1": "#ffd76a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.45,
+   "size": 1.5
+  },
+  {
+   "type": "rays",
+   "start": 0.43,
+   "c1": "#fff6d8",
+   "c2": "#ffd76a",
+   "at": "target",
+   "life": 0.35,
+   "size": 1.9
+  }
+ ],
+ "hits": [
+  0.43
+ ]
+}

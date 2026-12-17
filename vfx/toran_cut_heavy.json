@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "name": "Toran · Spartan Cut (heavy)",
+ "layers": [
+  {
+   "type": "slash",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#3dff7a",
+   "at": "target",
+   "life": 0.3,
+   "size": 2.0,
+   "angle": -0.5
+  },
+  {
+   "type": "slash",
+   "start": 0.04,
+   "c1": "#3dff7a",
+   "c2": "#0f9a45",
+   "at": "target",
+   "life": 0.3,
+   "size": 1.7,
+   "angle": -0.45
+  },
+  {
+   "type": "burst",
+   "start": 0.02,
+   "c1": "#3dff7a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.45,
+   "size": 1.7
+  },
+  {
+   "type": "wave",
+   "start": 0.02,
+   "c1": "#3dff7a",
+   "c2": "#0f9a45",
+   "at": "target",
+   "life": 0.4,
+   "size": 1.2,
+   "ground": true,
+   "y": 0.05
+  },
+  {
+   "type": "sparks",
+   "start": 0.02,
+   "c1": "#3dff7a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.5,
+   "size": 0.7,
+   "count": 70
+  },
+  {
+   "type": "shake",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 0.6
+  }
+ ],
+ "hits": [
+  0
+ ]
+}

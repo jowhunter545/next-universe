@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "name": "Elys · Whip Lash",
+ "layers": [
+  {
+   "type": "ribbons",
+   "start": 0,
+   "c1": "#ff8a3d",
+   "c2": "#b65cff",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.8,
+   "count": 1
+  },
+  {
+   "type": "slash",
+   "start": 0,
+   "c1": "#ff8a3d",
+   "c2": "#b65cff",
+   "at": "target",
+   "life": 0.3,
+   "size": 1.5,
+   "angle": 1.2
+  },
+  {
+   "type": "rays",
+   "start": 0.02,
+   "c1": "#ff8a3d",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 1.6
+  },
+  {
+   "type": "sparks",
+   "start": 0.02,
+   "c1": "#ff8a3d",
+   "c2": "#b65cff",
+   "at": "target",
+   "life": 0.4,
+   "size": 0.5,
+   "count": 40
+  }
+ ],
+ "hits": [
+  0
+ ]
+}

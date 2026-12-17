@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "name": "Mira · Star Spark",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "caster",
+   "life": 0.25,
+   "size": 0.4,
+   "count": 24,
+   "y": 1.4
+  },
+  {
+   "type": "orb",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "path",
+   "life": 0.38,
+   "size": 0.55,
+   "arc": 0.4
+  },
+  {
+   "type": "rays",
+   "start": 0.38,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "target",
+   "life": 0.35,
+   "size": 1.8
+  },
+  {
+   "type": "sparks",
+   "start": 0.38,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.5,
+   "size": 0.7,
+   "count": 70
+  }
+ ],
+ "hits": [
+  0.38
+ ]
+}

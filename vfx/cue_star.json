@@ -1,0 +1,17 @@
+{
+ "v": 1,
+ "name": "Star Amplification: +Star Energy",
+ "layers": [
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.5,
+   "count": 24,
+   "y": 1.5
+  }
+ ]
+}

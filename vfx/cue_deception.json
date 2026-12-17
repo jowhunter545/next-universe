@@ -1,0 +1,36 @@
+{
+ "v": 1,
+ "name": "Master of Deception",
+ "layers": [
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#b65cff",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.8
+  },
+  {
+   "type": "ribbons",
+   "start": 0,
+   "c1": "#b65cff",
+   "c2": "#ff8a3d",
+   "at": "caster",
+   "life": 0.45,
+   "size": 0.8,
+   "count": 3
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#b65cff",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.6,
+   "count": 40,
+   "y": 1.1
+  }
+ ]
+}

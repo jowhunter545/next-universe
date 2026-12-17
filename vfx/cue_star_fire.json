@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "name": "Star Amplification: empowered spell",
+ "layers": [
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.5,
+   "size": 0.9
+  },
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "caster",
+   "life": 0.3,
+   "size": 1.4,
+   "y": 1.5
+  }
+ ]
+}

@@ -1,0 +1,322 @@
+{
+ "v": 1,
+ "name": "Mira · Supernova Judgment",
+ "layers": [
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#a98cff",
+   "at": "caster",
+   "life": 1.0,
+   "size": 3.0,
+   "y": 2.4
+  },
+  {
+   "type": "vortex",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#a98cff",
+   "at": "caster",
+   "life": 4.0,
+   "size": 3.2,
+   "ground": true,
+   "spin": 0.5
+  },
+  {
+   "type": "vortex",
+   "start": 0.1,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "caster",
+   "life": 3.8,
+   "size": 2.0,
+   "ground": true,
+   "spin": -1
+  },
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 1.6,
+   "size": 1.2
+  },
+  {
+   "type": "lock",
+   "start": 0.5,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 3.0,
+   "size": 0.6,
+   "stagger": 0.12
+  },
+  {
+   "type": "embers",
+   "start": 0.6,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 3.0,
+   "size": 1.0,
+   "count": 50
+  },
+  {
+   "type": "orb",
+   "start": 0.8,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "path",
+   "life": 0.3,
+   "size": 0.55,
+   "arc": 3.0
+  },
+  {
+   "type": "pillar",
+   "start": 1.1,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "each",
+   "life": 0.45,
+   "size": 0.7,
+   "stagger": 0.05
+  },
+  {
+   "type": "burst",
+   "start": 1.1,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.4,
+   "size": 1.6,
+   "stagger": 0.05
+  },
+  {
+   "type": "shake",
+   "start": 1.1,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.2,
+   "size": 0.4
+  },
+  {
+   "type": "orb",
+   "start": 1.23,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "path",
+   "life": 0.3,
+   "size": 0.55,
+   "arc": 3.0
+  },
+  {
+   "type": "pillar",
+   "start": 1.53,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "each",
+   "life": 0.45,
+   "size": 0.7,
+   "stagger": 0.05
+  },
+  {
+   "type": "burst",
+   "start": 1.53,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.4,
+   "size": 1.6,
+   "stagger": 0.05
+  },
+  {
+   "type": "shake",
+   "start": 1.53,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.2,
+   "size": 0.4
+  },
+  {
+   "type": "orb",
+   "start": 1.66,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "path",
+   "life": 0.3,
+   "size": 0.55,
+   "arc": 3.0
+  },
+  {
+   "type": "pillar",
+   "start": 1.96,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "each",
+   "life": 0.45,
+   "size": 0.7,
+   "stagger": 0.05
+  },
+  {
+   "type": "burst",
+   "start": 1.96,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.4,
+   "size": 1.6,
+   "stagger": 0.05
+  },
+  {
+   "type": "shake",
+   "start": 1.96,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.2,
+   "size": 0.4
+  },
+  {
+   "type": "orb",
+   "start": 2.09,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "path",
+   "life": 0.3,
+   "size": 0.55,
+   "arc": 3.0
+  },
+  {
+   "type": "pillar",
+   "start": 2.39,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "each",
+   "life": 0.45,
+   "size": 0.7,
+   "stagger": 0.05
+  },
+  {
+   "type": "burst",
+   "start": 2.39,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.4,
+   "size": 1.6,
+   "stagger": 0.05
+  },
+  {
+   "type": "shake",
+   "start": 2.39,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.2,
+   "size": 0.4
+  },
+  {
+   "type": "tracers",
+   "start": 1.2,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "path",
+   "life": 1.2,
+   "size": 1.0,
+   "count": 14
+  },
+  {
+   "type": "vortex",
+   "start": 2.7,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "between",
+   "life": 0.5,
+   "size": 5.0,
+   "ground": false,
+   "y": 2.2,
+   "spin": 4
+  },
+  {
+   "type": "charge",
+   "start": 2.6,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "between",
+   "life": 0.5,
+   "size": 3.0,
+   "count": 200,
+   "y": 2.0
+  },
+  {
+   "type": "burst",
+   "start": 3.05,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "between",
+   "life": 0.9,
+   "size": 7.5,
+   "y": 1.4
+  },
+  {
+   "type": "rays",
+   "start": 3.05,
+   "c1": "#ffffff",
+   "c2": "#a98cff",
+   "at": "between",
+   "life": 0.8,
+   "size": 9.0,
+   "y": 1.4
+  },
+  {
+   "type": "wave",
+   "start": 3.05,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "between",
+   "life": 0.7,
+   "size": 7.0,
+   "ground": true,
+   "y": 0.05
+  },
+  {
+   "type": "burst",
+   "start": 3.08,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "each",
+   "life": 0.6,
+   "size": 3.4,
+   "stagger": 0.03
+  },
+  {
+   "type": "flash",
+   "start": 3.05,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.22,
+   "size": 0.7
+  },
+  {
+   "type": "shake",
+   "start": 3.05,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.6,
+   "size": 1.5
+  }
+ ],
+ "hits": [
+  1.1,
+  1.53,
+  1.96,
+  2.39,
+  3.05
+ ]
+}

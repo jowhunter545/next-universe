@@ -1,0 +1,39 @@
+{
+ "v": 1,
+ "name": "Umbrix · Chopstick Strike",
+ "layers": [
+  {
+   "type": "slash",
+   "start": 0,
+   "c1": "#e8e8ff",
+   "c2": "#a970ff",
+   "at": "target",
+   "life": 0.24,
+   "size": 1.0,
+   "angle": 0.8
+  },
+  {
+   "type": "slash",
+   "start": 0.03,
+   "c1": "#a970ff",
+   "c2": "#e8e8ff",
+   "at": "target",
+   "life": 0.24,
+   "size": 0.9,
+   "angle": -0.8
+  },
+  {
+   "type": "sparks",
+   "start": 0.02,
+   "c1": "#a970ff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.4,
+   "size": 0.5,
+   "count": 40
+  }
+ ],
+ "hits": [
+  0
+ ]
+}

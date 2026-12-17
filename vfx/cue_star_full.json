@@ -1,0 +1,37 @@
+{
+ "v": 1,
+ "name": "Star Amplification: full",
+ "layers": [
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "caster",
+   "life": 0.45,
+   "size": 1.6,
+   "y": 1.5
+  },
+  {
+   "type": "burst",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.4,
+   "size": 1.0,
+   "y": 1.5
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.5,
+   "size": 0.6,
+   "count": 50,
+   "y": 1.5
+  }
+ ]
+}
