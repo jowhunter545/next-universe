@@ -1,0 +1,27 @@
+{
+ "v": 1,
+ "name": "Engine Pressure: release",
+ "layers": [
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.35,
+   "size": 1.6,
+   "y": 1.1
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ffe08a",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.6,
+   "count": 60,
+   "y": 1.1
+  }
+ ]
+}

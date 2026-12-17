@@ -1,0 +1,55 @@
+{
+ "v": 1,
+ "name": "Riven · Armor Break",
+ "layers": [
+  {
+   "type": "crack",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ff3a2a",
+   "at": "target",
+   "life": 1.4,
+   "size": 2.6
+  },
+  {
+   "type": "burst",
+   "start": 0,
+   "c1": "#ff3a2a",
+   "c2": "#ff9a3a",
+   "at": "target",
+   "life": 0.6,
+   "size": 2.8
+  },
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.5,
+   "size": 3.6
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ffe08a",
+   "at": "target",
+   "life": 0.9,
+   "size": 1.2,
+   "count": 170
+  },
+  {
+   "type": "shake",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.4,
+   "size": 1.0
+  }
+ ],
+ "hits": [
+  0
+ ]
+}

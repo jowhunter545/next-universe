@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "name": "Chain Vision: +Chain Link",
+ "layers": [
+  {
+   "type": "wave",
+   "start": 0,
+   "c1": "#ffd76a",
+   "c2": "#fff6d8",
+   "at": "caster",
+   "life": 0.3,
+   "size": 0.6,
+   "ground": true,
+   "y": 0.05
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#ffd76a",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.3,
+   "size": 0.4,
+   "count": 18,
+   "y": 1.6
+  }
+ ]
+}

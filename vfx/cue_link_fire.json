@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "name": "Chain Vision: bonus attack",
+ "layers": [
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#ffd76a",
+   "c2": "#fff6d8",
+   "at": "caster",
+   "life": 0.5,
+   "size": 0.9
+  },
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#ffd76a",
+   "at": "caster",
+   "life": 0.3,
+   "size": 1.4,
+   "y": 1.4
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "v": 1,
+ "name": "Umbrix · strike from behind",
+ "layers": [
+  {
+   "type": "slash",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#a970ff",
+   "at": "target",
+   "life": 0.3,
+   "size": 2.0,
+   "angle": 0.85
+  },
+  {
+   "type": "slash",
+   "start": 0.04,
+   "c1": "#a970ff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 2.0,
+   "angle": -0.85
+  },
+  {
+   "type": "crack",
+   "start": 0.04,
+   "c1": "#a970ff",
+   "c2": "#e8e8ff",
+   "at": "target",
+   "life": 1.2,
+   "size": 2.0
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#e8e8ff",
+   "c2": "#a970ff",
+   "at": "target",
+   "life": 0.6,
+   "size": 0.8,
+   "count": 100
+  },
+  {
+   "type": "burst",
+   "start": 0.02,
+   "c1": "#a970ff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.4,
+   "size": 1.8
+  },
+  {
+   "type": "shake",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 0.7
+  }
+ ],
+ "hits": [
+  0
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "name": "Toran · Full Force gather",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#0f9a45",
+   "c2": "#3dff7a",
+   "at": "caster",
+   "life": 0.85,
+   "size": 1.1,
+   "count": 130,
+   "y": 1.1
+  },
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#3dff7a",
+   "c2": "#0f9a45",
+   "at": "caster",
+   "life": 0.9,
+   "size": 1.0
+  }
+ ]
+}

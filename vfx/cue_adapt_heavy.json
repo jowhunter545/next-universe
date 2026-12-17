@@ -1,0 +1,17 @@
+{
+ "v": 1,
+ "name": "Adaptive Force: heavy",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#0f9a45",
+   "c2": "#3dff7a",
+   "at": "caster",
+   "life": 0.45,
+   "size": 0.8,
+   "count": 60,
+   "y": 1.1
+  }
+ ]
+}

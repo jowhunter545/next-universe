@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "name": "Umbrix · weapons break",
+ "layers": [
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#a970ff",
+   "at": "target",
+   "life": 0.6,
+   "size": 5.0
+  },
+  {
+   "type": "burst",
+   "start": 0,
+   "c1": "#a970ff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.6,
+   "size": 3.2
+  },
+  {
+   "type": "crack",
+   "start": 0,
+   "c1": "#a970ff",
+   "c2": "#e8e8ff",
+   "at": "each",
+   "life": 1.6,
+   "size": 2.6
+  },
+  {
+   "type": "sparks",
+   "start": 0.05,
+   "c1": "#e8e8ff",
+   "c2": "#a970ff",
+   "at": "each",
+   "life": 0.9,
+   "size": 1.0,
+   "count": 160
+  },
+  {
+   "type": "lightning",
+   "start": 0.05,
+   "c1": "#a970ff",
+   "c2": "#e8e8ff",
+   "at": "each",
+   "life": 0.5,
+   "size": 1,
+   "count": 3
+  },
+  {
+   "type": "flash",
+   "start": 0.05,
+   "c1": "#e8e8ff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.25,
+   "size": 0.8
+  },
+  {
+   "type": "shake",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.6,
+   "size": 1.4
+  }
+ ],
+ "hits": [
+  0
+ ]
+}

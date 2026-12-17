@@ -44,6 +44,8 @@ function setup(){
     say:(u,s,i)=>{if(typeof txt==='function')txt(u.x+(u.ox||0),u.y-255,s,i===2?'#ffd34d':'#e2c2ff',i===2?20:18,650)},
     dt:()=>B3D.fx?B3D.fx.dt():0,
     cine:v=>{B3D.cine=v},
+    /* a blackout over the 3D view (Umbrix's Violence Killer): k 0..1, eased by CSS */
+    dim:B3D.dim=k=>{let f=B3D._dim;if(!f){f=B3D._dim=document.createElement('div');f.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(40,10,70,.5),rgba(2,0,6,.96) 70%);opacity:0;transition:opacity .22s';cv3.after(f)}f.style.opacity=k},
     flash:(c,k)=>{let f=B3D._flash;if(!f){f=B3D._flash=document.createElement('div');f.style.cssText='position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0';cv3.after(f)}f.style.background=c;f.style.opacity=k},
     color:u=>(typeof C!=='undefined'&&C[u.name]?C[u.name].c:'#9fd8ff'),
     pickE:()=>{const e=typeof live==='function'?live('E'):[];return e.length?e[Math.floor(Math.random()*e.length)]:null}})}catch(e){console.error('vfx off',e);B3D.fx=null;window.nuErr&&nuErr('vfx: '+e.message)}
@@ -112,11 +114,12 @@ const OWN={Kael:'kael'};
 const HEROES={
   Veyra:{file:'veyra2',json:['veyra_idle','veyra_v_fire','veyra_v_gunplay'],moves:{basic:['v_fire',1.1],active:['v_fire',.8],ult:['Forward_Roll_and_Fire',1.35]}},
   Biozen:{file:'biozen',json:['kael_idle'],moves:{basic:['mage_soell_cast',1.4],active:['mage_soell_cast_7',1.3],ult:['_360_Power_Spin_Jump',1.25]}},
-  Elys:{file:'elys',json:['veyra_idle'],moves:{basic:['mage_soell_cast_4',1.4],active:['mage_soell_cast_7',1.3],ult:['mage_soell_cast_5',1.3,0,3.4]}},
-  Mira:{file:'mira',json:['kael_idle'],moves:{basic:['Sword_Judgment',1.5,0,2.4],active:['Double_Blade_Spin',1.45,0,3.2],ult:['Phantom_Dance',1.2]}},
-  Nyx:{file:'nyx',json:['veyra_idle'],moves:{basic:['Right_Uppercut_from_Guard',1.1],active:['mage_soell_cast_4',1.3],ult:['mage_soell_cast_6',1.2]}},
-  Riven:{file:'riven',json:['kael_idle'],moves:{basic:['Heavy_Hammer_Swing',1.3],active:['Weapon_Combo_2',1.5,0,2.8],ult:['Axe_Spin_Attack',1.2]}},
-  Toran:{file:'toran',idle:'Combat_Stance',moves:{basic:['Double_Combo_Attack',1.4],active:['Chest_Pound_Taunt',1.4,0,2.6],ult:['Triple_Combo_Attack',1.3]}}};
+  Elys:{file:'elys',json:['veyra_idle'],moves:{basic:['mage_soell_cast_4',1.4],active:['mage_soell_cast_7',1.15],ult:['mage_soell_cast_5',1.1,3.0,6.0],pose:{active:['mage_soell_cast_4',.9],ult:['mage_soell_cast_7',.8]}}},
+  /* Mira casts star magic: spell clips made for Kael's body (data/anims/mira_*), retargeted onto her model like the idle */
+  Mira:{file:'mira',json:['kael_idle','mira_spark','mira_quasar','mira_nova'],moves:{basic:['m_spark',1.35],active:['m_quasar',1.1],ult:['m_nova',1.0],pose:{active:['Phantom_Dance',1.3],ult:['Phantom_Dance',1.0]}}},
+  Nyx:{file:'nyx',json:['veyra_idle','nyx_order'],moves:{basic:['mage_soell_cast_4',1.4],active:['mage_soell_cast_6',1.1],ult:['n_order',1.0],pose:{active:['mage_soell_cast_4',.9],ult:['mage_soell_cast_6',.8]}}},
+  Riven:{file:'riven',json:['kael_idle'],moves:{basic:['Heavy_Hammer_Swing',1.3],active:['Weapon_Combo_2',1.6],ult:['Axe_Spin_Attack',1.0],pose:{active:['Axe_Spin_Attack',.8],ult:['Heavy_Hammer_Swing',.7]}}},
+  Toran:{file:'toran',idle:'Combat_Stance',moves:{basic:['Double_Combo_Attack',1.4],active:['Double_Combo_Attack',.95],ult:['Triple_Combo_Attack',1.25],pose:{active:['Chest_Pound_Taunt',1.4],ult:['Chest_Pound_Taunt',1.1]}}}};
 /* keep the hips' height but pin them in place, so a clip never walks the hero off their spot */
 function inPlace(c){c=c.clone();c.tracks=c.tracks.filter(t=>!t.name.endsWith('.position')||/Hips\.position$/.test(t.name));
   for(const t of c.tracks)if(t.name.endsWith('.position')){const v=t.values,x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0}}return c}
@@ -224,15 +227,23 @@ const MOVES={kael:{basic:['punch',1.3],active:['magic',1.4],ult:['cast',1.2]},ve
   Kairo:{basic:['punch',1.35],active:['k_combo',1.3],ult:['k_double',1.2],pose:{active:['k_taunt',1.25],ult:['k_stance',.9]}},
   Dargan:{basic:['d_heavy',1.2],active:['d_spin',1.15],ult:['d_heavy',.9],pose:{active:['cast',1.2],ult:['cast',.85]}},
   Rinael:{basic:['r_thrust',1.3],active:['r_spin',1.2],ult:['r_jump',1.05],pose:{active:['r_dance',1.2],ult:['r_spin',.8]}},
-  Azhara:{basic:['a_flick',1.25],active:['a_ray',1.1],ult:['a_dominion',1.0],pose:{active:['a_call',1.2],ult:['a_call',.9]}}};
+  Azhara:{basic:['a_flick',1.25],active:['a_ray',1.1],ult:['a_dominion',1.0],pose:{active:['a_call',1.2],ult:['a_call',.9]}},
+  Graviss:{basic:['g_toss',1.35],active:['g_field',1.1],ult:['g_collapse',.95],pose:{active:['g_raise',1.1],ult:['g_raise',.8]}},
+  Umbrix:{basic:['u_stab',1.3],active:['u_break',1.1],ult:['u_kill',1.15],pose:{active:['u_scan',1.2],ult:['u_scan',.9]}}};
 /* the clip each hero holds while the camera shows them before an Active or Ultimate (falls back to the move's own clip) */
 const POSE={kael:{active:['cast',1.2],ult:['cast',1.1]},Biozen:{active:['mage_soell_cast',1.1],ult:['mage_soell_cast_7',.95]},Veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]},veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]}};
 /* when the blow lands, in seconds into each clip (from the hand speed of each clip), so hits wait for the swing */
 const HITAT={punch:[.37],magic:[1.1],cast:[.63],k_combo:[.37,.77,1.53,2.27],k_double:[.63,1.2],d_heavy:[.78],d_spin:[.93],v_fire:[.25],v_gunplay:[.9],
   r_thrust:[1.0],r_spin:[.83,1.17,1.53],r_jump:[1.2],a_flick:[.6],a_ray:[1.87],a_dominion:[.8,1.5],
-  mage_soell_cast:[.6],mage_soell_cast_7:[.8,1.87],_360_Power_Spin_Jump:[.73,1.0,1.2,2.0]};
+  mage_soell_cast:[.6],mage_soell_cast_7:[.8,1.87],_360_Power_Spin_Jump:[.73,1.0,1.2,2.0],
+  g_toss:[.5],g_field:[.8],g_collapse:[.4,1.0,1.9],u_stab:[.9],u_break:[.87],u_kill:[.37,.77,1.53,2.27],
+  m_spark:[.6],m_quasar:[.8,1.87],m_nova:[.83,1.37,1.97],n_order:[.27,1.0,1.9],
+  mage_soell_cast_4:[.5],mage_soell_cast_6:[.8,1.5],mage_soell_cast_5:[.4,1.0,1.9,2.77],
+  Heavy_Hammer_Swing:[1.53],Weapon_Combo_2:[1.13,2.0,3.03],Axe_Spin_Attack:[.33,.93,1.03],
+  Double_Combo_Attack:[.63,1.2],Triple_Combo_Attack:[.37,.77,1.53,2.27]};
 const XCLIP={Kairo:['kairo_combo','kairo_double','kairo_stance','kairo_taunt'],Dargan:['dargan_heavy','dargan_spin','dargan_combo'],
-  Rinael:['rinael_thrust','rinael_spin','rinael_dance','rinael_jump'],Azhara:['azhara_flick','azhara_ray','azhara_dominion','azhara_call']};const XC={};
+  Rinael:['rinael_thrust','rinael_spin','rinael_dance','rinael_jump'],Azhara:['azhara_flick','azhara_ray','azhara_dominion','azhara_call'],
+  Graviss:['graviss_toss','graviss_field','graviss_collapse','graviss_raise'],Umbrix:['umbrix_stab','umbrix_break','umbrix_scan','umbrix_kill']};const XC={};
 function needX(n){if(!XCLIP[n]||XC[n])return;XC[n]=Promise.all(XCLIP[n].map(clipJSON)).then(L=>XC[n]=L.filter(Boolean).map(j=>{const c=THREE.AnimationClip.parse(j);c.userData={hip:j.hipY};return c})).catch(()=>XC[n]=[])}
 const movesOf=v=>MOVES[v.u.name]||MOVES[v.key]||{};
 /* skill → NU VFX Studio effect, from data/skill_vfx.json ("Name:kind": file in vfx/, kind = basic | active | ult); plays beside the skill, never holds it up */

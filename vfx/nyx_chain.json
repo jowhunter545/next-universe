@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "name": "Nyx · Chain Assault",
+ "layers": [
+  {
+   "type": "lock",
+   "start": 0,
+   "c1": "#ffd76a",
+   "c2": "#fff6d8",
+   "at": "target",
+   "life": 2.1,
+   "size": 0.6,
+   "stagger": 0.15
+  },
+  {
+   "type": "vortex",
+   "start": 0.2,
+   "c1": "#ffd76a",
+   "c2": "#fff6d8",
+   "at": "each",
+   "life": 1.8,
+   "size": 1.4,
+   "ground": true,
+   "spin": 2,
+   "stagger": 0.3
+  },
+  {
+   "type": "orb",
+   "start": 0.4,
+   "c1": "#ffd76a",
+   "c2": "#fff6d8",
+   "at": "path",
+   "life": 0.4,
+   "size": 0.6,
+   "arc": 1.0
+  },
+  {
+   "type": "tracers",
+   "start": 0.7,
+   "c1": "#fff6d8",
+   "c2": "#ffd76a",
+   "at": "path",
+   "life": 1.2,
+   "size": 1.0,
+   "count": 5
+  },
+  {
+   "type": "burst",
+   "start": 0.8,
+   "c1": "#ffd76a",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.45,
+   "size": 1.8,
+   "stagger": 0.33
+  },
+  {
+   "type": "rays",
+   "start": 0.8,
+   "c1": "#fff6d8",
+   "c2": "#ffd76a",
+   "at": "each",
+   "life": 0.4,
+   "size": 2.4,
+   "stagger": 0.33
+  },
+  {
+   "type": "burst",
+   "start": 1.8,
+   "c1": "#ffd76a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.55,
+   "size": 2.8
+  },
+  {
+   "type": "rays",
+   "start": 1.8,
+   "c1": "#ffffff",
+   "c2": "#ffd76a",
+   "at": "target",
+   "life": 0.55,
+   "size": 4.0
+  },
+  {
+   "type": "shake",
+   "start": 1.8,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.35,
+   "size": 0.9
+  }
+ ],
+ "hits": [
+  0.8,
+  1.13,
+  1.46,
+  1.8
+ ]
+}

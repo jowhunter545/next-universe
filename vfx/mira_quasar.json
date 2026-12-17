@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "name": "Mira · Quazar",
+ "layers": [
+  {
+   "type": "beam",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "path",
+   "life": 0.95,
+   "size": 1.5
+  },
+  {
+   "type": "beam",
+   "start": 0.02,
+   "c1": "#a98cff",
+   "c2": "#6fd0ff",
+   "at": "path",
+   "life": 0.9,
+   "size": 1.0
+  },
+  {
+   "type": "wave",
+   "start": 0,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "path",
+   "life": 0.45,
+   "size": 1.4
+  },
+  {
+   "type": "sparks",
+   "start": 0.1,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "target",
+   "life": 0.8,
+   "size": 1.0,
+   "count": 120
+  },
+  {
+   "type": "rays",
+   "start": 0.12,
+   "c1": "#ffffff",
+   "c2": "#6fd0ff",
+   "at": "target",
+   "life": 0.6,
+   "size": 4.0
+  },
+  {
+   "type": "burst",
+   "start": 0.15,
+   "c1": "#6fd0ff",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.5,
+   "size": 2.0,
+   "stagger": 0.04
+  },
+  {
+   "type": "shake",
+   "start": 0.12,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.35,
+   "size": 0.9
+  }
+ ],
+ "hits": [
+  0.15
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "v": 1,
+ "name": "Riven · Triple Saw",
+ "layers": [
+  {
+   "type": "slash",
+   "start": 0,
+   "c1": "#ff9a3a",
+   "c2": "#ff3a2a",
+   "at": "target",
+   "life": 0.3,
+   "size": 1.9,
+   "angle": -0.6
+  },
+  {
+   "type": "slash",
+   "start": 0.03,
+   "c1": "#ff3a2a",
+   "c2": "#8a1010",
+   "at": "target",
+   "life": 0.3,
+   "size": 1.7,
+   "angle": -0.55
+  },
+  {
+   "type": "slash",
+   "start": 0.06,
+   "c1": "#ffffff",
+   "c2": "#ff9a3a",
+   "at": "target",
+   "life": 0.25,
+   "size": 1.5,
+   "angle": -0.5
+  },
+  {
+   "type": "sparks",
+   "start": 0.02,
+   "c1": "#ff9a3a",
+   "c2": "#ffe08a",
+   "at": "target",
+   "life": 0.7,
+   "size": 1.0,
+   "count": 110
+  },
+  {
+   "type": "shake",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.25,
+   "size": 0.5
+  }
+ ],
+ "hits": [
+  0
+ ]
+}

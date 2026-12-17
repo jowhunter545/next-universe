@@ -204,60 +204,132 @@ K.Bombo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
     if(!D3){flash('#fff',.7);for(let i=0;i<10;i++)boom(rnd(600+EXo,950+EXo),rnd(220+EYo,440+EYo),rnd(90,180));ring(765+EXo,330+EYo,'#fff',360,800,20)}shake(24);
     await aoeHits(u,P.u*.7,24,{b},c);bomboArmor(u);await sleep(D3?700:0)}
 };
-K.Graviss=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){PP({card:1,x:P_(u).x,y:P_(u).y,vx:(H_(t).x-P_(u).x)/14,vy:(H_(t).y-P_(u).y)/14,l:230,m:230,c});await sleep(220);burst(H_(t).x,H_(t).y,c,20,6);await hit(u,t,P.b,10,{b},c)}
-  else if(kind==='active'){B.field=Math.min(3,B.field+1);B.fieldT=3;popImg(ICON.Graviss[1],765+EXo,260+EYo,90,900);for(let i=0;i<B.field;i++)ring(765+EXo,360+EYo,c,230-i*30,900,6);shake(5);
-    await aoeHits(u,P.a,12,{b},c,e=>debuff(e,'slow:field',P.slow*B.field,2));txt(765+EXo,170+EYo,`Force Layer ×${B.field}`,c,22);icon(u,2,46)}
-  else{B.field=3;B.fieldT=3;for(let k=0;k<4;k++)for(let i=0;i<3;i++)PP({ring:1,x:765+EXo,y:400+EYo-k*60,r0:200,r1:230,l:1100,m:1100,c,w:5});popImg(ICON.Graviss[3],765+EXo,200+EYo,120,1300,0,'chest');await sleep(500);flash(c,.5);shake(14);
-    await aoeHits(u,P.u,25,{b},c,e=>{if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'ล็อก',c,20)});
-    for(const p of allies()){heal(u,p,p.maxhp*P.heal);buff(p,'defup:grav',P.udef,2)}}
-  if(kind!=='active'&&B.fieldT>0){B.fieldT--;if(B.fieldT===0)B.field=0}
+/* ---------- batch 3: the last seven heroes, from the VFX bible ---------- */
+/* Field Resonance: every change in the number of field layers lights the field nodes (no effect when nothing changes) */
+function gravLayers(u,n){const n0=B.field;B.field=Math.max(0,Math.min(3,n));B.fieldT=3;if(B.field!==n0){cue3(u,'resonance');if(!FAST)txt(765+EXo,170+EYo,`Field Resonance ×${B.field}`,C.Graviss.c,22,1000)}}
+K.Graviss=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Force Shot: raise the cassette, click, fire one hex capsule that bursts on contact */
+    await swing(u,'basic');if(D3){nu3('graviss_shot',u,t);await sleep(430)}else{PP({card:1,x:P_(u).x,y:P_(u).y,vx:(H_(t).x-P_(u).x)/14,vy:(H_(t).y-P_(u).y)/14,l:230,m:230,c});await sleep(220);burst(H_(t).x,H_(t).y,c,20,6)}
+    await hit(u,t,P.b,10,{b},c)}
+  else if(kind==='active'){/* Gravity Field: targeting grid, cassette into the ground, palm pushes down; everything is pulled in, then pressed */
+    if(D3){nu3('graviss_field',u,t,true);await swing(u,'active');await sleep(380)}
+    else{for(let i=0;i<=B.field;i++)ring(765+EXo,360+EYo,c,230-i*30,900,6);await sleep(200)}
+    gravLayers(u,B.field+1);shake(6);
+    await aoeHits(u,P.a,12,{b},c,e=>debuff(e,'slow:field',P.slow*B.field,2));await sleep(D3?350:0)}
+  else{/* Century Collapse: cassette into the sky, a dome of fields, gravity lines into one point, then the shock sphere */
+    if(D3){nu3('graviss_collapse',u,t,true);await sleep(700)}
+    else{for(let k=0;k<4;k++)for(let i=0;i<3;i++)PP({ring:1,x:765+EXo,y:400+EYo-k*60,r0:200,r1:230,l:1100,m:1100,c,w:5});popImg(ICON.Graviss[3],765+EXo,200+EYo,120,1300,0,'chest');await sleep(400)}
+    gravLayers(u,3);for(const e of live('E'))debuff(e,'slow:field',P.slow*3,2);
+    await sleep(D3?900:150);shake(8);await aoeHits(u,P.u*P.up,8,{b},c);
+    await sleep(D3?1350:200);if(!D3){flash(c,.5);for(const e of live('E'))ring(H_(e).x,H_(e).y,'#fff',170,600,14)}shake(18);
+    await aoeHits(u,P.u*(1-P.up),25,{b},c,e=>{if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'ล็อก',c,20)});await sleep(D3?900:0)}
+  if(kind!=='active'&&kind!=='ult'&&B.fieldT>0){B.fieldT--;if(B.fieldT===0)B.field=0}
 };
-K.Umbrix=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  const sab=x=>{if(x&&x.alive&&x.weapon&&Math.random()<P.sab){debuff(x,'atkdown:sab',P.satk,2);txt(H_(x).x,H_(x).y-100,'ATK↓',c,16);return 1.5}return 1};
-  if(kind==='basic'){await lunge(u,t,.6);slash(H_(t).x,H_(t).y,'#fff',-.3,90,240,6);slash(H_(t).x,H_(t).y,c,.4,90,240,6);await hit(u,t,P.b,10,{b,balm:sab(t)},c);await back(u)}
-  else if(kind==='active'){beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,'#fffbe0',26,420);await lunge(u,t,.65);for(let i=0;i<14;i++)PP({shard:1,x:H_(t).x,y:H_(t).y,vx:rnd(-6,6),vy:rnd(-6,2),l:600,m:600,s:rnd(5,10),c:'#ddd',g:.25});shake(8);
-    await hit(u,t,P.a,25,{b,balm:sab(t)},c);if(t.alive&&debuff(t,'atkdown:umb',P.aatk,2))txt(H_(t).x,H_(t).y-90,'ทำลายอาวุธ',c,16);await back(u)}
-  else{dark=.95;await sleep(500);for(const e of live('E'))if(debuff(e,'blind',1,1,P.blind))txt(H_(e).x,H_(e).y-110,'BLIND',c,20);
-    for(let r=0;r<3;r++){for(const e of live('E')){slash(H_(e).x,H_(e).y,'#fff',.8,200,300,12);slash(H_(e).x,H_(e).y,'#fff',-.8,200,300,12)}shake(8);for(const e of live('E'))await hit(u,e,P.u,10,{b,balm:sab(e)},c);await sleep(120)}
-    for(const e of live('E'))debuff(e,'atkdown:umbu',P.uatk,2);flash('#fff',.5)}
+/* Weapon Saboteur: a chance to cut the target's weapon (ATK down, more Balance damage); the cue shows only when it lands */
+function umbSab(u,x){if(x&&x.alive&&Math.random()<u.p.sab){debuff(x,'atkdown:sab',u.p.satk,2);cue3(u,'sabotage',x);if(!FAST)txt(H_(x).x,H_(x).y-100,'Weapon Saboteur ATK↓',C.Umbrix.c,16);return 1+u.p.sbal}return 1}
+K.Umbrix=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Chopstick Strike: short step, one precise stab, step back */
+    await lunge(u,t,.6);await swing(u,'basic');if(D3)nu3('umbrix_stab',u,t);else{slash(H_(t).x,H_(t).y,'#fff',-.3,90,240,6);slash(H_(t).x,H_(t).y,c,.4,90,240,6)}
+    await hit(u,t,P.b,10,{b,balm:umbSab(u,t)},c);await sleep(D3?150:0);await back(u)}
+  else if(kind==='active'){/* Weapon Breaker: the torch finds the weak point, a dash knocks the weapon aside and cracks it */
+    if(D3){nu3('umbrix_light',u,t);await sleep(450)}else beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,'#fffbe0',26,420);
+    await lunge(u,t,.65);await swing(u,'active');if(D3)nu3('umbrix_break',u,t);else{for(let i=0;i<14;i++)PP({shard:1,x:H_(t).x,y:H_(t).y,vx:rnd(-6,6),vy:rnd(-6,2),l:600,m:600,s:rnd(5,10),c:'#ddd',g:.25})}shake(8);
+    await hit(u,t,P.a,25,{b,balm:umbSab(u,t)},c);if(t.alive&&debuff(t,'atkdown:umb',P.aatk,2))txt(H_(t).x,H_(t).y-90,'ทำลายอาวุธ',c,16);await sleep(D3?300:0);await back(u)}
+  else{/* Violence Killer: torch flash, blackout, reappear behind each foe for a strike on the weak point, then the weapons break */
+    if(D3){nu3('umbrix_blackout',u,t,true);await sleep(380);B3D.dim&&B3D.dim(.92)}else{flash('#fff',.8);await sleep(150)}
+    dark=.95;await sleep(450);for(const e of live('E'))if(debuff(e,'blind',1,1,P.blind))txt(H_(e).x,H_(e).y-110,'BLIND',c,20);
+    try{for(const e of live('E')){if(!e.alive)continue;
+      await tween(u,{ox:(e.x-u.x),oy:(e.y-u.y)-50},90);if(D3)nu3('umbrix_strike',u,e);else{slash(H_(e).x,H_(e).y,'#fff',.8,200,300,12);slash(H_(e).x,H_(e).y,c,-.8,200,300,12)}
+      shake(7);await hit(u,e,P.u,12,{b,balm:umbSab(u,e)},c);await sleep(D3?260:120)}
+      const ft=t.alive?t:randE();if(ft){await tween(u,{ox:(ft.x-u.x),oy:(ft.y-u.y)-50},90);if(D3){B3D.dim&&B3D.dim(.35);nu3('umbrix_final',u,ft,true);await sleep(200)}else flash('#fff',.5);shake(14);
+        await hit(u,ft,P.ufin,20,{b,balm:umbSab(u,ft)},c)}
+      for(const e of live('E'))debuff(e,'atkdown:umbu',P.uatk,2)}
+    finally{window.B3D&&B3D.dim&&B3D.dim(0)}
+    await sleep(D3?500:0);await back(u)}
 };
-const tension=(u,t,b)=>stat(t,'bound')?{b:b+u.p.bonus,balm:1+u.p.bal}:{b};
-K.Riven=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){await lunge(u,t,.55);chain(P_(u),H_(t),c);crescent(H_(t).x,H_(t).y,c,1);await hit(u,t,P.b,12,tension(u,t,b),c);await back(u)}
-  else if(kind==='active'){chain(P_(u),H_(t),c);for(let i=0;i<3;i++)ring(H_(t).x,H_(t).y,c,60+i*10,800,4);await sleep(260);shake(6);await hit(u,t,P.a,20,tension(u,t,b),c);if(t.alive&&debuff(t,'bound:riv',P.slow,2))txt(H_(t).x,H_(t).y-110,'พันธนาการ',c,18)}
-  else{for(const e of live('E')){const h=H_(e);chain(P_(u),h,c);chain({x:h.x-150,y:h.y-170},h,c);chain({x:h.x+150,y:h.y-170},h,c)}popImg(ICON.Riven[3],765+EXo,230+EYo,110,1200,0,'chest');await sleep(500);flash(c,.4);shake(14);
-    for(const e of live('E')){const o=tension(u,e,b);debuff(e,'bound:riv',P.slow,2);await hit(u,e,P.u,30,{b:o.b+u.p.bonus,balm:1+u.p.bal},c);if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'ขยับไม่ได้',c,20)}}
+/* Engine Pressure: hits on the same target build RPM; at full the next hit is stronger and breaks more armour */
+async function engHit(u,t,m,bal,o,c){if(!t||!t.alive)return 0;const P=u.p;if(u.v.et!==t){u.v.et=t;u.v.ep=0}
+  const full=(u.v.ep||0)>=P.ep,oo=Object.assign({},o);if(full){oo.b=(oo.b||0)+P.eb;oo.balm=(oo.balm||1)*1.5;u.v.ep=0;cue3(u,'engine_burst',t);if(!FAST)txt(u.x+(u.ox||0),u.y-270,'Engine Pressure!','#ff9a3a',20,900)}
+  const r=await hit(u,t,m,bal,oo,c);
+  if(full){if(t.alive)debuff(t,'defdown:engine',P.edef,2)}else if(r){u.v.ep=Math.min(P.ep,(u.v.ep||0)+1);if(u.v.ep===P.ep){cue3(u,'engine_full');if(!FAST)txt(u.x+(u.ox||0),u.y-250,'RPM MAX','#ff9a3a',18,900)}}
+  return r}
+K.Riven=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Triple Saw: pull the trigger, the saw screams, one heavy diagonal cut */
+    await lunge(u,t,.55);await swing(u,'basic');if(D3)nu3('riven_saw',u,t);else{crescent(H_(t).x,H_(t).y,c,1.2);crescent(H_(t).x,H_(t).y,'#ff9a3a',1)}
+    await engHit(u,t,P.b,14,{b},c);await sleep(D3?200:0);await back(u)}
+  else if(kind==='active'){/* Chainsaw Rampage: charge in, left, right, rising cut, then drive the saw in until the armour bursts */
+    await lunge(u,t,.5);const parts=[.2,.2,.25];
+    for(let i=0;i<3;i++){if(!t.alive)break;await swing(u,'active',i);if(D3)nu3('riven_saw',u,t);else slash(H_(t).x,H_(t).y,i%2?'#ff9a3a':c,[-.6,.6,1.4][i],130,240,11);await engHit(u,t,P.a*parts[i],8,{b},c)}
+    if(t.alive){if(D3){nu3('riven_break',u,t);await sleep(120)}else{burst(H_(t).x,H_(t).y,'#ff9a3a',30,8);crescent(H_(t).x,H_(t).y,'#fff',1.4)}shake(10);
+      await engHit(u,t,P.a*.35,22,{b},c);if(t.alive&&debuff(t,'defdown:rampage',P.adef,2))txt(H_(t).x,H_(t).y-110,'Armor Break',c,18)}
+    await sleep(D3?300:0);await back(u)}
+  else{/* Gravity Massacre: saw slammed down in front of the foe, a pressure field squeezes it three times, then the triple cut and the crater */
+    if(D3){nu3('riven_massacre',u,t,true);await sleep(950)}else{popImg(ICON.Riven[3],765+EXo,230+EYo,110,1200,0,'chest');await sleep(400)}
+    for(let k=0;k<3;k++){if(!t.alive)break;if(!D3)for(let i=0;i<3;i++)ring(H_(t).x,H_(t).y,k%2?'#ff9a3a':c,140-i*30,500,6);shake(5);await hit(u,t,P.u*.1,8,{b},c);await sleep(D3?420:150)}
+    if(D3)await sleep(380);else{flash(c,.4);for(let i=0;i<3;i++)crescent(H_(t).x,H_(t).y,i===1?'#fff':c,1.6)}shake(20);
+    const ns=neighbors(t);if(t.alive){await engHit(u,t,P.u*.5,40,{b},c);if(t.alive)debuff(t,'defdown:massacre',P.udef,2)}
+    for(const n of ns)await hit(u,n,P.u*.25,15,{b},c);await sleep(D3?800:0)}
 };
-function elysInsight(u,L){for(const e of L)if(e.alive&&Math.random()<.5)debuff(e,'resdown:elys',u.p.res,2)}
-K.Elys=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,7,220);burst(H_(t).x,H_(t).y,'#e6ccff',18,6);await hit(u,t,P.b,10,{b},c)}
-  else if(kind==='active'){for(let i=0;i<5;i++)ring(765+EXo,360+EYo,i%2?'#fff':c,260-i*40,900,6);for(let i=0;i<40;i++){const a=Math.random()*6.283;PP({x:(765+EXo)+Math.cos(a)*260,y:(360+EYo)+Math.sin(a)*120,vx:-Math.cos(a)*7,vy:-Math.sin(a)*3,l:500,m:500,s:3,c,g:0})}await sleep(380);shake(8);
-    await aoeHits(u,P.a,12,{b},c,e=>{if(e.alive){debuff(e,'dot:elys',u.atk*P.dot,2);e.v.dotSrc=u;debuff(e,'slow:elys',P.slow,2)}});elysInsight(u,live('E'))}
-  else{for(let i=0;i<3;i++)ring(765+EXo,120+EYo,c,260-i*60,1500,6);popImg(ICON.Elys[3],765+EXo,120+EYo,110,1500,0,'chest');await sleep(500);
-    for(let i=0;i<6;i++){const e=randE();if(!e)break;pillar(H_(e).x+rnd(-20,20),c,46,420);burst(H_(e).x,H_(e).y,'#fff',16,6);shake(6);await hit(u,e,P.u,4,{b},c);await sleep(60)}
-    flash('#fff',.5);for(const e of live('E'))ring(H_(e).x,H_(e).y,c,170,600,14);shake(14);
-    await aoeHits(u,P.u2,20,{b},c,e=>{if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'มึนงง',c,20)});elysInsight(u,live('E'))}
+K.Elys=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Whip Lash: wrist turn, a side arc, snap back */
+    await swing(u,'basic');if(D3)nu3('elys_lash',u,t);else{beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,5,200);crescent(H_(t).x,H_(t).y,c,.9)}await hit(u,t,P.b,10,{b},c)}
+  else if(kind==='active'){/* Phantom Whip: a feint, then 4–6 see-through whips from afterimages hit around the target */
+    if(D3){nu3('elys_phantom',u,t);await swing(u,'active');await sleep(60)}
+    const parts=[.15,.15,.15,.15];for(let i=0;i<4;i++){if(!t.alive)break;if(!D3){PP({after:1,n:u.name,x:H_(t).x+[-90,90,-60,60][i],y:t.y,l:500,m:500});slash(H_(t).x,H_(t).y,i%2?'#ff8a3d':c,i*1.3,120,220,7)}await hit(u,t,P.a*parts[i],6,{b},c);await sleep(D3?230:80)}
+    if(t.alive){if(D3)await sleep(110);else{slash(H_(t).x,H_(t).y,'#fff',.78,200,400,14);slash(H_(t).x,H_(t).y,'#fff',-.78,200,400,14)}shake(9);await hit(u,t,P.a*.4,16,{b},c)}await sleep(D3?250:0)}
+  else{/* Raging Pain Parade: the whip cracks the ground, a ring of shadow copies lashes from every side, then all of them fold into one last cross-lash */
+    if(D3){nu3('elys_parade',u,t,true);await sleep(950)}else{for(const e of live('E'))for(let k=0;k<4;k++)PP({after:1,n:u.name,x:H_(e).x+Math.cos(k*1.57)*110,y:e.y+Math.sin(k*1.57)*40,l:1600,m:1600});await sleep(300)}
+    for(let w=0;w<4;w++){if(!D3)for(const e of live('E'))slash(H_(e).x,H_(e).y,w%2?'#ff8a3d':c,w*.8-1,150,220,9);shake(5);for(const e of live('E'))await hit(u,e,P.u,5,{b},c);await sleep(D3?380:80)}
+    const ft=t.alive?t:randE();await sleep(D3?620:0);if(ft){if(!D3){flash(c,.4);slash(H_(ft).x,H_(ft).y,'#fff',.78,240,500,18);slash(H_(ft).x,H_(ft).y,'#fff',-.78,240,500,18)}shake(16);await hit(u,ft,P.ufin,30,{b},c)}
+    await sleep(D3?800:0)}
 };
-K.Mira=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  await lunge(u,t,.65);
-  if(kind==='basic'){for(let i=0;i<2;i++){slash(H_(t).x,H_(t).y,i?'#fff':c,i?.6:-.6,120,240,10);await hit(u,t,P.b,6,{b},c);await sleep(70)}}
-  else if(kind==='active'){for(let i=0;i<6;i++){if(!t.alive)break;slash(H_(t).x,H_(t).y,i%2?'#fff':c,i*1.05,130,220,9);ring(H_(t).x,H_(t).y,c,60,250,3);await hit(u,t,P.a,5,{b},c);await sleep(50)}u.v.rh=Math.min(10,(u.v.rh||0)+3);txt(u.x+u.ox,u.y-260,'Rhythm '+u.v.rh,c,18)}
-  else{const rh0=u.v.rh||0;for(const e of live('E'))PP({after:1,n:u.name,x:H_(e).x-30,y:e.y,l:1200,m:1200});
-    for(let i=0;i<8;i++){for(const e of live('E'))slash(H_(e).x,H_(e).y,i%2?'#fff':c,rnd(-1.6,1.6),150,220,9);shake(5);for(const e of live('E'))await hit(u,e,P.u,4,{b:b+P.urh*rh0},c);await sleep(40)}
-    for(const e of live('E')){slash(H_(e).x,H_(e).y,'#fff',.78,240,500,18);slash(H_(e).x,H_(e).y,'#fff',-.78,240,500,18)}flash(c,.4);u.v.rh=0}
-  await back(u)
+/* Star Amplification: spells build Star Energy; a full meter makes the next spell hit harder, then empties */
+function starAmp(u){if((u.v.se||0)<u.p.se)return 0;u.v.se=0;cue3(u,'star_fire');if(!FAST)txt(u.x+(u.ox||0),u.y-270,'Star Amplification!','#9fe0ff',20,900);return u.p.sb}
+function starGain(u,n){const s0=u.v.se||0;if(s0>=u.p.se)return;u.v.se=Math.min(u.p.se,s0+n);cue3(u,u.v.se>=u.p.se?'star_full':'star')}
+K.Mira=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();const amp=starAmp(u),bb=b+amp;
+  if(kind==='basic'){/* Star Spark: a five-point star forms on the fingertip and flies */
+    await swing(u,'basic');if(D3){nu3('mira_spark',u,t);await sleep(380)}else{await proj(P_(u),H_(t),c,10,240);burst(H_(t).x,H_(t).y,'#fff',18,6)}
+    await hit(u,t,P.b,10,{b:bb},c);if(!amp)starGain(u,1)}
+  else if(kind==='active'){/* Quazar: a poly-star between the hands, orbit rings, step and push: a piercing beam */
+    if(D3)nu3('mira_orb',u,t);await swing(u,'active');if(D3){nu3('mira_quasar',u,t,true);await sleep(150)}else{beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,22,600);beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,'#fff',8,600)}shake(9);
+    const ns=neighbors(t);await hit(u,t,P.a,18,{b:bb},c);for(const n of ns)await hit(u,n,P.a*P.apie,6,{b:bb},c);if(!amp)starGain(u,2);await sleep(D3?450:0)}
+  else{/* Supernova Judgment: the mandala opens, the constellation lines up, meteors fall in waves, then one supernova */
+    if(D3){nu3('mira_supernova',u,t,true);await sleep(1150)}else{for(let i=0;i<3;i++)ring(765+EXo,120+EYo,c,260-i*60,1500,6);popImg(ICON.Mira[3],765+EXo,140+EYo,120,1400,0,'chest');await sleep(450)}
+    for(let w=0;w<4;w++){if(!D3)for(const e of live('E'))pillar(H_(e).x+rnd(-20,20),w%2?'#fff':c,34,300);shake(5);for(const e of live('E'))await hit(u,e,P.u*.15,5,{b:bb},c);await sleep(D3?430:90)}
+    await sleep(D3?200:0);if(!D3){flash('#fff',.45);for(const e of live('E'))ring(H_(e).x,H_(e).y,c,170,600,14)}shake(18);
+    await aoeHits(u,P.u*.4,22,{b:bb},c);await sleep(D3?800:0)}
 };
-K.Toran=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){await lunge(u,t,.6);burst(H_(t).x,H_(t).y,c,24,7);crescent(H_(t).x,H_(t).y,'#ffd34d',1);shake(7);await hit(u,t,P.b,15,{b},c);if(debuff(t,'bind',1,1,P.bind))txt(H_(t).x,H_(t).y-110,'ชะงัก',c,18);await back(u)}
-  else if(kind==='active'){ring(400,430,c,300,1100,10);ring(400,430,'#ffd34d',240,1100,6);for(let i=0;i<30;i++){const a=-Math.PI*rnd(0,1);PP({ring:1,x:400+Math.cos(a)*200,y:430+Math.sin(a)*170,r0:8,r1:16,l:900,m:900,c,w:2})}
-    for(const p of allies()){giveShield(u,p,p.maxhp*P.sh+u.df*P.shd);buff(p,'dmgred:toran',P.dr,2)}buff(u,'taunt',1,2);txt(u.x,u.y-270,'Fortress Guard · ยั่วยุ',c,18)}
-  else{await tween(u,{jy:-110},200);await tween(u,{jy:0},120);flash('#ffd34d',.5);for(let i=0;i<3;i++)ring(u.x,u.y,c,300+i*90,700,14);shake(22);
-    await aoeHits(u,P.u,40,{b},c);for(const p of allies())giveShield(u,p,p.maxhp*P.ush+u.df*P.ushd);txt(u.x,u.y-270,'Iron Bastion',c,20)}
+/* Adaptive Force: light mode on a weakened foe (faster: SPD and energy), heavy mode on a fresh one (breaks armour and Balance) */
+function adapt(u,t,force){const heavy=force||t.hp>=t.maxhp*.5;cue3(u,heavy?'adapt_heavy':'adapt_light');return heavy}
+function adaptAfter(u,t,heavy){if(heavy){if(t.alive)debuff(t,'defdown:adapt',u.p.hdef,2)}else{buff(u,'spdup:adapt',u.p.lspd,1);u.en=Math.min(100,u.en+u.p.len)}}
+K.Toran=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Spartan Cut: half crouch, reverse grip; a quick slash or a heavy cut, as Adaptive Force decides */
+    const hv=adapt(u,t);await lunge(u,t,.6);await swing(u,'basic');if(D3)nu3(hv?'toran_cut_heavy':'toran_cut',u,t);else{slash(H_(t).x,H_(t).y,hv?'#fff':c,-.5,hv?180:110,hv?320:200,hv?14:6);if(hv)ring(H_(t).x,H_(t).y,c,80,400,5)}
+    if(hv)shake(6);await hit(u,t,P.b,hv?18:8,{b,balm:hv?1+P.hbal:1},c);adaptAfter(u,t,hv);await sleep(D3?150:0);await back(u)}
+  else if(kind==='active'){/* Full Force Slash: step back, knees bent, the knife pulled in, then one dashing diagonal cut */
+    const hv=adapt(u,t,true);if(D3){nu3('toran_charge',u,t);await sleep(350)}
+    await lunge(u,t,.75);await swing(u,'active',1);if(D3)nu3('toran_fullforce',u,t);else{crescent(H_(t).x,H_(t).y,c,1.6);crescent(H_(t).x,H_(t).y,'#fff',1.3);ring(H_(t).x,H_(t).y,'#fff',120,500,8)}shake(12);
+    await hit(u,t,P.a,35,{b,balm:1+P.hbal},c);adaptAfter(u,t,hv);await sleep(D3?300:0);await back(u)}
+  else{/* Spartan X: Limit Break: both knives out, dashes through the foe from many angles, turns and closes with one X */
+    if(D3){nu3('toran_spartan',u,t,true);await sleep(880)}else{popImg(ICON.Toran[3],765+EXo,220+EYo,120,1300,0,'chest');await sleep(350)}
+    const ang=[[-1,0],[1,-.4],[-.6,.5],[.8,.6],[0,-.8]];
+    for(let i=0;i<5;i++){if(!t.alive)break;await tween(u,{ox:(t.x-u.x)+ang[i][0]*90,oy:(t.y-u.y)+ang[i][1]*60},70);if(!D3)slash(H_(t).x,H_(t).y,i%2?'#fff':c,i*1.2,150,220,9);shake(4);await hit(u,t,P.u*.12,6,{b},c);await sleep(D3?280:60)}
+    await sleep(D3?520:120);const ft=t.alive?t:randE();
+    if(ft){const hv=adapt(u,ft,true);if(!D3){flash(c,.4);slash(H_(ft).x,H_(ft).y,'#fff',.78,260,500,20);slash(H_(ft).x,H_(ft).y,'#fff',-.78,260,500,20)}shake(20);
+      const ns=neighbors(ft);await hit(u,ft,P.u*.4,40,{b,balm:1+P.hbal},c);adaptAfter(u,ft,hv);for(const n of ns)await hit(u,n,P.u*.2,12,{b},c)}
+    await sleep(D3?800:0);await back(u)}
 };
-K.Nyx=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,4,200);burst(H_(t).x,H_(t).y,c,16,5);await hit(u,t,P.b,8,{b},c)}
-  else if(kind==='active'){ring(400,430,c,280,1100,8);for(const p of allies()){const amt=u.atk*P.ha+p.maxhp*P.hp;heal(u,p,amt);buff(p,'hot:nyx',amt*.5,2);if(cleanse(p,1))txt(p.x,p.y-210,'ล้างสถานะ',c,16)}}
-  else{flash(c,.4);popImg(ICON.Nyx[3],400,200,130,1400,0,'chest');ring(400,430,'#ffd34d',320,1200,10);await sleep(400);
-    for(const p of allies()){heal(u,p,u.atk*P.ua+p.maxhp*P.uhp);cleanse(p);giveShield(u,p,p.maxhp*P.ush)}}
+K.Nyx=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Creature Pulse: a tap on the interface, the partner appears by the shoulder and fires one pulse */
+    await swing(u,'basic');if(D3){nu3('nyx_pulse',u,t);await sleep(430)}else{beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,4,200);ring(H_(t).x,H_(t).y,c,50,400,4)}await hit(u,t,P.b,8,{b},c)}
+  else if(kind==='active'){/* Chain Assault: link lines drawn on the interface, creatures come out of portals one by one and pass the attack on */
+    if(D3){nu3('nyx_chain',u,t,true);await swing(u,'active');await sleep(80)}
+    const E=live('E');const L=[t,...E.filter(e=>e!==t)];const parts=[.2,.2,.25,.35];
+    for(let i=0;i<4;i++){const e=i===3?(t.alive?t:randE()):L[i%L.length];if(!e||!e.alive)continue;if(!D3){const from=i?H_(L[(i-1)%L.length]):P_(u);beam(from.x,from.y,H_(e).x,H_(e).y,c,5,260);ring(H_(e).x,H_(e).y,'#fff',60,350,4)}
+      if(i===3)shake(8);await hit(u,e,P.a*parts[i],i===3?16:6,{b},c);await sleep(D3?330:110)}await sleep(D3?300:0)}
+  else{/* Chain Vision: Grand Order: links to the whole team, the creatures heal first, then strike together */
+    if(D3){nu3('nyx_grandorder',u,t,true);await sleep(500)}else{flash(c,.4);popImg(ICON.Nyx[3],400,200,130,1400,0,'chest');ring(400,430,'#ffd34d',320,1200,10);await sleep(300)}
+    for(const p of allies()){heal(u,p,u.atk*P.ua+p.maxhp*P.uhp);cleanse(p)}
+    await sleep(D3?1350:300);if(!D3){for(const e of live('E'))pillar(H_(e).x,c,44,420);flash('#fff',.4)}shake(16);
+    await aoeHits(u,P.u,22,{b},c);await sleep(D3?800:0)}
 };

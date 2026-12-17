@@ -1,0 +1,232 @@
+{
+ "v": 1,
+ "name": "Graviss · Century Collapse",
+ "layers": [
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#3dffd0",
+   "c2": "#e6fff6",
+   "at": "caster",
+   "life": 1.4,
+   "size": 1.2
+  },
+  {
+   "type": "pillar",
+   "start": 0.05,
+   "c1": "#e6fff6",
+   "c2": "#3dffd0",
+   "at": "caster",
+   "life": 0.6,
+   "size": 0.5
+  },
+  {
+   "type": "rays",
+   "start": 0.3,
+   "c1": "#e6fff6",
+   "c2": "#3dffd0",
+   "at": "between",
+   "life": 1.0,
+   "size": 5.0,
+   "y": 4.0
+  },
+  {
+   "type": "vortex",
+   "start": 0.35,
+   "c1": "#3dffd0",
+   "c2": "#e6fff6",
+   "at": "between",
+   "life": 4.3,
+   "size": 7.5,
+   "ground": true,
+   "spin": 0.5
+  },
+  {
+   "type": "vortex",
+   "start": 0.5,
+   "c1": "#7dfcff",
+   "c2": "#ffffff",
+   "at": "between",
+   "life": 4.0,
+   "size": 5.4,
+   "ground": true,
+   "spin": -1.0
+  },
+  {
+   "type": "vortex",
+   "start": 0.65,
+   "c1": "#3dffd0",
+   "c2": "#e6fff6",
+   "at": "between",
+   "life": 3.6,
+   "size": 3.4,
+   "ground": true,
+   "spin": 1.8
+  },
+  {
+   "type": "ribbons",
+   "start": 0.8,
+   "c1": "#3dffd0",
+   "c2": "#e6fff6",
+   "at": "between",
+   "life": 2.4,
+   "size": 3.6,
+   "count": 8
+  },
+  {
+   "type": "vortex",
+   "start": 1.0,
+   "c1": "#e6fff6",
+   "c2": "#3dffd0",
+   "at": "between",
+   "life": 2.2,
+   "size": 2.6,
+   "ground": false,
+   "y": 2.2,
+   "spin": -2.4
+  },
+  {
+   "type": "charge",
+   "start": 1.1,
+   "c1": "#e6fff6",
+   "c2": "#3dffd0",
+   "at": "between",
+   "life": 1.6,
+   "size": 4.6,
+   "count": 240,
+   "y": 1.2
+  },
+  {
+   "type": "lightning",
+   "start": 1.55,
+   "c1": "#e6fff6",
+   "c2": "#3dffd0",
+   "at": "each",
+   "life": 0.5,
+   "size": 1,
+   "count": 2
+  },
+  {
+   "type": "burst",
+   "start": 1.6,
+   "c1": "#3dffd0",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.5,
+   "size": 2.0,
+   "stagger": 0.03
+  },
+  {
+   "type": "embers",
+   "start": 1.6,
+   "c1": "#3dffd0",
+   "c2": "#e6fff6",
+   "at": "each",
+   "life": 1.4,
+   "size": 1.0,
+   "count": 50
+  },
+  {
+   "type": "shake",
+   "start": 1.6,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.4,
+   "size": 0.8
+  },
+  {
+   "type": "charge",
+   "start": 2.3,
+   "c1": "#ffffff",
+   "c2": "#3dffd0",
+   "at": "between",
+   "life": 0.7,
+   "size": 2.2,
+   "count": 180,
+   "y": 1.6
+  },
+  {
+   "type": "flash",
+   "start": 2.95,
+   "c1": "#e6fff6",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 0.9
+  },
+  {
+   "type": "burst",
+   "start": 2.95,
+   "c1": "#e6fff6",
+   "c2": "#ffffff",
+   "at": "between",
+   "life": 0.9,
+   "size": 7.0,
+   "y": 1.4
+  },
+  {
+   "type": "rays",
+   "start": 2.95,
+   "c1": "#ffffff",
+   "c2": "#3dffd0",
+   "at": "between",
+   "life": 0.9,
+   "size": 9.0,
+   "y": 1.4
+  },
+  {
+   "type": "wave",
+   "start": 2.95,
+   "c1": "#e6fff6",
+   "c2": "#3dffd0",
+   "at": "between",
+   "life": 0.7,
+   "size": 7.0,
+   "ground": true,
+   "y": 0.05
+  },
+  {
+   "type": "pillar",
+   "start": 3.0,
+   "c1": "#ffffff",
+   "c2": "#3dffd0",
+   "at": "each",
+   "life": 0.8,
+   "size": 1.5,
+   "stagger": 0.03
+  },
+  {
+   "type": "burst",
+   "start": 3.0,
+   "c1": "#3dffd0",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.6,
+   "size": 3.4,
+   "stagger": 0.03
+  },
+  {
+   "type": "crack",
+   "start": 3.05,
+   "c1": "#e6fff6",
+   "c2": "#3dffd0",
+   "at": "each",
+   "life": 1.2,
+   "size": 2.0
+  },
+  {
+   "type": "shake",
+   "start": 2.95,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.7,
+   "size": 1.6
+  }
+ ],
+ "hits": [
+  1.6,
+  2.95
+ ]
+}
