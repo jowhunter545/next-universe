@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "name": "Rabbit Reflex",
+ "layers": [
+  {
+   "type": "wave",
+   "start": 0,
+   "c1": "#ff60af",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.35,
+   "size": 0.8,
+   "y": 0.05,
+   "ground": true
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#ff60af",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.35,
+   "size": 0.6,
+   "count": 30,
+   "y": 0.3
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "name": "Azhara · Justice Ray",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#ffffff",
+   "c2": "#c25bff",
+   "at": "caster",
+   "life": 0.5,
+   "size": 1.1,
+   "count": 100
+  },
+  {
+   "type": "vortex",
+   "start": 0,
+   "c1": "#c25bff",
+   "c2": "#ff7ad9",
+   "at": "caster",
+   "life": 0.6,
+   "size": 1.4,
+   "ground": false,
+   "y": 1.3,
+   "spin": 2
+  },
+  {
+   "type": "beam",
+   "start": 0.5,
+   "c1": "#ffffff",
+   "c2": "#c25bff",
+   "at": "path",
+   "life": 0.6,
+   "size": 1.0
+  },
+  {
+   "type": "burst",
+   "start": 0.55,
+   "c1": "#c25bff",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.5,
+   "size": 2.4,
+   "stagger": 0.06
+  },
+  {
+   "type": "crack",
+   "start": 0.55,
+   "c1": "#c25bff",
+   "c2": "#ff7ad9",
+   "at": "each",
+   "life": 1.0,
+   "size": 2.0,
+   "stagger": 0.06
+  },
+  {
+   "type": "rays",
+   "start": 0.55,
+   "c1": "#ffffff",
+   "c2": "#c25bff",
+   "at": "target",
+   "life": 0.5,
+   "size": 3.4
+  },
+  {
+   "type": "shake",
+   "start": 0.55,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.35,
+   "size": 0.8
+  }
+ ],
+ "hits": [
+  0.55
+ ]
+}

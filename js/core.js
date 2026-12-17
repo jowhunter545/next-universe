@@ -75,7 +75,9 @@ function calc(a,t,mult,bal,o={}){
     if(t.v.charge&&B.actKind&&B.actKind!=='basic'){ev.push('int');t.v.charge=null;t.balv-=t.balmax*.4}
   }
   if(a.side==='P'){bonus+=B.field*GP().dmg;if(a.name==='Mira')bonus+=a.p.rh*(a.v.rh||0)}
-  const red=t.side==='P'?Math.min(.5,stat(t,'dmgred')+B.field*GP().dr):0;
+  let red=t.side==='P'?Math.min(.5,stat(t,'dmgred')+B.field*GP().dr):0;
+  /* Monster Resilience: the first hit after Bombo's change of form is softened, and his armour cracks */
+  if(t.side==='P'&&t.name==='Bombo'&&t.v.dr){t.v.dr=0;red=Math.min(.7,red+t.p.dr);if(!FAST&&window.B3D&&B3D.cue)B3D.cue(t,'armor_break')}
   const crit=Math.random()<Math.min(1,a.cr+(o.cb||0));
   let dmg=mech*atk*mult*defmul*bonus*(1-red)*(crit?1+a.cd+(o.cd||0):1)*(t.broken?1.25:1)*rnd(.95,1.05);
   if(t.shield){const ab=Math.min(t.shield,dmg);t.shield-=ab;dmg-=ab}
@@ -94,7 +96,7 @@ async function hit(a,t,mult,bal,o={},col){
   const r=calc(a,t,mult,bal,o);if(!r)return 0;
   const hx=t.x+(t.ox||0),hy=t.side==='P'?t.y-95:t.y-55*(t.sz||1);
   if(r.miss){txt(hx,hy-20,'MISS','#aab',20);return 0}
-  if(r.dodge){txt(hx,hy-20,'หลบ!','#9ff',22);return 0}
+  if(r.dodge){txt(hx,hy-20,'หลบ!','#9ff',22);if(t.name==='Rinael'&&t.alive)rinReflex(t);return 0}
   // on-hit passives
   if(a.side==='P'){if(a.name==='Kairo'&&!a.v.boost){const c0=a.v.combo||0;a.v.combo=Math.min(10,c0+1);if(c0<10&&a.v.combo===10&&!FAST){txt(a.x+(a.ox||0),a.y-265,'Fighting Instinct MAX','#ff8a3a',18,1000);window.B3D&&B3D.cue&&B3D.cue(a,'combo')}}if(a.name==='Mira')a.v.rh=Math.min(10,(a.v.rh||0)+1)}
   if(t.side==='P'&&t.alive){t.v.hit=1;
@@ -115,7 +117,6 @@ async function hit(a,t,mult,bal,o={},col){
     if(r.kill&&t.side==='E'&&!live('E').length){camTo(t.x,t.y-60,1.45,0,.25);slowF=.3;flash('#fff',.5);sfx('boom');await sleep(260);slowF=1;await sleep(500);camReset()}
     else if(r.crit||mult>=1.5||r.brk){freeze=r.brk?150:mult>=3?130:85;await new Promise(z=>setTimeout(z,freeze));freeze=0}
   }
-  if(t.side==='P'&&t.name==='Bombo'&&t.alive&&a.side==='E'&&Math.random()<t.p.sd&&!t.v.sdLock){t.v.sdLock=1;await K.BomboSelf(t);t.v.sdLock=0}
   return r.dmg
 }
 
@@ -224,7 +225,7 @@ async function takeTurn(u){
 function effSpd(u){return u.spd+stat(u,'spdup')+(u.name==='Mira'?(u.v.rh||0):0)-stat(u,'slow')-stat(u,'bound')}
 async function runWave(names,id){
   B.E=names.map((n,i)=>mkUnit(n,'E',i));placeE();B.waveN=names;B.field=0;B.fieldT=0;B.target=null;B.round=0;
-  B.P.forEach(p=>{p.v.combo=0;p.v.boost=0;p.v.bt=0;p.v.fs=0;p.v.ft=null});
+  B.P.forEach(p=>{p.v.combo=0;p.v.boost=0;p.v.bt=0;p.v.fs=0;p.v.ft=null;p.v.gd=0;p.v.gready=0;p.v.dr=0});
   if(!FAST){txt(500,200,`เวฟ ${B.wave+1}/${B.waves.length}`,'#fff',54,1300);const bo=B.E.find(x=>x.boss);if(bo){txt(500,260,EN[bo.name].th+' ปรากฏตัว!','#ff3355',30,1500);flash('#ff3355',.3)}else if(B.tip&&B.wave===0)txt(500,262,'ดูจุดอ่อนใต้ชื่อศัตรู','#ffd24d',20,1500);await sleep(1100)}
   for(;;){
     B.round++;R_();

@@ -1,0 +1,36 @@
+{
+ "v": 1,
+ "name": "Monster Resilience · Armor",
+ "layers": [
+  {
+   "type": "wave",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ff3020",
+   "at": "caster",
+   "life": 0.5,
+   "size": 1.0,
+   "y": 0.05,
+   "ground": true
+  },
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 0.8,
+   "size": 1.0
+  },
+  {
+   "type": "lock",
+   "start": 0.1,
+   "c1": "#ffd27a",
+   "c2": "#ff6a1f",
+   "at": "caster",
+   "life": 0.5,
+   "size": 0.6,
+   "y": 1.0
+  }
+ ]
+}

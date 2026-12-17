@@ -86,9 +86,9 @@
  },
  "Biozen": {
   "r": "SSR",
-  "cls": "Scientist",
-  "role": "Support / Debuff",
-  "weapon": "Chemical Device",
+  "cls": "Genetic Engineer",
+  "role": "Summoner",
+  "weapon": "Genetic Cards",
   "c": "#a2ff60",
   "prio": false,
   "st": {
@@ -103,37 +103,33 @@
   },
   "sk": [
    {
-    "n": "Chemical Shot",
-    "d": "ยิงสารเคมี 95%"
+    "n": "Gene Shot",
+    "d": "ดีดกระสุนชีวภาพจากการ์ดพันธุกรรม 95%"
    },
    {
-    "n": "Bio Contamination",
-    "d": "สารปนเปื้อน AoE 110% ลด DEF 12% และความต้านทาน 20% 2 เทิร์น"
+    "n": "Hybrid Beast",
+    "d": "เรียกมอนสเตอร์ลูกผสมพุ่งข่วน 2 ครั้งแล้วกัด รวม 240%"
    },
    {
-    "n": "Research Insight",
-    "d": "เมื่อใช้สกิล ทั้งทีมได้ ATK +12% 2 เทิร์น และ Biozen ฟื้น HP 8%"
+    "n": "Genetic Adaptation",
+    "d": "มอนสเตอร์โจมตีสะสม Genetic Data ครบ 5 การเรียกครั้งถัดไปแรงขึ้น +50%"
    },
    {
-    "n": "Genetic Override",
-    "d": "AoE 230% ลด DEF 25% และความต้านทาน 30% 2 เทิร์น"
+    "n": "Ultimate Chimera",
+    "d": "หลอมการ์ดเป็นไคเมร่า โจมตีศัตรูทุกตัว 3 ครั้ง แล้วทุบปิดท้าย รวม 230%"
    }
   ],
   "p": {
    "b": 0.95,
-   "a": 1.1,
-   "adef": 0.12,
-   "ares": 0.2,
-   "tatk": 0.12,
-   "heal": 0.08,
-   "u": 2.3,
-   "udef": 0.25,
-   "ures": 0.3
+   "a": 2.4,
+   "g": 5,
+   "gb": 0.5,
+   "u": 2.3
   }
  },
  "Rinael": {
   "r": "SR",
-  "cls": "Hero",
+  "cls": "General / Hero",
   "role": "Combo DPS",
   "weapon": "Spear",
   "c": "#ff60af",
@@ -150,29 +146,27 @@
   },
   "sk": [
    {
-    "n": "Swift Spear",
-    "d": "แทงหอกรวดเร็ว 130%"
+    "n": "Hero Spear",
+    "d": "พุ่งแทงหอกตรงหนึ่งครั้ง 130%"
    },
    {
-    "n": "Bunny Rush",
-    "d": "พุ่งแทง 300% แล้วพลิกศัตรูไปท้ายคิว (Delay)"
+    "n": "Spiral Wave",
+    "d": "หมุนหอกปล่อยคลื่นลม 3 ครั้ง แล้วพุ่งทะลวง รวม 300% ตัวข้างโดน 60%"
    },
    {
-    "n": "Miracle Bond",
-    "d": "เมื่อใช้สกิล ได้ SPD +15 2 เทิร์น และฟื้น HP 6%"
+    "n": "Rabbit Reflex",
+    "d": "เมื่อหลบได้ ได้ SPD +20 สำหรับการกระทำถัดไป"
    },
    {
-    "n": "Moonlit Ascension",
-    "d": "AoE 7×42% แล้วเข้าสู่ Moonlight Form 2 เทิร์น: ATK +25% และ Basic เป็น Blast"
+    "n": "Seven Color Cascade",
+    "d": "กระโดดพุ่งลง ปล่อยวงคลื่น 7 สี AoE 7×42%"
    }
   ],
   "p": {
    "b": 1.3,
    "a": 3.0,
-   "spd": 15,
-   "heal": 0.06,
-   "u": 0.42,
-   "moon": 0.25
+   "rspd": 20,
+   "u": 0.42
   }
  },
  "Dargan": {
@@ -267,8 +261,8 @@
  "Azhara": {
   "r": "SSR",
   "cls": "Key Master",
-  "role": "Support / Debuffer",
-  "weapon": "Keyblade",
+  "role": "Controller",
+  "weapon": "Key / Justice Ray",
   "c": "#d460ff",
   "prio": false,
   "st": {
@@ -283,20 +277,20 @@
   },
   "sk": [
    {
-    "n": "Key Slash",
-    "d": "ฟันด้วยคีย์เบลด 100%"
+    "n": "Key Shot",
+    "d": "สร้างกุญแจพลังงานยิงใส่เป้าหมาย 100%"
    },
    {
-    "n": "Lockdown",
-    "d": "วงเวทตรึง 260% ลด SPD 15 และ DEF 20% 2 เทิร์น"
+    "n": "Justice Ray",
+    "d": "เรียกอาวุธยิงลำแสงทะลวง 260% ตัวข้างโดน 50% ลด SPD 15 และ DEF 20% 2 เทิร์น"
    },
    {
-    "n": "Timekeeper",
-    "d": "ใช้สกิลสะสมเวลา ครบ 3 ครั้ง ทีมได้ +1 SP"
+    "n": "Master Strategist",
+    "d": "เมื่อทำให้ศัตรูติดล็อกหรือถูกลดความสามารถ ได้เกจอัลติเมท +10"
    },
    {
-    "n": "Eternal Key",
-    "d": "AoE 280% Vulnerable +10% และมีโอกาส 75% ถูกล็อก (Bind)"
+    "n": "Key of Dominion",
+    "d": "กุญแจล้อมสนาม ล็อกศัตรู เปิดประตูยิง AoE 280% Vulnerable +10% และโอกาส 75% ถูกล็อก"
    }
   ],
   "p": {
@@ -304,6 +298,7 @@
    "a": 2.6,
    "aspd": 15,
    "adef": 0.2,
+   "gain": 10,
    "u": 2.8,
    "vuln": 0.1,
    "bind": 0.75
@@ -312,8 +307,8 @@
  "Bombo": {
   "r": "SR",
   "cls": "Monster",
-  "role": "AoE / Debuff",
-  "weapon": "Bomb",
+  "role": "Artillery DPS",
+  "weapon": "Cannon / Bombs",
   "c": "#ffa060",
   "prio": false,
   "st": {
@@ -328,29 +323,28 @@
   },
   "sk": [
    {
-    "n": "Bomb Throw",
-    "d": "โยนระเบิด Blast 100% ตัวข้าง 50%"
+    "n": "Cannon Pop",
+    "d": "ยิงลูกระเบิดใส่เป้าหมาย 100% ตัวข้างโดน 50%"
    },
    {
-    "n": "Explosive Chain",
-    "d": "ระเบิดหลายลูก AoE 135% ลด DEF 15% 2 เทิร์น"
+    "n": "Bombing Parade",
+    "d": "กระโดดยิงระเบิด 3 ระลอกใส่ศัตรูทุกตัว รวม 135% ลด DEF 15% 2 เทิร์น"
    },
    {
-    "n": "Self-Destruct",
-    "d": "เมื่อถูกโจมตี 25% ระเบิดตัวเอง AoE 60% และฟื้น HP 8%"
+    "n": "Monster Resilience",
+    "d": "หลังใช้สกิลหรืออัลติเมท เปลี่ยนร่างได้โล่ 12% ของ HP และลดดาเมจครั้งถัดไป 30%"
    },
    {
-    "n": "Big Bang",
-    "d": "ระเบิดครั้งใหญ่ AoE 320%"
+    "n": "Total Annihilation",
+    "d": "แปลงร่างเต็มรูปแบบ ยิงกระสุนรัว 2 ชุดแล้วขว้างระเบิดใหญ่ AoE รวม 320%"
    }
   ],
   "p": {
    "b": 1.0,
    "a": 1.35,
    "adef": 0.15,
-   "sd": 0.25,
-   "sdm": 0.6,
-   "sdh": 0.08,
+   "sh": 0.12,
+   "dr": 0.3,
    "u": 3.2
   }
  },

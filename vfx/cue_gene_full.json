@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "name": "Genetic Adaptation · Ready",
+ "layers": [
+  {
+   "type": "ribbons",
+   "start": 0,
+   "c1": "#7dff4a",
+   "c2": "#e6ff7a",
+   "at": "caster",
+   "life": 0.8,
+   "size": 0.9,
+   "count": 2
+  },
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#e6ff7a",
+   "c2": "#7dff4a",
+   "at": "caster",
+   "life": 0.7,
+   "size": 0.9
+  }
+ ]
+}

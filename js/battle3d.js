@@ -222,12 +222,17 @@ function dropView(u,v){S.remove(v.root);if(v.gun)S.remove(v.gun);VIEWS.delete(u)
 const MOVES={kael:{basic:['punch',1.3],active:['magic',1.4],ult:['cast',1.2]},veyra:{basic:['v_fire',1.1],active:['v_gunplay',1.2],ult:['v_fire',.55]},
   /* heroes on a stand-in body with their own extra clips (data/anims/<file>.json, made for Kael's body from the fighters' rigs) */
   Kairo:{basic:['punch',1.35],active:['k_combo',1.3],ult:['k_double',1.2],pose:{active:['k_taunt',1.25],ult:['k_stance',.9]}},
-  Dargan:{basic:['d_heavy',1.2],active:['d_spin',1.15],ult:['d_heavy',.9],pose:{active:['cast',1.2],ult:['cast',.85]}}};
+  Dargan:{basic:['d_heavy',1.2],active:['d_spin',1.15],ult:['d_heavy',.9],pose:{active:['cast',1.2],ult:['cast',.85]}},
+  Rinael:{basic:['r_thrust',1.3],active:['r_spin',1.2],ult:['r_jump',1.05],pose:{active:['r_dance',1.2],ult:['r_spin',.8]}},
+  Azhara:{basic:['a_flick',1.25],active:['a_ray',1.1],ult:['a_dominion',1.0],pose:{active:['a_call',1.2],ult:['a_call',.9]}}};
 /* the clip each hero holds while the camera shows them before an Active or Ultimate (falls back to the move's own clip) */
-const POSE={kael:{active:['cast',1.2],ult:['cast',1.1]},Veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]},veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]}};
+const POSE={kael:{active:['cast',1.2],ult:['cast',1.1]},Biozen:{active:['mage_soell_cast',1.1],ult:['mage_soell_cast_7',.95]},Veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]},veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]}};
 /* when the blow lands, in seconds into each clip (from the hand speed of each clip), so hits wait for the swing */
-const HITAT={punch:[.37],magic:[1.1],cast:[.63],k_combo:[.37,.77,1.53,2.27],k_double:[.63,1.2],d_heavy:[.78],d_spin:[.93],v_fire:[.25],v_gunplay:[.9]};
-const XCLIP={Kairo:['kairo_combo','kairo_double','kairo_stance','kairo_taunt'],Dargan:['dargan_heavy','dargan_spin','dargan_combo']};const XC={};
+const HITAT={punch:[.37],magic:[1.1],cast:[.63],k_combo:[.37,.77,1.53,2.27],k_double:[.63,1.2],d_heavy:[.78],d_spin:[.93],v_fire:[.25],v_gunplay:[.9],
+  r_thrust:[1.0],r_spin:[.83,1.17,1.53],r_jump:[1.2],a_flick:[.6],a_ray:[1.87],a_dominion:[.8,1.5],
+  mage_soell_cast:[.6],mage_soell_cast_7:[.8,1.87],_360_Power_Spin_Jump:[.73,1.0,1.2,2.0]};
+const XCLIP={Kairo:['kairo_combo','kairo_double','kairo_stance','kairo_taunt'],Dargan:['dargan_heavy','dargan_spin','dargan_combo'],
+  Rinael:['rinael_thrust','rinael_spin','rinael_dance','rinael_jump'],Azhara:['azhara_flick','azhara_ray','azhara_dominion','azhara_call']};const XC={};
 function needX(n){if(!XCLIP[n]||XC[n])return;XC[n]=Promise.all(XCLIP[n].map(clipJSON)).then(L=>XC[n]=L.filter(Boolean).map(j=>{const c=THREE.AnimationClip.parse(j);c.userData={hip:j.hipY};return c})).catch(()=>XC[n]=[])}
 const movesOf=v=>MOVES[v.u.name]||MOVES[v.key]||{};
 /* skill → NU VFX Studio effect, from data/skill_vfx.json ("Name:kind": file in vfx/, kind = basic | active | ult); plays beside the skill, never holds it up */
@@ -249,8 +254,8 @@ B3D.cue=(u,name,t)=>{if(!B3D.on||!B3D.fx||!B3D.fx.nu)return;B3D.fx.nu.play('cue_
 B3D.intro=async(u,t,kind,opt)=>{if(!B3D.on||!B3D.fx||!B3D.fx.skillCam)return;B3D.pose(u,kind);try{await B3D.fx.skillCam(u,t,kind,opt||{})}catch(e){console.error('cam',e)}};
 
 /* ---------- a greatsword in Dargan's hands: Kael's sword mesh, bigger, in his colours, held by the right hand bone ---------- */
-const BLADE={Dargan:{size:1.75,col:0xff3040,rot:[Math.PI/2,0,0],off:[0,.06,.02]}};
-function heldBlade(v,o){const w=B3D.fx.weapon('sword',1);const hb=v.bones.RightHand;hb.updateMatrixWorld(true);const ws=hb.getWorldScale(V()).x||1;
+const BLADE={Dargan:{size:1.75,col:0xff3040,rot:[Math.PI/2,0,0],off:[0,.06,.02]},Rinael:{kind:'spear',size:1.25,col:0xff60af,rot:[Math.PI/2,0,0],off:[0,.06,.02]}};
+function heldBlade(v,o){const w=B3D.fx.weapon(o.kind||'sword',1);const hb=v.bones.RightHand;hb.updateMatrixWorld(true);const ws=hb.getWorldScale(V()).x||1;
   w.traverse(m=>{const mt=m.material;if(mt&&mt.color&&(m.isSprite||mt.blending===THREE.AdditiveBlending||mt.type==='MeshBasicMaterial'))mt.color.setHex(o.col)});
   w.scale.setScalar(o.size/ws);w.rotation.set(...o.rot);w.position.set(...o.off).multiplyScalar(1/ws);hb.add(w);return w}
 B3D.blade=(n,rot,off)=>{const o=BLADE[n];if(rot)o.rot=rot;if(off)o.off=off;for(const [u,v] of VIEWS)if(u.name===n&&v.blade){v.blade.parent.remove(v.blade);v.blade=null}};

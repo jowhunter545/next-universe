@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "name": "Bombo · Cannon Pop",
+ "layers": [
+  {
+   "type": "flash",
+   "start": 0,
+   "c1": "#ffb060",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.08,
+   "size": 0.3
+  },
+  {
+   "type": "burst",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 0.25,
+   "size": 0.9,
+   "y": 0.9
+  },
+  {
+   "type": "orb",
+   "start": 0.02,
+   "c1": "#2a1a22",
+   "c2": "#ff6a1f",
+   "at": "path",
+   "life": 0.42,
+   "size": 0.6,
+   "arc": 1.4
+  },
+  {
+   "type": "burst",
+   "start": 0.44,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.5,
+   "size": 2.4
+  },
+  {
+   "type": "embers",
+   "start": 0.44,
+   "c1": "#6a5a5a",
+   "c2": "#ff6a1f",
+   "at": "target",
+   "life": 1.0,
+   "size": 1.0,
+   "count": 40
+  },
+  {
+   "type": "wave",
+   "start": 0.44,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.4,
+   "size": 1.2,
+   "y": 0.1,
+   "ground": true
+  },
+  {
+   "type": "shake",
+   "start": 0.44,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.25,
+   "size": 0.6
+  }
+ ],
+ "hits": [
+  0.44
+ ]
+}

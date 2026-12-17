@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "name": "Biozen · Gene Shot",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#7dff4a",
+   "c2": "#4fe3ff",
+   "at": "caster",
+   "life": 0.25,
+   "size": 0.5,
+   "count": 40
+  },
+  {
+   "type": "orb",
+   "start": 0.12,
+   "c1": "#7dff4a",
+   "c2": "#4fe3ff",
+   "at": "path",
+   "life": 0.3,
+   "size": 0.55,
+   "arc": 0.5
+  },
+  {
+   "type": "ribbons",
+   "start": 0.12,
+   "c1": "#4fe3ff",
+   "c2": "#7dff4a",
+   "at": "caster",
+   "life": 0.45,
+   "size": 0.5,
+   "count": 2
+  },
+  {
+   "type": "burst",
+   "start": 0.42,
+   "c1": "#7dff4a",
+   "c2": "#eaffd8",
+   "at": "target",
+   "life": 0.45,
+   "size": 1.8
+  },
+  {
+   "type": "embers",
+   "start": 0.42,
+   "c1": "#7dff4a",
+   "c2": "#4fe3ff",
+   "at": "target",
+   "life": 1.0,
+   "size": 0.8,
+   "count": 36
+  },
+  {
+   "type": "wave",
+   "start": 0.42,
+   "c1": "#7dff4a",
+   "c2": "#4fe3ff",
+   "at": "target",
+   "life": 0.4,
+   "size": 0.9,
+   "y": 0.9,
+   "ground": false
+  },
+  {
+   "type": "shake",
+   "start": 0.42,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.2,
+   "size": 0.4
+  }
+ ],
+ "hits": [
+  0.42
+ ]
+}

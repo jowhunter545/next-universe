@@ -1,6 +1,5 @@
 {
   "_help": "ผูกสกิลกับเอฟเฟกต์จาก NU VFX Studio: \"ชื่อตัวละคร:ชนิดสกิล\": \"ชื่อไฟล์ใน vfx/ (ไม่ต้องใส่ .json)\" ชนิดสกิลคือ basic, active หรือ ult (อัลติเมท Veyra ใช้ veyra_final_lockdown ผ่าน veyra_ult3d.js อยู่แล้ว ไม่ต้องใส่ที่นี่)",
-  "Bombo:ult": "cosmic_ult",
   "Elys:ult": "rainbow_orb",
   "Nyx:ult": "heal",
   "Kairo:ult": "kairo_charge",
