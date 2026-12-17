@@ -43,7 +43,8 @@ export function makeGear(THREE,{metal,dark,gold,glow,ink}){
       g.userData.tip=V(0,.16,0);g.userData.rope=1;return g}};
   /* the grip frame of a hand, in the rest pose: the long axis goes out the thumb side (rev: out the little-finger side; axis 'f': along the fingers) */
   function gripFrame(root,bones,side,o){root.updateMatrixWorld(true);const h=bones[side+'Hand'],fa=bones[side+'ForeArm'];if(!h||!fa)return null;
-    const hp=h.getWorldPosition(V()),ch=h.children.filter(c=>c.isBone);let f;
+    /* a hand given finger bones by js/hands.js keeps the forearm line, which every grip here was set against */
+    const hp=h.getWorldPosition(V()),ch=h.userData.mit?[]:h.children.filter(c=>c.isBone);let f;
     if(ch.length){const m=V();ch.forEach(c=>m.add(c.getWorldPosition(V())));f=m.multiplyScalar(1/ch.length).sub(hp)}else f=hp.clone().sub(fa.getWorldPosition(V()));
     const armLen=hp.distanceTo(fa.getWorldPosition(V()));f.normalize();
     let g=V(0,0,1);g.sub(f.clone().multiplyScalar(g.dot(f))).normalize();

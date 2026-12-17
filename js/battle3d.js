@@ -11,6 +11,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {FXAAPass} from 'three/addons/postprocessing/FXAAPass.js';
 import {makeVFX} from './vfx3d.js';
 import {makeGear,GEAR} from './gear.js';
+import {addFingers,smoothNormals} from './hands.js';
 
 const $=id=>document.getElementById(id);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -32,7 +33,7 @@ function setup(){
   cv3=$('cv3');
   try{R=new THREE.WebGLRenderer({canvas:cv3,antialias:false,alpha:false,powerPreference:HIGH?'high-performance':'default'})}catch(e){B3D.failed=true;return false}
   cv3.addEventListener('webglcontextlost',e=>{e.preventDefault();B3D.on=false;B3D.failed=true;cv3.style.display='none'});
-  R.setPixelRatio(Math.min(HIGH?1.75:1,devicePixelRatio));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;
+  R.setPixelRatio(Math.min(HIGH?1.75:1.5,devicePixelRatio));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;
   R.shadowMap.enabled=HIGH;R.shadowMap.type=THREE.PCFShadowMap;MAXANI=Math.min(8,R.capabilities.getMaxAnisotropy());
   S=new THREE.Scene();S.fog=new THREE.Fog(0x1a1240,16,44);camera=new THREE.PerspectiveCamera(40,16/9,.05,200);
   const HDR=R.extensions.has('EXT_color_buffer_half_float')||R.extensions.has('EXT_color_buffer_float');
@@ -144,7 +145,7 @@ async function loadModel(name){const J=await (await fetch('models/'+name+'.gltf'
   delete J.buffers[0].uri;J.buffers[0].byteLength=bin.length;const js=new TextEncoder().encode(JSON.stringify(J));const jl=Math.ceil(js.length/4)*4,bl=Math.ceil(bin.length/4)*4;
   const out=new Uint8Array(12+8+jl+8+bl),dv=new DataView(out.buffer);dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
   dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);out.set(bin,28+jl);
-  return new Promise((ok,fail)=>loader.parse(out.buffer,'models/',ok,fail))}
+  return new Promise((ok,fail)=>loader.parse(out.buffer,'models/',ok,fail)).then(g=>{addFingers(THREE,g.scene);smoothNormals(THREE,g.scene);return g})}
 /* three.js reads a clip's userData as a JSON string: a clip file that stores it as an object would fail to load, so drop it */
 const clipJSON=n=>fetch('data/anims/'+n+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j.userData!=='string')delete j.userData;return j}).catch(()=>null);
 const noPos=c=>{c=c.clone();c.tracks=c.tracks.filter(t=>!t.name.endsWith('.position'));return c};
@@ -211,10 +212,15 @@ function prep(root,map,rim,ink=0x120c26){const mats=[];root.traverse(o=>{if(o.is
 const TEXCACHE={};
 /* ---------- fingers: a hand pose built from each hand's own finger bones (models that have them), for clips that leave the fingers straight ----------
    each finger joint bends toward the palm about its own axis, found once in the bind pose; the thumb bends less */
-const GRIP={Toran:'grip',Veyra:'grip',Elys:'grip',Kairo:'fist',Kael:'fist',Riven:'grip',Dargan:'grip',Rinael:'grip',Azhara:'grip',Umbrix:'grip',Mira:'soft',Nyx:'soft'};
-const GRIPA={fist:[[1.45,1.6,1.1],[.55,.65,.5]],grip:[[1.2,1.4,1.0],[.45,.55,.4]],soft:[[.3,.45,.35],[.12,.18,.12]]};
+const GRIP={Toran:'grip',Veyra:'grip',Elys:'grip',Kairo:'fist',Kael:'fist',Riven:'grip',Dargan:'grip',Rinael:'grip',Azhara:'grip',Umbrix:'grip',Mira:'soft',Nyx:'soft',Biozen:'soft',Graviss:'soft'};
+const GRIPA={fist:[[1.45,1.6,1.1],[.55,.65,.5]],grip:[[1.2,1.4,1.0],[.45,.55,.4]],soft:[[.3,.45,.35],[.12,.18,.12]],claw:[[.55,.75,.5],[.3,.35,.25]],open:[[.18,.25,.2],[.1,.12,.1]]};
 function fingerRig(root,mode){const out=[];root.updateMatrixWorld(true);const P=o=>o.getWorldPosition(V()),hips=root.getObjectByName('mixamorigHips');if(!hips)return null;const hx=P(hips);
   for(const side of ['Right','Left']){const h=root.getObjectByName('mixamorig'+side+'Hand');if(!h)continue;const hp=P(h);
+    /* bodies without finger bones: the chains js/hands.js added (fingers bend as one, thumb on its own) */
+    const mt=h.userData.mit;if(mt){const get=nm=>root.getObjectByName(nm);
+      mt.f.forEach((nm,k)=>{const b=get(nm);if(b)out.push({b,bind:b.quaternion.clone(),ax:V().fromArray(mt.fax),k,thumb:false,q:new THREE.Quaternion(),tq:new THREE.Quaternion()})});
+      if(mt.tax)mt.t.forEach((nm,k)=>{const b=get(nm);if(b)out.push({b,bind:b.quaternion.clone(),ax:V().fromArray(mt.tax),k,thumb:true,q:new THREE.Quaternion(),tq:new THREE.Quaternion()})});
+      out.push({b:h,bind:h.quaternion.clone(),ax:V().fromArray(mt.fax),k:0,wr:true,q:new THREE.Quaternion(),tq:new THREE.Quaternion()});continue}
     const ch=h.children.filter(c=>c.isBone).map(c=>{const L=[c];while(L.length<4){const n=L[L.length-1].children.find(x=>x.isBone);if(!n)break;L.push(n)}return L}).filter(L=>L.length>=2);if(ch.length<4)continue;
     const base=ch.map(L=>P(L[0])),th=base.reduce((b,p,i)=>p.distanceTo(hp)<base[b].distanceTo(hp)?i:b,0),oth=ch.map((_,i)=>i).filter(i=>i!==th);
     const f=oth.reduce((a,i)=>a.add(base[i]),V()).multiplyScalar(1/oth.length).sub(hp);
@@ -222,12 +228,26 @@ function fingerRig(root,mode){const out=[];root.updateMatrixWorld(true);const P=
     const n=V().crossVectors(f,V().subVectors(base[near],base[far])).normalize();if(n.dot(V(hx.x,hp.y,hp.z).sub(hp))<0)n.negate();
     ch.forEach((L,i)=>{for(let k=0;k<Math.min(3,L.length);k++){const b=L[k],d=k+1<L.length?P(L[k+1]).sub(P(b)):P(b).sub(P(L[k-1]));
       const wq=b.getWorldQuaternion(new THREE.Quaternion()).invert(),ax=V().crossVectors(d,n).normalize().applyQuaternion(wq);
-      out.push({b,bind:b.quaternion.clone(),ax,k,thumb:i===th,q:new THREE.Quaternion(),tq:new THREE.Quaternion()})}})}
-  if(!out.length)return null;const A=GRIPA[mode]||GRIPA.soft;for(const f of out)f.q.setFromAxisAngle(f.ax,A[f.thumb?1:0][f.k]);return out}
+      out.push({b,bind:b.quaternion.clone(),ax,k,thumb:i===th,q:new THREE.Quaternion(),tq:new THREE.Quaternion()})}});
+    /* the wrist bends about the same line the knuckles do: + toward the palm, - back */
+    out.push({b:h,bind:h.quaternion.clone(),ax:V().crossVectors(f,n).normalize().applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()).invert()),k:0,wr:true,q:new THREE.Quaternion(),tq:new THREE.Quaternion()})}
+  if(!out.length)return null;out.mode=null;out.base=GRIPA[mode]?mode:'soft';handShape(out,out.base,1);return out}
+/* a hand shape: finger curl [fingers k0..k2],[thumb k0..k2] and the wrist bend.
+   claw: fingers half-closed and the wrist bent back, palms up, for spells and summons */
+const WRIST={fist:0,grip:0,soft:0,claw:-.55,open:-.25};
+const CLIPHAND={cast:'claw',magic:'claw',m_spark:'claw',m_quasar:'claw',m_nova:'claw',g_field:'claw',g_raise:'claw',g_collapse:'claw',a_call:'claw',a_dominion:'claw'};
+const _hq=new THREE.Quaternion();
+function handShape(F,mode,k){const A=GRIPA[mode]||GRIPA.soft;for(const f of F){_hq.setFromAxisAngle(f.ax,f.wr?WRIST[mode]||0:A[f.thumb?1:0][f.k]);if(k>=1)f.q.copy(_hq);else f.q.slerp(_hq,k)}}
 /* how much of the pose now playing comes from clips that move the fingers themselves */
 const FTR=new WeakMap();
-function fingW(v){let w=0;for(const a of v.mixer._actions){if(!a.isRunning())continue;const c=a.getClip();let h=FTR.get(c);if(h===undefined){const names=new Set(v.fing.map(f=>f.b.name));h=c.tracks.some(t=>names.has(t.name.split('.')[0]));FTR.set(c,h)}if(h)w+=a.getEffectiveWeight()}return Math.min(1,w)}
-function fingers(v){const w=fingW(v);for(const f of v.fing){f.tq.copy(f.bind).multiply(f.q);if(w>.001)f.b.quaternion.slerp(f.tq,1-w);else f.b.quaternion.copy(f.tq)}}
+/* per clip: [moves the fingers, moves the wrists] */
+function fingW(v){let w=0,ww=0;for(const a of v.mixer._actions){if(!a.isRunning())continue;const c=a.getClip();let h=FTR.get(c);
+    if(h===undefined){const fn=new Set(v.fing.filter(f=>!f.wr).map(f=>f.b.name)),hn=new Set(v.fing.filter(f=>f.wr).map(f=>f.b.name)),tn=c.tracks.map(t=>t.name.split('.')[0]);h=[tn.some(n=>fn.has(n)),tn.some(n=>hn.has(n))];FTR.set(c,h)}
+    const e=a.getEffectiveWeight();if(h[0])w+=e;if(h[1])ww+=e}return [Math.min(1,w),Math.min(1,ww)]}
+/* the hand shape follows the clip now playing (CLIPHAND), easing between shapes; clips that animate the fingers or wrists themselves win */
+function fingers(v){const F=v.fing,[w,ww]=fingW(v);const nm=v.act&&v.act.getClip().name,mode=CLIPHAND[nm]||F.base;
+  if(F.mode!==mode){F.mode=mode;F.blend=0}if(F.blend<1){F.blend=Math.min(1,F.blend+.12);handShape(F,mode,F.blend<1?.18:1)}
+  for(const f of F){f.tq.copy(f.bind).multiply(f.q);const k=f.wr?ww:w;if(k>.001)f.b.quaternion.slerp(f.tq,1-k);else f.b.quaternion.copy(f.tq)}}
 function heroView(u,sc=S){const n=u.name,col=C[n].c;
   if(n==='Bombo')return bomboView(u,sc);
   if(HEROES[n])needHero(n);const mine=HEROES[n]&&BASE[n];
