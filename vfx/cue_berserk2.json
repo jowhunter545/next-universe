@@ -1,0 +1,35 @@
+{
+ "v": 1,
+ "name": "Berserker Blood MAX",
+ "layers": [
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ff9aa8",
+   "at": "caster",
+   "life": 0.8,
+   "size": 1.25,
+   "intensity": 1.5
+  },
+  {
+   "type": "pillar",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "caster",
+   "life": 0.5,
+   "size": 0.8
+  },
+  {
+   "type": "embers",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "caster",
+   "life": 0.9,
+   "size": 1,
+   "count": 40
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "v": 1,
+ "name": "Fighting Instinct เต็ม",
+ "layers": [
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 0.35,
+   "size": 1.3,
+   "y": 1.2
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.5,
+   "y": 1.2,
+   "count": 24
+  }
+ ]
+}

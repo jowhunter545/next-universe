@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "name": "Kairo · Meteor Combo หมัดสุดท้าย",
+ "layers": [
+  {
+   "type": "orb",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "path",
+   "life": 0.28,
+   "size": 0.9,
+   "y": 2.6,
+   "arc": 2.2
+  },
+  {
+   "type": "burst",
+   "start": 0.26,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.55,
+   "size": 3
+  },
+  {
+   "type": "crack",
+   "start": 0.26,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 1,
+   "size": 2.6,
+   "y": 1
+  },
+  {
+   "type": "vortex",
+   "start": 0.26,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.8,
+   "size": 2.4,
+   "ground": true,
+   "spin": -1.5
+  },
+  {
+   "type": "sparks",
+   "start": 0.26,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.8,
+   "size": 1.2,
+   "count": 110
+  },
+  {
+   "type": "rays",
+   "start": 0.26,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.45,
+   "size": 3.4
+  },
+  {
+   "type": "flash",
+   "start": 0.26,
+   "c1": "#ffb27a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.2,
+   "size": 0.7
+  },
+  {
+   "type": "shake",
+   "start": 0.26,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.4,
+   "size": 0.9
+  }
+ ],
+ "hits": [
+  0.26
+ ]
+}

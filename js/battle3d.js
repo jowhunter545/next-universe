@@ -110,7 +110,7 @@ const OWN={Kael:'kael'};
 /* heroes with their own rigged model (models/<file>.gltf). idle: a shared idle clip (data/anims) or one of the model's clips.
    moves: clip, speed, and optionally a start/end in seconds to use only part of a long clip */
 const HEROES={
-  Veyra:{file:'veyra2',json:['veyra_idle','veyra_v_fire','veyra_v_gunplay'],moves:{basic:['v_fire',1.1],active:['v_gunplay',1.2],ult:['Forward_Roll_and_Fire',1.35]}},
+  Veyra:{file:'veyra2',json:['veyra_idle','veyra_v_fire','veyra_v_gunplay'],moves:{basic:['v_fire',1.1],active:['v_fire',.8],ult:['Forward_Roll_and_Fire',1.35]}},
   Biozen:{file:'biozen',json:['kael_idle'],moves:{basic:['mage_soell_cast',1.4],active:['mage_soell_cast_7',1.3],ult:['_360_Power_Spin_Jump',1.25]}},
   Elys:{file:'elys',json:['veyra_idle'],moves:{basic:['mage_soell_cast_4',1.4],active:['mage_soell_cast_7',1.3],ult:['mage_soell_cast_5',1.3,0,3.4]}},
   Mira:{file:'mira',json:['kael_idle'],moves:{basic:['Sword_Judgment',1.5,0,2.4],active:['Double_Blade_Spin',1.45,0,3.2],ult:['Phantom_Dance',1.2]}},
@@ -137,7 +137,8 @@ function needHero(n){const H=HEROES[n];if(!H||BASE[n]||LOADING[n])return;LOADING
   let tex=null;g.scene.traverse(o=>{if(o.isMesh&&!tex)tex=o.material.map});
   g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene,true),h=bb.max.y-bb.min.y;
   BASE[n]={scene:g.scene,clips,tex,scale:h>.3?HERO_H3/h:1};MOVES[n]=H.moves})().catch(e=>{console.error('model '+n,e);LOADING[n]='failed'})}
-B3D.need=names=>names.forEach(needHero);
+B3D.need=names=>names.forEach(n=>{needHero(n);needX(n)});
+function addX(n,mixer,A){if(Array.isArray(XC[n]))for(const c of XC[n])if(!A[c.name])A[c.name]=mixer.clipAction(c);return Array.isArray(XC[n])}
 const FEMALE=new Set(['Veyra','Elys','Azhara','Graviss','Nyx','Rinael']);
 const BASE={};let gunBase=null;
 function hueOf(hex){const c=new THREE.Color(hex),h={};c.getHSL(h);return h.h*360}
@@ -168,7 +169,7 @@ function heroView(u,sc=S){const n=u.name,col=C[n].c;
   const root=skClone(B_.scene);let map=null;
   if(!own){map=TEXCACHE[n]||(TEXCACHE[n]=recolor(B_.tex.image,{hue:hueOf(col),sat:1.1,light:1}))}
   const mats=prep(root,map,new THREE.Color(col).lerp(new THREE.Color(0xffffff),.45).getHex());sc.add(root);
-  const mixer=new THREE.AnimationMixer(root),A={};for(const c of B_.clips)A[c.name]=mixer.clipAction(c);
+  const mixer=new THREE.AnimationMixer(root),A={};for(const c of B_.clips)A[c.name]=mixer.clipAction(c);needX(n);addX(n,mixer,A);
   const v={u,root,mats,mixer,A,act:null,key,hero:true,h:HERO_H3,bones:{},pend:null,last:V(),spd:0,yaw:Math.PI,s0:B_.scale||1,standin:HEROES[n]&&!mine?n:null};root.scale.setScalar(v.s0);
   root.traverse(o=>{if(o.isBone)v.bones[o.name.replace('mixamorig','')]=o});
   if(n==='Veyra'&&gunBase){v.gun=gunBase.clone();v.gun.scale.setScalar(.95);sc.add(v.gun)}
@@ -218,13 +219,41 @@ function viewOf(u){let v=VIEWS.get(u);if(!v){v=u.side==='P'?heroView(u):enemyVie
 function dropView(u,v){S.remove(v.root);if(v.gun)S.remove(v.gun);VIEWS.delete(u)}
 
 /* actions from the battle rules: pick a 3D motion for the skill */
-const MOVES={kael:{basic:['punch',1.3],active:['magic',1.4],ult:['cast',1.2]},veyra:{basic:['v_fire',1.1],active:['v_gunplay',1.2],ult:['v_fire',.55]}};
+const MOVES={kael:{basic:['punch',1.3],active:['magic',1.4],ult:['cast',1.2]},veyra:{basic:['v_fire',1.1],active:['v_gunplay',1.2],ult:['v_fire',.55]},
+  /* heroes on a stand-in body with their own extra clips (data/anims/<file>.json, made for Kael's body from the fighters' rigs) */
+  Kairo:{basic:['punch',1.35],active:['k_combo',1.3],ult:['k_double',1.2],pose:{active:['k_taunt',1.25],ult:['k_stance',.9]}},
+  Dargan:{basic:['d_heavy',1.2],active:['d_spin',1.15],ult:['d_heavy',.9],pose:{active:['cast',1.2],ult:['cast',.85]}}};
+/* the clip each hero holds while the camera shows them before an Active or Ultimate (falls back to the move's own clip) */
+const POSE={kael:{active:['cast',1.2],ult:['cast',1.1]},Veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]},veyra:{active:['v_gunplay',1.2],ult:['v_gunplay',1.05]}};
+/* when the blow lands, in seconds into each clip (from the hand speed of each clip), so hits wait for the swing */
+const HITAT={punch:[.37],magic:[1.1],cast:[.63],k_combo:[.37,.77,1.53,2.27],k_double:[.63,1.2],d_heavy:[.78],d_spin:[.93],v_fire:[.25],v_gunplay:[.9]};
+const XCLIP={Kairo:['kairo_combo','kairo_double','kairo_stance','kairo_taunt'],Dargan:['dargan_heavy','dargan_spin','dargan_combo']};const XC={};
+function needX(n){if(!XCLIP[n]||XC[n])return;XC[n]=Promise.all(XCLIP[n].map(clipJSON)).then(L=>XC[n]=L.filter(Boolean).map(j=>{const c=THREE.AnimationClip.parse(j);c.userData={hip:j.hipY};return c})).catch(()=>XC[n]=[])}
+const movesOf=v=>MOVES[v.u.name]||MOVES[v.key]||{};
 /* skill → NU VFX Studio effect, from data/skill_vfx.json ("Name:kind": file in vfx/, kind = basic | active | ult); plays beside the skill, never holds it up */
 let SVM=null;
 B3D.skillVfx=async(u,kind,t)=>{if(!B3D.on||!B3D.fx||!B3D.fx.nu)return;try{if(!SVM)SVM=fetch('data/skill_vfx.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
   const fx=(await SVM)[u.name+':'+kind];if(fx)await B3D.fx.nu.play(fx,u,t,{targets:t&&typeof live==='function'?live(t.side):undefined})}catch(e){console.error('nu vfx',e)}};
-B3D.act=(u,kind)=>{const v=VIEWS.get(u);if(!v)return;if(v.hero&&v.key){const m=(MOVES[v.key]||{})[kind];if(m)v.pend={clip:m[0],ts:m[1],t:performance.now()}}else v.pop=1};
+B3D.act=(u,kind)=>{const v=VIEWS.get(u);if(!v)return;if(v.hero&&v.key){const m=movesOf(v)[kind];if(m&&v.A[m[0]])v.pend={clip:m[0],ts:m[1],t:performance.now()};else{const f=MOVES[v.key]&&MOVES[v.key][kind];if(f)v.pend={clip:f[0],ts:f[1],t:performance.now()}}}else v.pop=1};
+/* the skill's showing pose: played at once, while the camera is in front of the hero */
+B3D.pose=(u,kind)=>{const v=VIEWS.get(u);if(!v||!v.hero||!v.mixer)return;const mv=movesOf(v),m=(mv.pose&&mv.pose[kind])||(POSE[u.name]||POSE[v.key]||{})[kind]||mv[kind];
+  if(m&&v.A[m[0]]){v.pend=null;play(v,m[0],{once:true,ts:m[1],fade:.22})}};
+/* seconds from the moment the attack clip starts until its blow lands (i: which blow); 0 off 3D */
+B3D.hitAt=(u,kind,i=0)=>{const v=VIEWS.get(u);if(!B3D.on||!v||!v.hero)return 0;const m=movesOf(v)[kind];if(!m||!v.A[m[0]])return 0;const h=HITAT[m[0]];if(!h)return 0;return h[Math.min(i,h.length-1)]/(m[1]||1)};
+/* waits until the attack clip has started and reached blow i (the hero may still be dashing in) */
+B3D.waitHit=async(u,kind,i=0,max=2.2)=>{const v=VIEWS.get(u);const at=B3D.hitAt(u,kind,i);if(!at||!v)return;const t0=performance.now();
+  for(;;){const m=movesOf(v)[kind],a=m&&v.A[m[0]];if(v.act===a&&!v.pend&&a.time*1>=at*(m[1]||1)-.02)return;if(performance.now()-t0>max*1000/(typeof TS==='function'?TS():1))return;await new Promise(r=>requestAnimationFrame(r))}};
+/* a short passive cue (vfx/cue_<name>.json) on the hero, only when the passive actually fires */
+B3D.cue=(u,name,t)=>{if(!B3D.on||!B3D.fx||!B3D.fx.nu)return;B3D.fx.nu.play('cue_'+name,u,t||u).catch(e=>console.error('cue',e))};
+/* camera for the skill: Active = in front of the hero for the pose, then behind for the attack; Ultimate = wind-up push-in, then pull out behind */
+B3D.intro=async(u,t,kind,opt)=>{if(!B3D.on||!B3D.fx||!B3D.fx.skillCam)return;B3D.pose(u,kind);try{await B3D.fx.skillCam(u,t,kind,opt||{})}catch(e){console.error('cam',e)}};
 
+/* ---------- a greatsword in Dargan's hands: Kael's sword mesh, bigger, in his colours, held by the right hand bone ---------- */
+const BLADE={Dargan:{size:1.75,col:0xff3040,rot:[Math.PI/2,0,0],off:[0,.06,.02]}};
+function heldBlade(v,o){const w=B3D.fx.weapon('sword',1);const hb=v.bones.RightHand;hb.updateMatrixWorld(true);const ws=hb.getWorldScale(V()).x||1;
+  w.traverse(m=>{const mt=m.material;if(mt&&mt.color&&(m.isSprite||mt.blending===THREE.AdditiveBlending||mt.type==='MeshBasicMaterial'))mt.color.setHex(o.col)});
+  w.scale.setScalar(o.size/ws);w.rotation.set(...o.rot);w.position.set(...o.off).multiplyScalar(1/ws);hb.add(w);return w}
+B3D.blade=(n,rot,off)=>{const o=BLADE[n];if(rot)o.rot=rot;if(off)o.off=off;for(const [u,v] of VIEWS)if(u.name===n&&v.blade){v.blade.parent.remove(v.blade);v.blade=null}};
 /* ---------- gun follows Veyra's hands ---------- */
 const gm=new THREE.Matrix4(),gq=new THREE.Quaternion(),gx=V(),gy=V(),gz=V(),UP=V(0,1,0);
 function placeGun(v,dt){const B_=v.bones;if(!B_.RightHand)return;v.root.updateMatrixWorld(true);
@@ -253,11 +282,16 @@ function sync(dt,t){const units=[...B.P,...B.E];
       if(!u.alive){v.dead=(v.dead||0)+dt;r.scale.multiplyScalar(Math.max(.01,1-v.dead*1.6));r.position.y-=v.dead*.6;r.visible=v.dead<.8}else{v.dead=0;r.visible=true}}
     else{if(!u.alive){r.rotation.z=Math.max(-1.4,(r.rotation.z||0)-dt*4)}else r.rotation.z=0;
       if(v.mixer){/* attack clip once the hero has stopped dashing */
-        if(v.pend&&v.spd<.8&&performance.now()-v.pend.t>120){play(v,v.pend.clip,{once:true,ts:v.pend.ts,fade:.12});v.pend=null}
-        if(v.once&&v.act&&v.act.time>=v.act.getClip().duration-.02){v.once=false;play(v,'idle',{fade:.25})}
-        if(!v.once){if(v.spd>2&&v.A.Running)play(v,'Running',{ts:1.3,fade:.12});else play(v,'idle',{fade:.3})}
-        v.mixer.update(dt);const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;if(hip)r.position.y=Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0);
-        if(u.hf>0&&v.bones.Spine)v.bones.Spine.rotation.x-=.35*u.hf}
+        if(!v.xok&&XCLIP[u.name])v.xok=addX(u.name,v.mixer,v.A);
+        if(v.pend&&v.spd<.8&&performance.now()-v.pend.t>120){play(v,v.pend.clip,{once:true,ts:v.pend.ts,fade:.18});v.pend=null}
+        /* start blending back to idle a little before the attack clip ends, so the body never freezes on its last frame */
+        if(v.once&&v.act){const d=v.act.getClip().duration,ts=Math.max(.2,v.act.timeScale||1);if(v.act.time>=d-.3*ts){v.once=false;play(v,'idle',{fade:.32})}}
+        if(!v.once){v.run=v.run?v.spd>.9:v.spd>2.2;if(v.run&&v.A.Running)play(v,'Running',{ts:1.3,fade:.18});else play(v,'idle',{fade:.35})}
+        v.mixer.update(dt);
+        /* lean into a dash and settle back: a damped tilt of the spine on top of the clip */
+        v.lean=(v.lean||0)+((v.run?Math.min(.22,v.spd*.03):0)-(v.lean||0))*(1-Math.exp(-8*dt));if(v.bones.Spine&&v.lean>.002)v.bones.Spine.rotation.x+=v.lean;const hip=v.act&&v.act.getClip().userData&&v.act.getClip().userData.hip;if(hip)r.position.y=Math.min(0,hip[Math.min(hip.length-1,Math.floor(v.act.time*30))]||0);
+        if(u.hf>0&&v.bones.Spine)v.bones.Spine.rotation.x-=.35*u.hf
+        if(BLADE[u.name]&&!v.blade&&B3D.fx&&B3D.fx.weapon&&v.bones.RightHand)v.blade=heldBlade(v,BLADE[u.name])}
       if(u.jy)r.position.y+=-u.jy*HERO_H3/HERO_H2;
       if(v.spark)v.spark.material.opacity=.6+.4*Math.sin(t*20);
       if(v.gun){placeGun(v,dt)}}

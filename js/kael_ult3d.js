@@ -373,7 +373,7 @@ async function ult0(u,api,fov0){const foes=()=>api.foes().filter(e=>e&&e.alive);
   const t2=Math.tan(fov0*Math.PI/360);camShot(k=>{const e=ease.inOut(k);const fv=fov0*(1-.42*e);camera.fov=fv;camera.updateProjectionMatrix();const d=1.0*t2/Math.tan(fv*Math.PI/360);
     return{pos:at(.18,1.68,d),look:at(0,1.63,0)}},.95,true);
   speedLines(.95,{cx:.5,cy:.42,c:'235,215,255',inner:.3});dim(.95,.35);
-  cutIn(1.05,'RANDOM ULTIMATE','Kael · Fortune\'s Arsenal · เปิดหีบโชคชะตา');
+  cutIn(1.05,'RAINBOW TREASURE','Kael · Ultimate · เปิดหีบสมบัติสายรุ้ง');
   glint(hand(u),1.6,.4);
   await wait(.78);flashAt(at(.05,1.66,.12),WHITE,.22,.22,TX.star,2.2);impactFrame(0,.08);punch(1.05,.25);await wait(.17);camera.fov=fov0;camera.updateProjectionMatrix();
 
