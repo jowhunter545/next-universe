@@ -1,0 +1,272 @@
+{
+ "v": 1,
+ "name": "Final Lockdown – Veyra",
+ "hits": [
+  1.45,
+  1.65,
+  1.85,
+  2.05,
+  3.45
+ ],
+ "cues": [
+  {
+   "t": 0.05,
+   "n": "windup"
+  },
+  {
+   "t": 0.6,
+   "n": "lock"
+  },
+  {
+   "t": 0.82,
+   "n": "lock"
+  },
+  {
+   "t": 1.04,
+   "n": "lock"
+  },
+  {
+   "t": 1.35,
+   "n": "shot"
+  },
+  {
+   "t": 1.55,
+   "n": "shot"
+  },
+  {
+   "t": 1.75,
+   "n": "shot"
+  },
+  {
+   "t": 1.95,
+   "n": "shot"
+  },
+  {
+   "t": 2.2,
+   "n": "charge"
+  },
+  {
+   "t": 3.2,
+   "n": "fire"
+  },
+  {
+   "t": 3.45,
+   "n": "impact"
+  }
+ ],
+ "layers": [
+  {
+   "type": "charge",
+   "at": "caster",
+   "start": 0,
+   "life": 0.7,
+   "size": 0.6,
+   "intensity": 0.9,
+   "c1": "#ff2a3c",
+   "c2": "#e6ecf5",
+   "y": 1.25,
+   "count": 50
+  },
+  {
+   "type": "reticle",
+   "at": "each",
+   "start": 0.15,
+   "life": 3.15,
+   "size": 1.6,
+   "intensity": 1,
+   "c1": "#ff2a3c",
+   "c2": "#dfe6f0",
+   "y": 1.1,
+   "stagger": 0.12
+  },
+  {
+   "type": "lock",
+   "at": "target",
+   "start": 0.6,
+   "life": 2.75,
+   "size": 0.55,
+   "intensity": 1.2,
+   "c1": "#ff2a3c",
+   "c2": "#f4f7fb",
+   "y": 1.1,
+   "stagger": 0.22
+  },
+  {
+   "type": "tracers",
+   "at": "path",
+   "start": 1.35,
+   "life": 0.9,
+   "size": 1,
+   "intensity": 1.3,
+   "c1": "#ff3048",
+   "c2": "#fff3e8",
+   "y": 1.25,
+   "count": 14
+  },
+  {
+   "type": "sparks",
+   "at": "each",
+   "start": 1.45,
+   "life": 0.8,
+   "size": 0.6,
+   "intensity": 1,
+   "c1": "#ff4050",
+   "c2": "#ffe9d6",
+   "y": 1.1,
+   "count": 50,
+   "stagger": 0.05
+  },
+  {
+   "type": "shake",
+   "at": "target",
+   "start": 1.4,
+   "life": 0.7,
+   "size": 0.35,
+   "intensity": 1
+  },
+  {
+   "type": "charge",
+   "at": "caster",
+   "start": 2.2,
+   "life": 1.0,
+   "size": 1,
+   "intensity": 1.4,
+   "c1": "#ff2240",
+   "c2": "#ffffff",
+   "y": 1.25,
+   "count": 110
+  },
+  {
+   "type": "rays",
+   "at": "caster",
+   "start": 2.6,
+   "life": 0.65,
+   "size": 2.2,
+   "intensity": 0.8,
+   "c1": "#ff2a3c",
+   "c2": "#ffffff",
+   "y": 1.25
+  },
+  {
+   "type": "shake",
+   "at": "caster",
+   "start": 2.7,
+   "life": 0.5,
+   "size": 0.25,
+   "intensity": 1
+  },
+  {
+   "type": "flash",
+   "at": "caster",
+   "start": 3.2,
+   "life": 0.22,
+   "size": 0.45,
+   "intensity": 1,
+   "c1": "#ff2a3c",
+   "c2": "#ffd6dc"
+  },
+  {
+   "type": "rays",
+   "at": "caster",
+   "start": 3.18,
+   "life": 0.4,
+   "size": 3,
+   "intensity": 1.3,
+   "c1": "#ff2a3c",
+   "c2": "#ffffff",
+   "y": 1.25
+  },
+  {
+   "type": "lance",
+   "at": "each",
+   "start": 3.2,
+   "life": 1.0,
+   "size": 1.3,
+   "intensity": 1.6,
+   "c1": "#ff1e3c",
+   "c2": "#ffffff",
+   "y": 1.2,
+   "stagger": 0.03
+  },
+  {
+   "type": "crack",
+   "at": "each",
+   "start": 3.42,
+   "life": 1.15,
+   "size": 2.6,
+   "intensity": 1.3,
+   "c1": "#ff2a3c",
+   "c2": "#ffffff",
+   "y": 1.1,
+   "stagger": 0.03
+  },
+  {
+   "type": "burst",
+   "at": "each",
+   "start": 3.42,
+   "life": 0.6,
+   "size": 2.4,
+   "intensity": 1.2,
+   "c1": "#ff3a4a",
+   "c2": "#fff2f0",
+   "y": 1.1,
+   "stagger": 0.03
+  },
+  {
+   "type": "rays",
+   "at": "each",
+   "start": 3.43,
+   "life": 0.7,
+   "size": 3.6,
+   "intensity": 1,
+   "c1": "#ff2a3c",
+   "c2": "#ffffff",
+   "y": 1.1,
+   "stagger": 0.03
+  },
+  {
+   "type": "sparks",
+   "at": "each",
+   "start": 3.43,
+   "life": 0.9,
+   "size": 1.1,
+   "intensity": 1.2,
+   "c1": "#ff3040",
+   "c2": "#fff6ea",
+   "y": 1.1,
+   "count": 120,
+   "stagger": 0.03
+  },
+  {
+   "type": "flash",
+   "at": "target",
+   "start": 3.44,
+   "life": 0.4,
+   "size": 0.9,
+   "intensity": 1,
+   "c1": "#ff2a3c",
+   "c2": "#ffffff"
+  },
+  {
+   "type": "shake",
+   "at": "target",
+   "start": 3.44,
+   "life": 0.65,
+   "size": 1.4,
+   "intensity": 1
+  },
+  {
+   "type": "embers",
+   "at": "each",
+   "start": 3.55,
+   "life": 0.95,
+   "size": 0.8,
+   "intensity": 0.9,
+   "c1": "#ff4a5a",
+   "c2": "#cfd8e6",
+   "y": 0,
+   "count": 40,
+   "stagger": 0.03
+  }
+ ]
+}

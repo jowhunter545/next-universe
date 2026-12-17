@@ -70,10 +70,25 @@ K.Veyra=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;let cb=0,cd=0;
   if(kind==='basic'){await sleep(120);beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,5,180);burst(H_(t).x,H_(t).y,'#fff',16,6);await hit(u,t,P.b,10,o,c)}
   else if(kind==='active'){const r=rightOf(t);burst(P_(u).x,P_(u).y,c,20,3,3,500);await sleep(260);{/* pierce: straight through the target and out the far side */const a=P_(u),h=H_(t),ex=a.x+(h.x-a.x)*2.6,ey=a.y+(h.y-a.y)*2.6;beam(a.x,a.y,ex,ey,c,20,480);beam(a.x,a.y,ex,ey,'#fff',6,480)}shake(7);
     await hit(u,t,P.a,20,o,c);if(debuff(t,'defdown:veyra',P.def,2))txt(H_(t).x,H_(t).y-90,'DEF↓',c,16);for(const x of r)await hit(u,x,P.a2,10,o,c)}
-  else{await tween(u,{oy:40},160);for(const e of live('E'))ring(H_(e).x,H_(e).y,c,46,900,3);await sleep(450);flash('#fff',.4);
-    for(const e of live('E')){beam(P_(u).x,P_(u).y,H_(e).x,H_(e).y,'#fff',14,500);burst(H_(e).x,H_(e).y,c,30,8,4,700)}shake(16);
-    for(const e of live('E')){await hit(u,e,P.u,20,o,c);if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-110,'หยุดนิ่ง',c,20)}await back(u)}
+  else{/* Final Lockdown: back-step, lock every foe, 4 burst volleys (P.u×.25 in all), then a piercing round (P.u×.75); Bind chance on the last */
+    const vol=P.u*.25/4,fin=P.u*.75,RED='#ff2a3c';
+    const bindAll=()=>{let any=false;for(const e of live('E'))if(debuff(e,'bind',1,1,P.bind)){any=true;txt(H_(e).x,H_(e).y-110,'หยุดนิ่ง',c,20)}if(any)sfx('bind')};
+    const volley=()=>Promise.all(live('E').map(e=>hit(u,e,vol,4,o,c))),final=()=>Promise.all(live('E').map(e=>hit(u,e,fin,20,o,c))).then(bindAll);
+    /* 3D: Studio effect vfx/veyra_final_lockdown.json with her motion and camera (veyra_ult3d.js); hits 0–3 volleys, 4 the final round */
+    const U3=!FAST&&window.B3D&&B3D.on&&B3D.fx&&B3D.fx.veyra?B3D.fx.veyra.ult:null;
+    if(U3){let dealt=false,ok=false;try{B.tot={v:0};
+      await U3(u,{foes:()=>live('E'),main:t,move:(to,ms)=>tween(u,to,ms),cue:n=>sfx(VEYRA_SFX[n]||n),hit:i=>{dealt=true;return i<4?volley():final()}});ok=true}
+      catch(e){console.error(e);window.nuErr&&nuErr('ult: '+e.message)}B.tot=null;totalHide();if(ok||dealt){await back(u);return}}
+    /* 2D */
+    await tween(u,{oy:45},300);sfx('charge');const L=live('E').slice().sort((a,b)=>a.x-b.x);
+    for(const e of L){ring(H_(e).x,H_(e).y,RED,52,1500,3);sfx('lock');await sleep(170)}
+    for(let i=1;i<L.length;i++)beam(H_(L[i-1]).x,H_(L[i-1]).y,H_(L[i]).x,H_(L[i]).y,RED,2,1100);
+    for(let v=0;v<4;v++){for(const e of live('E'))beam(P_(u).x,P_(u).y,H_(e).x+rnd(-12,12),H_(e).y+rnd(-12,12),'#fff3e8',3,120);sfx('shot');await volley();await sleep(140)}
+    sfx('charge');burst(P_(u).x,P_(u).y,RED,24,3,3,700);await sleep(650);sfx('snipe');flash('#fff',.45);
+    for(const e of live('E')){const a=P_(u),h=H_(e),ex=a.x+(h.x-a.x)*1.5,ey=a.y+(h.y-a.y)*1.5;beam(a.x,a.y,ex,ey,'#ff1e3c',22,520);beam(a.x,a.y,ex,ey,'#fff',7,520);burst(h.x,h.y,RED,30,8,4,700)}shake(16);
+    await final();await sleep(300);await back(u)}
 };
+const VEYRA_SFX={windup:'charge',lock:'lock',shot:'shot',charge:'charge',fire:'snipe',impact:'boom'};
 async function bioInsight(u){const P=u.p;icon(u,2,52);for(const p of allies())buff(p,'atkup:bio',P.tatk,2);heal(u,u,u.maxhp*P.heal)}
 K.Biozen=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){await proj(P_(u),H_(t),c,9,240);burst(H_(t).x,H_(t).y,c,18,6);await hit(u,t,P.b,10,{b},c)}

@@ -65,6 +65,9 @@ function sfx(type,vol=1){if(FAST||!AC||MUTE)return;const now=AC.currentTime;if(l
   else if(type==='heal'){tone(500,1000,.4,.25,'sine');tone(750,1500,.4,.15,'sine',.05)}
   else if(type==='charge'){tone(200,900,.6,.25,'sawtooth');tone(300,1300,.6,.15,'square',.1)}
   else if(type==='break'){tone(1200,300,.3,.4,'square');nz(5000,800,1,.3,.6)}
+  else if(type==='lock'){tone(1500,1500,.05,.22,'square');tone(2000,2000,.06,.18,'square',.06)}
+  else if(type==='snipe'){tone(140,40,.5,.9,'sawtooth');nz(6000,600,.6,.35,1);tone(1800,300,.12,.3,'square')}
+  else if(type==='bind'){tone(900,450,.35,.3,'triangle');tone(1350,675,.35,.18,'sine',.05)}
   }catch(e){}}
 const WK=['sword','hammer','gun','dagger','sword','axe'];
 async function flyW(from,to,kind,ms=260,col='#c9a6ff'){if(FAST)return;const ang=Math.atan2(to.y-from.y,to.x-from.x);const p={weap:1,kind,x:from.x,y:from.y,rot:ang,l:1e6,m:1e6,c:col,s:1.1};parts.push(p);const t0=performance.now(),dur=ms/TS();
