@@ -203,6 +203,7 @@ function heroTabInfo(n,locked){const c=C[n],u=heroStats(n),g=Object.keys((SAVE.g
   <div class="hRow"><div class="hBox hCard"><h4>อาวุธ</h4><div><img src="${n==='Kael'?'img/ui_dice.webp':iconSrc(n,0)}" alt=""><b>${c.weapon}</b><small>Lv.${1+brk}${g?` · อุปกรณ์ ${g}/6`:''}</small></div></div>
     <div class="hBox hCard"><h4>บทบาท</h4><div><img src="img/ui_role.webp" alt=""><b>${c.role}</b></div></div></div>
   <div class="hBox hPas"><img src="${iconSrc(n,2)}" alt=""><div><b>Passive : ${c.sk[2].n}</b><p>${c.sk[2].d}</p></div></div>
+  <button class="hTry" data-try="all">▶ ลองสกิลทั้งหมดในห้องฝึก<small>ใช้ได้ทุกตัวละคร ไม่ใช้พลังงาน ไม่ได้รางวัล</small></button>
   <div class="hBox hLore"><div class="hBH"><h4>${svg('det')} รายละเอียดตัวละคร</h4><button data-tab="sk" aria-label="ดูสกิลทั้งหมด">›</button></div><p>${LORE[n]||''}</p></div>
   ${locked?'':`<div class="hBtns"><button data-star>${canStar?'<i class="dot">!</i>':''}${svg('up')}<b>พัฒนา</b><small class="hSt">${[1,2,3,4,5,6].map(i=>`<i class="${i<=st?'on':''}">★</i>`).join('')}</small></button>
     <button data-brk>${svg('brk')}<b>ปลดขีดจำกัด</b><small>Lv สูงสุด ${lvCap(n)}</small></button><button data-fashion>${svg('fash')}<b>แฟชั่น</b><small>เร็ว ๆ นี้</small></button><button data-tab="sk">${svg('det')}<b>รายละเอียด</b><small>สกิลทั้งหมด</small></button></div>`}`}
@@ -215,7 +216,7 @@ function heroTabSk(n){const c=C[n],acc=SAVE.acc.lv,gate=acc>=10,sb=invN('skill0'
   return `<div class="hBox"><h4>สกิล</h4><p class="note">${gate?`ชิ้นส่วนสกิล ×${sb} · เครดิต ${(SAVE.gold||0).toLocaleString()} · ดาเมจสกิล +${EV.skill.bonus*100}% ต่อเลเวล`:`🔒 อัปสกิลได้เมื่อเลเวลบัญชีถึง 10 (ตอนนี้ Lv ${acc}) · ผ่านด่านเพื่อเพิ่มเลเวลบัญชี`}</p>
   ${[0,1,2,3].map(i=>{const kind=SKK[i],lv=i===2?null:skLv(n,kind),max=EV.skill.max,g=EV.skill.gold[lv]||0,bk=EV.skill.books[lv]||0,needM=lv>=5?1:0,can=gate&&lv<max&&SAVE.gold>=g&&sb>=bk&&mc>=needM;
     return `<div class="hSk"><img src="${iconSrc(n,i)}" alt=""><div><span class="lvb">${['Basic','Active','Passive','Ultimate'][i]}${lv?` · Lv ${lv}/${max}`:''}</span><b>${c.sk[i].n}</b><p>${c.sk[i].d}</p>
-      ${lv&&lv<max?`<button data-sk="${kind}" ${can?'':'disabled'}>${gate?`อัปสกิล · ${itIcon('skill0','sm')}${bk}${needM?` + ${itIcon('chr3','sm')}1`:''} · เครดิต ${g.toLocaleString()}`:'🔒 บัญชี Lv 10'}</button>`:lv?'<small class="note">เลเวลสูงสุดแล้ว</small>':''}</div></div>`}).join('')}</div>`}
+      ${i!==2?`<button class="tryB" data-try="${kind}">▶ ลอง</button>`:''}${lv&&lv<max?`<button data-sk="${kind}" ${can?'':'disabled'}>${gate?`อัปสกิล · ${itIcon('skill0','sm')}${bk}${needM?` + ${itIcon('chr3','sm')}1`:''} · เครดิต ${g.toLocaleString()}`:'🔒 บัญชี Lv 10'}</button>`:lv?'<small class="note">เลเวลสูงสุดแล้ว</small>':''}</div></div>`}).join('')}</div>`}
 function heroTabGear(n){const eq=SAVE.gear.eq[n]||{};
   let h=`<div class="hBox"><h4>อุปกรณ์ 6 ช่อง</h4><div class="gslots">${GD.slots.map(([k,t,st])=>{const g=SAVE.gear.inv.find(x=>x.id===eq[k]);
     return `<button class="gs ${g?'r'+g.r:''} ${HV.slot===k?'on':''}" data-slot="${k}"><small>${t}</small>${g?`<b class="rt${g.r}">${gName(g)} +${g.lv}</b><small>${GD.stat_th[st]} ${gFmt(st,gVal(g))}</small>`:'<b style="color:var(--mute)">ว่าง</b><small>แตะเพื่อใส่</small>'}</button>`}).join('')}</div></div>`;
