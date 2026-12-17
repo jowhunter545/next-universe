@@ -107,8 +107,8 @@ async function hit(a,t,mult,bal,o={},col){
   if(!FAST){
     t.hf=1;t.kb=(t.side==='E'?1:-1)*Math.min(34,8+mult*7)*(r.crit?1.4:1);burst(hx+rnd(-15,15),hy+rnd(-15,15),col||'#fff',r.crit?16:9,r.crit?6:4,3,420);
     sfx(r.crit?'crit':'hit',Math.min(1,.5+mult*.25));if(r.brk)sfx('break');
-    txt(hx+rnd(-25,25),hy-10,Math.round(r.dmg).toLocaleString(),r.crit?'#ffd24d':(t.side==='P'?'#ff6b7f':'#fff'),r.crit?34:24);
-    if(r.crit)shake(5);
+    txt(hx+rnd(-25,25),hy-10,Math.round(r.dmg).toLocaleString(),r.crit?'#ffd24d':(t.side==='P'?'#ff6b7f':'#fff'),r.crit?36:24,r.crit?1050:900,{crit:r.crit});
+    if(r.crit){shake(6);flash('#fff',.22);stars(hx,hy-20,8,18)}else if(a.side==='P'&&B.actKind==='ult')stars(hx,hy-20,4,13);
     if(r.ev.includes('armor'))txt(hx,hy-100,'ARMOR BREAK!','#ffd24d',26,1100);
     if(r.ev.includes('phase'))txt(hx,hy-100,'PHASE BREAK!','#d9a6ff',26,1100);else if(r.ev.includes('layer'))txt(hx+30,hy-60,'ชั้นเฟส -1','#d9a6ff',15);
     if(r.ev.includes('int')){txt(hx,hy-125,'INTERRUPT!','#49e0ff',30,1200);ring(hx,hy,'#fff',110,500,6);flash('#49e0ff',.2)}
@@ -140,12 +140,12 @@ function linkAdd(){const n=nyxOn();if(!n||B.chain>=n.p.link)return;B.chain++;if(
 function preAct(u){if(u.name==='Kairo'&&(u.v.combo||0)>=10){u.v.combo=0;u.v.boost=1;if(!FAST)txt(u.x+(u.ox||0),u.y-285,'Combo Burst!','#ff8a3a',20,900)}}
 async function doUlt(u){
   const t=tgt();if(!t)return;B.busy=true;B.ultU=u;B.actKind='ult';R_();let b=linkUse()
-  logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);preAct(u);await cutIn(u,C[u.name].sk[3].n);if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,'ult',t);
+  logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);preAct(u);await cutIn(u,C[u.name].sk[3].n);skillCap(u,3);if(!B.tot)B.tot={v:0};if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,'ult',t);
   /* 3D Ultimate: wind-up shot in front of the hero, then the camera pulls out behind them (Kael and Veyra keep their own cinematic camera after the wind-up) */
   if(!FAST&&window.B3D&&B3D.on&&B3D.intro)await B3D.intro(u,t,'ult',{back:!OWNCAM.has(u.name)});
   window.B3D&&B3D.act(u,'ult');
   camTo(u.x+80,u.y-110,1.35,-.03,.25);await sleep(260);camTo(500,330,1.08,.02,.06);
-  await K[u.name](u,t,'ult',b);if(!b)linkAdd();B.actKind=null;u.v.boost=0;camReset(.06);u.en=5;u.ults=(u.ults||0)+1;bump('ult');dark=0;B.ultU=null;await sleep(250);B.busy=false;R_()
+  try{await K[u.name](u,t,'ult',b)}finally{skillCapHide();if(B.tot){B.tot=null;totalHide()}}if(!b)linkAdd();B.actKind=null;u.v.boost=0;camReset(.06);u.en=5;u.ults=(u.ults||0)+1;bump('ult');dark=0;B.ultU=null;await sleep(250);B.busy=false;R_()
 }
 const AI={
   Graviss:u=>B.sp>=1&&(B.field<3||B.fieldT<=1)&&B.sp>=1?'active':'basic',
@@ -164,12 +164,13 @@ async function playerAct(u,kind){
   const t=tgt();if(!t)return;B.busy=true;B.actKind=kind;R_();
   let b=linkUse();
   logf(`${u.name} ใช้ ${C[u.name].sk[kind==='basic'?0:1].n}`);preAct(u);
+  if(kind==='active'){skillCap(u,1);if(!B.tot)B.tot={v:0}}
   if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,kind,t);
   /* 3D Active: the camera shows the hero's pose from the front, then swings behind them for the attack */
   if(kind==='active'&&!FAST&&window.B3D&&B3D.on&&B3D.intro)await B3D.intro(u,t,'active');
   window.B3D&&B3D.act(u,kind);
   camTo((u.x+t.x)/2,(u.y+t.y)/2-80,1.12,0,.08);
-  await K[u.name](u,t,kind,b);if(!b)linkAdd();B.actKind=null;u.v.boost=0;camReset();
+  try{await K[u.name](u,t,kind,b)}finally{if(kind==='active'){skillCapHide();if(B.tot){B.tot=null;totalHide()}}}if(!b)linkAdd();B.actKind=null;u.v.boost=0;camReset();
   if(kind==='basic'){B.sp=Math.min(5,B.sp+1);u.en=Math.min(100,u.en+20)}else{B.sp--;u.en=Math.min(100,u.en+30)}
   u.acts++;await sleep(220);B.busy=false;R_()
 }

@@ -27,10 +27,16 @@ function burst(x,y,col,n=18,sp=4,size=3,life=500){if(FAST)return;for(let i=0;i<n
 function ring(x,y,col,r=60,life=450,w=6){if(FAST)return;if(r>=110)sfx('boom',Math.min(1,r/200));parts.push({ring:1,x,y,r0:6,r1:r,l:life,m:life,c:col,w})}
 function slash(x,y,col,ang=-.6,len=110,life=320,w=14){if(FAST)return;sfx('slash');parts.push({slash:1,x,y,a:ang,len,l:life,m:life,c:col,w})}
 function beam(x1,y1,x2,y2,col,w=10,life=380,jag=0){if(FAST)return;sfx(w>=14?'beam':'shot');beams.push({x1,y1,x2,y2,c:col,w,l:life,m:life,jag})}
-function txt(x,y,s,col,size=26,life=900){if(FAST)return;texts.push({x,y,s,c:col,size,l:life,m:life})}
+function txt(x,y,s,col,size=26,life=900,o){if(FAST)return;texts.push({x,y,s,c:col,size,l:life,m:life,crit:o&&o.crit})}
+/* rainbow four-point star glints, for crits and Ultimate hits */
+function stars(x,y,n=6,size=16,life=520){if(FAST)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rnd(.6,3.2);parts.push({star:1,x:x+rnd(-18,18),y:y+rnd(-18,18),vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,s:rnd(size*.5,size*1.3),h:Math.random()*360,l:life*rnd(.7,1.1),m:life,rot:Math.random()})}}
+/* skill caption while an Active or Ultimate plays: k = skill index (1 Active, 3 Ultimate) */
+function skillCap(u,k){if(FAST)return;let el=$('skCap');if(!el){el=document.createElement('div');el.id='skCap';$('stage').appendChild(el)}const sk=C[u.name].sk[k];if(!sk)return;
+  el.style.setProperty('--c',C[u.name].c);el.innerHTML=`<img alt="" src="${iconSrc(u.name,k)}"><div><b>“${sk.n}”</b><span>${(sk.d||'').split(/[:.]/)[0]}</span></div>`;el.classList.remove('in');el.offsetWidth;el.classList.add('in');el.style.opacity=1;clearTimeout(el._t)}
+function skillCapHide(ms=500){const el=$('skCap');if(el){clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity=0,ms/TS())}}
 /* running TOTAL for a skill, shown in the corner like a damage counter */
-function totalShow(v){if(FAST)return;let el=$('dmgTotal');if(!el){el=document.createElement('div');el.id='dmgTotal';el.style.cssText='position:absolute;right:5%;top:14%;z-index:5;pointer-events:none;text-align:right;font:italic 800 clamp(24px,4.4vw,50px) "Chakra Petch",Kanit;color:#fff;text-shadow:0 0 14px #c06bff,0 3px 0 #000;transition:opacity .4s, transform .12s';$('stage').appendChild(el)}
-  el.innerHTML='<span style="display:block;font-size:.42em;color:#ffd34d;letter-spacing:.06em">TOTAL</span>'+Math.round(v).toLocaleString();el.style.opacity=1;el.style.transform='scale(1.12)';clearTimeout(el._t);el._t=setTimeout(()=>el.style.transform='scale(1)',90)}
+function totalShow(v){if(FAST)return;let el=$('dmgTotal');if(!el){el=document.createElement('div');el.id='dmgTotal';$('stage').appendChild(el)}
+  el.innerHTML='<i>TOTAL</i><b>'+Math.round(v).toLocaleString()+'</b>';el.style.opacity=1;el.style.transform='scale(1.16) rotate(-2deg)';clearTimeout(el._t);el._t=setTimeout(()=>el.style.transform='scale(1)',90)}
 function totalHide(ms=700){const el=$('dmgTotal');if(el)setTimeout(()=>el.style.opacity=0,ms/TS())}
 function shake(a){if(FAST)return;shakeA=Math.max(shakeA,a)}
 function flash(c,a=.5){if(FAST)return;flashC=c;flashA=a}
@@ -51,7 +57,8 @@ async function back(u){if(FAST){u.ox=0;u.oy=0;return}const ox=u.ox,oy=u.oy;if(!o
   await new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-(1-k)*(1-k);u.ox=ox*(1-e);u.oy=oy*(1-e);u.jy=-Math.sin(k*Math.PI)*60;u.sq=k<.9?-.04:0;if(k<1)requestAnimationFrame(st);else{u.jy=0;res()}})()});
   u.ox=0;u.oy=0;u.sq=.08;u.trail=0;await tween(u,{sq:0},90)}
 function tween(o,to,ms){if(FAST){for(const k in to)o[k]=to[k];return Promise.resolve()}const fr={};for(const k in to)fr[k]=o[k]||0;const t0=performance.now(),dur=ms/TS();return new Promise(res=>{(function st(){const k=Math.min(1,(performance.now()-t0)/dur),e=1-(1-k)*(1-k);for(const p in to)o[p]=fr[p]+(to[p]-fr[p])*e;if(k<1)requestAnimationFrame(st);else res()})()})}
-async function cutIn(u,name){if(FAST)return;sfx('ult');const el=$('cut');el.style.setProperty('--c',C[u.name].c);const ci=el.querySelector('img');ci.src=bustSrc(u.name);ci.classList.add('hi');el.querySelector('h2').innerHTML=`${name}<small>${u.name} · Ultimate</small>`;el.classList.remove('hide');el.querySelectorAll('.band,img,h2').forEach(x=>{x.style.animation='none';x.offsetWidth;x.style.animation=''});dark=.55;await sleep(900);el.classList.add('hide');}
+async function cutIn(u,name){if(FAST)return;sfx('ult');const el=$('cut');el.style.setProperty('--c',C[u.name].c);const ci=el.querySelector('img');ci.src=bustSrc(u.name);el.querySelector('h2').innerHTML=`<small>${u.name.toUpperCase()} · ULTIMATE</small>${name}`;
+  el.classList.remove('hide');el.querySelectorAll('div,img,h2').forEach(x=>{x.style.animation='none';x.offsetWidth;x.style.animation=''});dark=.55;await sleep(1050);el.classList.add('hide');shake(6)}
 /* ---------- sound (synthesized, no files) ---------- */
 let AC=null,MUTE=false;const lastS={};
 function audioInit(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
@@ -227,13 +234,18 @@ function frame(t){
       else if(p.weap){if(p.vx||p.vy){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16}cx.save();cx.globalCompositeOperation='source-over';cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(p.s,p.s);cx.shadowColor=p.c;cx.shadowBlur=14;drawWeap(p.kind,p.c);cx.restore()}
       else if(p.after){const im=IMG[p.n];if(im.complete&&im.naturalWidth){const hh=p.n==='Bombo'?150:205,ww=hh*im.naturalWidth/im.naturalHeight;cx.globalAlpha=.32*k;cx.drawImage(im,p.x-ww/2,p.y-hh+14,ww,hh)}}
       else if(p.ghost){const im=IMG[p.n];cx.globalAlpha=.45*Math.sin(k*Math.PI);if(im.complete)cx.drawImage(im,p.x-45,p.y-55,90,110)}
+      else if(p.star){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vx*=.96;p.vy*=.96;const e=Math.sin(Math.min(1,(1-k)*1.4)*Math.PI),r=p.s*(.3+.7*e);cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,k*2);cx.translate(p.x,p.y);cx.rotate(p.rot);
+        cx.fillStyle=`hsl(${p.h},100%,72%)`;cx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.16:r;cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.closePath();cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,r*.16,0,7);cx.fill();cx.restore()}
       else if(p.plus){p.y+=p.vy*dt/16;cx.fillStyle=p.c;cx.fillRect(p.x-p.s,p.y-1.5,p.s*2,3);cx.fillRect(p.x-1.5,p.y-p.s,3,p.s*2)}
       else if(p.shard){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=p.g*dt/16;cx.fillStyle=p.c;cx.beginPath();cx.moveTo(p.x,p.y-p.s);cx.lineTo(p.x+p.s*.4,p.y);cx.lineTo(p.x,p.y+p.s*.6);cx.fill()}
       else{p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=(p.g||0)*dt/16;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s*k+.5,0,7);cx.fill()}}
     cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
     if(WAIT3){cx.save();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0b0820';cx.globalAlpha=.9;cx.fillRect(0,0,w,h);cx.globalAlpha=1;cx.fillStyle='#cdbbff';cx.font=`600 ${18*dpr}px Kanit`;cx.textAlign='center';cx.fillText('กำลังโหลดฉาก 3D…',w/2,h/2);cx.restore()}
     texts=texts.filter(s=>(s.l-=dt)>0);cx.textAlign='center';
-    for(const s of texts){if(CINE)continue;if(LOC)at(s.x,s.y);const k=s.l/s.m,up=(1-k)*40;cx.globalAlpha=Math.min(1,k*2);cx.font=`700 ${Math.round(s.size*Math.min(TK,1.6))}px "Chakra Petch",Kanit`;cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(s.s,s.x,s.y-up);cx.fillStyle=s.c;cx.fillText(s.s,s.x,s.y-up)}
+    for(const s of texts){if(CINE)continue;if(LOC)at(s.x,s.y);const k=s.l/s.m,up=(1-k)*40;cx.globalAlpha=Math.min(1,k*2);
+      if(s.crit){const age=(1-k)*s.m,pop=age<110?1.7-.7*age/110:1,fs=Math.round(s.size*Math.min(TK,1.6)*pop);cx.font=`italic 900 ${Math.round(fs*.42)}px "Chakra Petch",Kanit`;cx.lineWidth=4;cx.strokeStyle='#8a0010';cx.strokeText('CRITICAL',s.x-fs*.15,s.y-up-fs*.92);cx.fillStyle='#ffe066';cx.fillText('CRITICAL',s.x-fs*.15,s.y-up-fs*.92);
+        cx.font=`italic 900 ${fs}px "Chakra Petch",Kanit`;cx.lineWidth=6;cx.strokeStyle='#3a0008';cx.strokeText(s.s,s.x,s.y-up);const gg=cx.createLinearGradient(0,s.y-up-fs*.8,0,s.y-up);gg.addColorStop(0,'#fff');gg.addColorStop(.45,'#ffe066');gg.addColorStop(1,'#ff7a1a');cx.fillStyle=gg;cx.fillText(s.s,s.x,s.y-up);continue}
+      cx.font=`700 ${Math.round(s.size*Math.min(TK,1.6))}px "Chakra Petch",Kanit`;cx.lineWidth=4;cx.strokeStyle='#000a';cx.strokeText(s.s,s.x,s.y-up);cx.fillStyle=s.c;cx.fillText(s.s,s.x,s.y-up)}
     cx.globalAlpha=1;
     if(flashA>0){cx.save();if(AF)cx.setTransform(1,0,0,1,0,0);cx.fillStyle=flashC;cx.globalAlpha=Math.min(.35,flashA);AF?cx.fillRect(0,0,w,h):cx.fillRect(-600,-600,W+1200,H+1200);cx.restore();cx.globalAlpha=1;flashA=Math.max(0,flashA-dt/400)}
   }

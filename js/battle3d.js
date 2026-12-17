@@ -75,10 +75,16 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 let softT;
 function glowSprite(col,s,k=1.5){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:softT,color:new THREE.Color(col).multiplyScalar(k),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(s);return sp}
 
-/* ---------- arena: Silent City at night ---------- */
+/* ---------- arena: a sunlit stone court by day (default), or the Silent City at night (?arena=night) ---------- */
 let ringCur,ringUlt,dust;
+const ARENA=/arena=night/.test(location.search)?'night':'day';
 function buildWorld(){
   softT=canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.35,'#ffffffaa');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64)});
+  if(ARENA==='night')nightArena();else dayArena();
+  dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:702},()=>(Math.random()-.5)*30),3)),new THREE.PointsMaterial({color:ARENA==='night'?0xb9e8ff:0xfff0c8,map:softT,size:.09,transparent:true,opacity:ARENA==='night'?.7:.35,depthWrite:false,blending:THREE.AdditiveBlending}));dust.position.y=5;S.add(dust);
+  ringCur=new THREE.Mesh(new THREE.RingGeometry(.5,.62,48),new THREE.MeshBasicMaterial({color:new THREE.Color(0x49e0ff).multiplyScalar(1.8),transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));ringCur.rotation.x=-Math.PI/2;S.add(ringCur);
+  ringUlt=glowSprite(0xffcc4d,2.2,.6);ringUlt.visible=false}
+function nightArena(){
   S.add(new THREE.HemisphereLight(0x8f86e8,0x22143a,1.05));
   const sun=new THREE.DirectionalLight(0xfff4ec,2.2);sun.position.set(-3.5,8,7);S.add(sun,sun.target);sun.castShadow=HIGH;Object.assign(sun.shadow.camera,{left:-8,right:8,top:6,bottom:-6,near:1,far:30});sun.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
   const back=new THREE.DirectionalLight(0xff5fae,1.2);back.position.set(7,4,-7);S.add(back);const fill=new THREE.DirectionalLight(0x5fd8ff,.5);fill.position.set(-8,3,-2);S.add(fill);
@@ -94,10 +100,43 @@ function buildWorld(){
   for(let i=0;i<60;i++){const a=i/34*Math.PI*2+Math.random()*.1,r=13+Math.random()*9,h=5+Math.random()*12,w=2.5+Math.random()*3;if(Math.sin(a)*r-4>-6)continue;
     const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),bM[i%3]);b.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r-4);b.rotation.y=-a;S.add(b);outline(b,1.4);
     if(Math.random()<.35){const s=new THREE.Mesh(new THREE.BoxGeometry(w*.8,.25,.05),glowM([0xff3a8c,0x49e0ff,0xc9a0ff][i%3],2.2));s.position.copy(b.position);s.position.y=h*.7;s.lookAt(0,s.position.y,0);s.translateZ(w/2+.05);S.add(s)}}
-  dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:702},()=>(Math.random()-.5)*30),3)),new THREE.PointsMaterial({color:0xb9e8ff,map:softT,size:.09,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}));dust.position.y=5;S.add(dust);
-  ringCur=new THREE.Mesh(new THREE.RingGeometry(.5,.62,48),new THREE.MeshBasicMaterial({color:new THREE.Color(0x49e0ff).multiplyScalar(1.8),transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));ringCur.rotation.x=-Math.PI/2;S.add(ringCur);
-  ringUlt=glowSprite(0xffcc4d,2.2,.6);ringUlt.visible=false}
+}
 
+
+/* daylight court: blue sky with drifting clouds, a hard sun that throws long clean shadows, sandy flagstones,
+   a ring of stone walls with towers, red banners and the open gate behind the enemies */
+function dayArena(){S.fog=new THREE.Fog(0xcfe3f4,26,78);
+  S.add(new THREE.HemisphereLight(0xd6ecff,0x9b8466,1.35));
+  const sun=new THREE.DirectionalLight(0xfff0d8,3.1);sun.position.set(-6.5,10,6);S.add(sun,sun.target);sun.castShadow=HIGH;Object.assign(sun.shadow.camera,{left:-10,right:10,top:8,bottom:-8,near:1,far:40});sun.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+  const rim=new THREE.DirectionalLight(0xffe2b8,.9);rim.position.set(6,5,-8);S.add(rim);const fill=new THREE.DirectionalLight(0xa8d4ff,.45);fill.position.set(8,3,4);S.add(fill);
+  S.add(new THREE.Mesh(new THREE.SphereGeometry(95,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{uT:{value:0}},
+    vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 p;float h2(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}float vn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}'+
+      'float fb(vec2 q){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(q);q*=2.03;a*=.5;}return s;}void main(){vec3 n=normalize(p);float h=n.y;vec3 col=mix(vec3(.80,.90,.98),vec3(.22,.52,.90),smoothstep(.0,.55,h));'+
+      'vec2 q=n.xz/(h+.25)*2.2;float c=smoothstep(.52,.78,fb(q+vec2(3.,1.)))*smoothstep(.02,.25,h);col=mix(col,vec3(1.),c*.9);col=mix(col,vec3(.93,.95,.98),smoothstep(.08,-.02,h));gl_FragColor=vec4(col,1.);}'})));
+  const floorT=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#8c7f6c';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=-1;x<9;x++){const o=(y%2)*32,l=58+Math.random()*12,hue=32+Math.random()*10;
+      g.fillStyle=`hsl(${hue},${14+Math.random()*10}%,${l}%)`;g.fillRect(x*64+o+3,y*64+3,58,58);g.fillStyle=`hsla(${hue},20%,${l-12}%,.35)`;g.fillRect(x*64+o+3,y*64+50,58,11);
+      if(Math.random()<.25){g.strokeStyle='#5f5446aa';g.lineWidth=1.5;g.beginPath();let cx=x*64+o+10+Math.random()*40,cy=y*64+8;g.moveTo(cx,cy);for(let k=0;k<4;k++){cx+=Math.random()*14-7;cy+=10+Math.random()*6;g.lineTo(cx,cy)}g.stroke()}}},[12,12]);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(90,90),toon({map:floorT}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+  for(const [r,c,o] of [[5.6,0xffffff,.28],[6,0xffd27a,.22]]){const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.07,128),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.012;S.add(m)}
+  const brick=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#7d6f5e';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){const o=(y%2)*32,l=60+Math.random()*14;
+      g.fillStyle=`hsl(${30+Math.random()*12},${12+Math.random()*10}%,${l}%)`;g.fillRect(x*64+o+2,y*32+2,60,28);g.fillStyle=`hsla(30,15%,${l-15}%,.4)`;g.fillRect(x*64+o+2,y*32+24,60,6)}},[3,1]);
+  const stone=toon({map:brick}),dark=toon({color:0x3a3d52}),red=toon({color:0xc8283c}),gold=toon({color:0xe7b44c});
+  const C0=V(0,0,-1),Rw=19,H=4.6;
+  const add=(geo,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=HIGH;m.receiveShadow=true;S.add(m);outline(m,1.3);return m};
+  const N=30;for(let i=0;i<N;i++){const a=i/N*Math.PI*2;if(Math.abs(Math.sin(a)+1)<.04)continue;/* a gap for the gate behind the enemies */
+    const x=C0.x+Math.cos(a)*Rw,z=C0.z+Math.sin(a)*Rw,len=2*Math.PI*Rw/N+.05;const w=add(new THREE.BoxGeometry(len,H,1.3),stone,x,H/2,z,-a-Math.PI/2);
+    for(const k of [-.33,.33]){const c=new THREE.Mesh(new THREE.BoxGeometry(len*.22,.7,1.3),stone);c.position.set(k*len,H/2+.35,0);w.add(c)}
+    if(i%3===1){const bn=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.7),red);bn.position.set(0,H*.18,.67);w.add(bn);const st=new THREE.Mesh(new THREE.PlaneGeometry(.18,2.5),gold);st.position.set(0,H*.18,.68);w.add(st);
+      const rod=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.4,6),dark);rod.rotation.z=Math.PI/2;rod.position.set(0,H*.18+1.38,.7);w.add(rod)}}
+  /* the gate: two heavy posts and a dark arch behind the enemies */
+  const gz=C0.z-Rw;for(const sd of [-1,1])add(new THREE.BoxGeometry(1.8,H+1.4,1.9),stone,sd*3.1,(H+1.4)/2,gz,0);add(new THREE.BoxGeometry(8,1.3,1.9),stone,0,H+.75,gz,0);
+  add(new THREE.BoxGeometry(4.6,H,.4),toon({color:0x4a3a2e}),0,H/2,gz-.7,0);
+  for(const a of [-2.3,-.85,.85,2.3,Math.PI/2]){const x=C0.x+Math.cos(a)*(Rw+.4),z=C0.z+Math.sin(a)*(Rw+.4),th=H+4.5;
+    add(new THREE.CylinderGeometry(1.7,1.9,th,18),stone,x,th/2,z);add(new THREE.ConeGeometry(2.15,2.8,18),dark,x,th+1.4,z);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(1,.6),red);f.position.set(x+.55,th+3.2,z);S.add(f);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.4,5),dark);pole.position.set(x,th+2.9,z);S.add(pole)}
+  /* braziers on the edge of the field */
+  for(const [x,z] of [[-8.5,-7],[8.5,-7],[-9.5,3.5],[9.5,3.5]]){add(new THREE.CylinderGeometry(.35,.22,1.1,10),dark,x,.55,z);const f=glowSprite(0xffa44a,1.4,1.6);f.position.set(x,1.35,z);S.add(f)}}
 /* ---------- models ---------- */
 const loader=new GLTFLoader();
 async function loadModel(name){const J=await (await fetch('models/'+name+'.gltf')).json();
@@ -352,6 +391,8 @@ function camUpdate(dt,t){const z=Math.max(.6,cam.z);/* fx.js camera: centre (cam
   const k=ov&&ov.cut?1:1-Math.exp(-(ov?7:6)*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
   const sh=(typeof shakeA!=='undefined'?shakeA:0)*.012;if(sh>.001){const n=t*40;camera.translateX(Math.sin(n)*sh);camera.translateY(Math.sin(n*1.3+1)*sh)}
   const nsh=B3D.fx&&B3D.fx.nu&&B3D.fx.nu.shake;if(nsh)camera.position.add(nsh);
+  /* a skill shot may tilt the frame (a dutch angle), eased in and out like the shot itself */
+  CAMS.roll=(CAMS.roll||0)+(((ov&&ov.roll)||0)-(CAMS.roll||0))*(1-Math.exp(-6*dt));if(Math.abs(CAMS.roll)>.001)camera.rotateZ(CAMS.roll);
   camera.rotateZ(-(cam.r||0))}
 
 /* ---------- 2D battle space → screen, fitted to the 3D view (fx.js draws effects with it) ---------- */
