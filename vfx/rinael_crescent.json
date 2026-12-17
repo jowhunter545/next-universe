@@ -1,0 +1,39 @@
+{
+ "v": 1,
+ "name": "Rinael · Spiral Wave",
+ "layers": [
+  {
+   "type": "slash",
+   "start": 0,
+   "c1": "#ff60af",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 2.6,
+   "angle": -0.4
+  },
+  {
+   "type": "slash",
+   "start": 0.04,
+   "c1": "#b98cff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.26,
+   "size": 2.0,
+   "angle": -0.2
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#ff60af",
+   "c2": "#b98cff",
+   "at": "target",
+   "life": 0.5,
+   "size": 0.8,
+   "count": 50
+  }
+ ],
+ "hits": [
+  0
+ ]
+}

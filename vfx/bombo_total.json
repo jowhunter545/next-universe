@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "name": "Bombo · Total Annihilation",
+ "layers": [
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 2.6,
+   "size": 1.6
+  },
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#ffd27a",
+   "c2": "#ff6a1f",
+   "at": "caster",
+   "life": 0.8,
+   "size": 1.4,
+   "count": 120
+  },
+  {
+   "type": "reticle",
+   "start": 0.3,
+   "c1": "#ff3020",
+   "c2": "#ffd27a",
+   "at": "each",
+   "life": 2.2,
+   "size": 1.5,
+   "stagger": 0.1
+  },
+  {
+   "type": "tracers",
+   "start": 0.7,
+   "c1": "#ffd27a",
+   "c2": "#ff6a1f",
+   "at": "path",
+   "life": 0.9,
+   "size": 1.0,
+   "count": 16
+  },
+  {
+   "type": "burst",
+   "start": 0.95,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "each",
+   "life": 0.4,
+   "size": 1.8,
+   "stagger": 0.06
+  },
+  {
+   "type": "tracers",
+   "start": 1.2,
+   "c1": "#ffd27a",
+   "c2": "#ff6a1f",
+   "at": "path",
+   "life": 0.8,
+   "size": 1.0,
+   "count": 16
+  },
+  {
+   "type": "burst",
+   "start": 1.45,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "each",
+   "life": 0.4,
+   "size": 1.8,
+   "stagger": 0.06
+  },
+  {
+   "type": "orb",
+   "start": 1.6,
+   "c1": "#2a1a22",
+   "c2": "#ff3020",
+   "at": "between",
+   "life": 0.7,
+   "size": 1.6,
+   "arc": 5
+  },
+  {
+   "type": "pillar",
+   "start": 2.3,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "between",
+   "life": 1.0,
+   "size": 4.0
+  },
+  {
+   "type": "burst",
+   "start": 2.3,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "between",
+   "life": 1.0,
+   "size": 7.0
+  },
+  {
+   "type": "wave",
+   "start": 2.3,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "between",
+   "life": 0.9,
+   "size": 6.5,
+   "ground": true,
+   "y": 0.1
+  },
+  {
+   "type": "rays",
+   "start": 2.3,
+   "c1": "#ffd27a",
+   "c2": "#ffffff",
+   "at": "between",
+   "life": 0.9,
+   "size": 8
+  },
+  {
+   "type": "embers",
+   "start": 2.3,
+   "c1": "#6a5a5a",
+   "c2": "#ff6a1f",
+   "at": "each",
+   "life": 2.0,
+   "size": 1.8,
+   "count": 90
+  },
+  {
+   "type": "flash",
+   "start": 2.3,
+   "c1": "#ffd2a0",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.35,
+   "size": 1.3
+  },
+  {
+   "type": "shake",
+   "start": 2.3,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.8,
+   "size": 1.6
+  }
+ ],
+ "hits": [
+  0.95,
+  1.45,
+  2.3
+ ]
+}

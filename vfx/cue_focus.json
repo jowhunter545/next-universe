@@ -1,0 +1,16 @@
+{
+ "v": 1,
+ "name": "Eagle Eye · Focus",
+ "layers": [
+  {
+   "type": "reticle",
+   "start": 0,
+   "c1": "#ff2a3c",
+   "c2": "#f3f6ff",
+   "at": "target",
+   "life": 0.4,
+   "size": 0.7,
+   "y": 1.1
+  }
+ ]
+}

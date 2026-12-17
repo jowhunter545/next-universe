@@ -13,8 +13,13 @@ function icon(u,k,big=60,snd){popImg(ICON[u.name][k],u.x+(u.ox||0),u.y-240,big,9
 function pillar(x,col,w=40,life=500){beam(x,-60,x,560,col,w,life)}
 function chain(a,b,col){if(FAST)return;beam(a.x,a.y,b.x,b.y,col,5,500,.15);const n=8;for(let i=1;i<n;i++){const k=i/n;PP({ring:1,x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,r0:4,r1:9,l:500,m:500,c:col,w:3})}}
 function allies(){return live("P")}
+/* 3D helpers (do nothing in 2D or fast mode): a Studio effect from vfx/<name>.json, and waiting for the hero's swing to land */
+const on3=()=>!FAST&&window.B3D&&B3D.on&&B3D.fx&&B3D.fx.nu;
+function nu3(name,u,tt,all){if(!on3())return null;return B3D.fx.nu.play(name,u,tt,{targets:all?live(tt?tt.side:'E'):undefined}).catch(e=>console.error('nu',name,e))}
+function swing(u,kind,i){return on3()&&B3D.waitHit?B3D.waitHit(u,kind,i):null}
+function cue3(u,name,t){if(!FAST&&window.B3D&&B3D.cue)B3D.cue(u,name,t)}
 async function aoeHits(u,mult,bal,o,col,each){for(const e of live('E')){await hit(u,e,mult,bal,o,col);if(each)each(e)}}
-async function kaelLuck(u){if(Math.random()<u.p.luck){popImg(ICON.Kael[2],u.x,u.y-235,58,1100);const r=Math.floor(Math.random()*3);if(r===0){u.st['atkup:kael']=[.15,2];txt(u.x,u.y-280,'Lucky! ATK+15%','#ffd34d',20)}else if(r===1){u.hp=Math.min(u.maxhp,u.hp+.08*u.maxhp);txt(u.x,u.y-280,'Lucky! ฟื้น HP','#4dff9a',20)}else{u.en=Math.min(100,u.en+15);txt(u.x,u.y-280,'Lucky! เกจ +15','#ffcc4d',20)}}}
+async function kaelLuck(u){if(Math.random()<u.p.luck){popImg(ICON.Kael[2],u.x,u.y-235,58,1100);const r=Math.floor(Math.random()*3);cue3(u,['atk','heal','gauge'][r]);if(r===0){u.st['atkup:kael']=[.15,2];txt(u.x,u.y-280,'Lucky! ATK+15%','#ffd34d',20)}else if(r===1){u.hp=Math.min(u.maxhp,u.hp+.08*u.maxhp);txt(u.x,u.y-280,'Lucky! ฟื้น HP','#4dff9a',20)}else{u.en=Math.min(100,u.en+15);txt(u.x,u.y-280,'Lucky! เกจ +15','#ffcc4d',20)}}}
 /* Randomizer Burst arsenal. Numbers are per hit, as a share of ATK. RB_FIN: extra on the last weapon. */
 const RB_W=['sword','pistol','axe','hammer','spear'],RB_FIN=1.5,LILK='#fff3c4';
 const RB_2D={sword:'sword',pistol:'pistol',axe:'fireball',hammer:'hammer',spear:'lightning'};
@@ -36,7 +41,14 @@ K.Kael=async(u,t,kind,b)=>{
     else if(w==='hammer'){await flyW({x:H.x-40,y:-40},{x:H.x,y:H.y-10},'hammer',240);crescent(H.x,H.y,'#fff',.8);shake(9);await hit(u,tt,1.1,20,{b},LIL)}
     else if(w==='lightning'){for(let i=0;i<3;i++){const e=live('E');if(!e.length)break;const r=e[Math.floor(Math.random()*e.length)];beam(H_(r).x,-20,H_(r).x,H_(r).y,PUR,7,260,1);await hit(u,r,.35,4,{b},LIL);await sleep(80)}}
     await sleep(110)};
-  if(kind==='basic'){const w=['sword','gun','magic'][Math.floor(Math.random()*3)];if(w==='sword'){await lunge(u,t,.55);crescent(H_(t).x,H_(t).y,PUR,1.3);await hit(u,t,1.1,15,{b},LIL);await back(u)}else await w8(w,t)}
+  if(kind==='basic'){const w=['sword','gun','magic'][Math.floor(Math.random()*3)];
+    /* 3D Lucky Strike: a small rift by the shoulder gives up one weapon for one blow (magic: an orb) */
+    const V3=on3()&&B3D.fx.kael&&B3D.fx.kael.lucky?B3D.fx.kael:null;
+    if(V3){let ok=false;try{txt(u.x,u.y-285,'Lucky Strike · '+{sword:'ดาบ',gun:'ปืน',magic:'เวท'}[w],'#ffd34d',19,900);
+      if(w==='magic'){const pr=nu3('kael_lucky_orb',u,t);if(B3D.fx.pose)B3D.fx.pose(u,'magic',1.5);await sleep(800);await hit(u,t,1,10,{b},LIL);u.en=Math.min(100,u.en+5);await pr}
+      else await V3.lucky(u,w==='gun'?'pistol':'sword',t,(tt,s)=>s?null:w==='gun'?hit(u,tt,.9,10,{cb:.2,b},LIL):hit(u,tt,1.1,15,{b},LIL));ok=true}
+      catch(e){console.error(e);window.nuErr&&nuErr('skill: '+e.message);ok=true}if(ok)return}
+    if(w==='sword'){await lunge(u,t,.55);crescent(H_(t).x,H_(t).y,PUR,1.3);await hit(u,t,1.1,15,{b},LIL);await back(u)}else await w8(w,t)}
   else if(kind==='active'){
     /* Randomizer Burst: 3 different weapons from the arsenal, each with its own hits; the last one hits harder */
     const pick3=RB_W.slice().sort(()=>Math.random()-.5).slice(0,3);
@@ -65,11 +77,14 @@ K.Kael=async(u,t,kind,b)=>{
     dark=0;await kaelLuck(u)}
 };
 K.Veyra=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;let cb=0,cd=0;
-  if(!u.v.hit){cb=P.fcr;cd=P.fcd;if(!FAST){icon(u,2,48);txt(u.x,u.y-285,'Focus!',c,18)}}
+  /* Eagle Eye: shots on the same target build Focus (up to 3); each shot gets the bonus of the Focus built before it, and a full Focus is spent */
+  const fs=u.v.ft===t?(u.v.fs||0):0,fk=fs/3;cb=P.fcr*fk;cd=P.fcd*fk;
+  if(fs>=3){u.v.fs=0;u.v.ft=null;if(!FAST){icon(u,2,48);txt(u.x,u.y-285,'Eagle Eye!',c,18);cue3(u,'eagle',t)}}
+  else{u.v.fs=fs+1;u.v.ft=t;if(!FAST){txt(u.x,u.y-285,'Focus '+u.v.fs+'/3',c,16,700);cue3(u,'focus',t)}}
   const o={b,cb,cd};
-  if(kind==='basic'){await sleep(120);beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,5,180);burst(H_(t).x,H_(t).y,'#fff',16,6);await hit(u,t,P.b,10,o,c)}
-  else if(kind==='active'){const r=rightOf(t);burst(P_(u).x,P_(u).y,c,20,3,3,500);await sleep(260);{/* pierce: straight through the target and out the far side */const a=P_(u),h=H_(t),ex=a.x+(h.x-a.x)*2.6,ey=a.y+(h.y-a.y)*2.6;beam(a.x,a.y,ex,ey,c,20,480);beam(a.x,a.y,ex,ey,'#fff',6,480)}shake(7);
-    await hit(u,t,P.a,20,o,c);if(debuff(t,'defdown:veyra',P.def,2))txt(H_(t).x,H_(t).y-90,'DEF↓',c,16);for(const x of r)await hit(u,x,P.a2,10,o,c)}
+  if(kind==='basic'){if(on3()){await swing(u,'basic');nu3('veyra_shot',u,t);await sleep(220)}else{await sleep(120);beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,5,180)}burst(H_(t).x,H_(t).y,'#fff',16,6);await hit(u,t,P.b,10,o,c)}
+  else if(kind==='active'){const r=rightOf(t);if(on3()){await swing(u,'active');nu3('veyra_pierce',u,t);await sleep(520)}else{burst(P_(u).x,P_(u).y,c,20,3,3,500);await sleep(260)}if(!on3()){/* pierce: straight through the target and out the far side */const a=P_(u),h=H_(t),ex=a.x+(h.x-a.x)*2.6,ey=a.y+(h.y-a.y)*2.6;beam(a.x,a.y,ex,ey,c,20,480);beam(a.x,a.y,ex,ey,'#fff',6,480)}shake(7);
+    await hit(u,t,P.a,20,o,c);if(debuff(t,'defdown:veyra',P.def,2))txt(H_(t).x,H_(t).y-90,'DEF↓',c,16);for(const x of r){if(on3())nu3('kairo_fist',u,x);await hit(u,x,P.a2,10,o,c)}}
   else{/* Final Lockdown: back-step, lock every foe, 4 burst volleys (P.u×.25 in all), then a piercing round (P.u×.75); Bind chance on the last */
     const vol=P.u*.25/4,fin=P.u*.75,RED='#ff2a3c';
     const bindAll=()=>{let any=false;for(const e of live('E'))if(debuff(e,'bind',1,1,P.bind)){any=true;txt(H_(e).x,H_(e).y-110,'หยุดนิ่ง',c,20)}if(any)sfx('bind')};
@@ -89,57 +104,105 @@ K.Veyra=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;let cb=0,cd=0;
     await final();await sleep(300);await back(u)}
 };
 const VEYRA_SFX={windup:'charge',lock:'lock',shot:'shot',charge:'charge',fire:'snipe',impact:'boom'};
-async function bioInsight(u){const P=u.p;icon(u,2,52);for(const p of allies())buff(p,'atkup:bio',P.tatk,2);heal(u,u,u.maxhp*P.heal)}
-K.Biozen=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){await proj(P_(u),H_(t),c,9,240);burst(H_(t).x,H_(t).y,c,18,6);await hit(u,t,P.b,10,{b},c)}
-  else if(kind==='active'){await proj(P_(u),{x:765+EXo,y:360+EYo},c,12,320,80);for(let i=0;i<3;i++)ring(765+EXo,380+EYo,c,200+i*50,800,8);for(let i=0;i<40;i++)PP({x:rnd(620+EXo,900+EXo),y:rnd(330+EYo,420+EYo),vx:0,vy:-rnd(1,3),l:700,m:700,s:4,c,g:0});shake(6);
-    await aoeHits(u,P.a,12,{b},c,e=>{debuff(e,'defdown:bio',P.adef,2);debuff(e,'resdown:bio',P.ares,2)});await bioInsight(u)}
-  else{for(let i=0;i<60;i++){const k=i/60;PP({x:620+k*260+Math.sin(k*18)*20,y:420-k*280,vx:0,vy:0,l:900,m:900,s:5,c:i%2?c:'#d7ff5a',g:0});PP({x:620+k*260-Math.sin(k*18)*20,y:420-k*280,vx:0,vy:0,l:900,m:900,s:5,c:'#fff',g:0})}
-    popImg(ICON.Biozen[3],765+EXo,220+EYo,110,1300,0,'chest');await sleep(500);flash(c,.4);for(const e of live('E')){ring(H_(e).x,H_(e).y,c,160,700,14);burst(H_(e).x,H_(e).y,c,30,8)}shake(16);
-    await aoeHits(u,P.u,25,{b},c,e=>{debuff(e,'defdown:bio2',P.udef,2);debuff(e,'resdown:bio2',P.ures,2)});await bioInsight(u)}
+/* Genetic Adaptation: every beast hit adds Genetic Data; at full the next summon comes out stronger */
+function bioData(u,n=1){if(u.v.gready)return;u.v.gd=Math.min(u.p.g,(u.v.gd||0)+n);if(u.v.gd>=u.p.g){u.v.gready=1;cue3(u,'gene_full');if(!FAST)txt(u.x,u.y-270,'Genetic Data พร้อม','#e6ff7a',18,1000)}else cue3(u,'gene')}
+function bioBoost(u){if(!u.v.gready)return 0;u.v.gready=0;u.v.gd=0;if(!FAST)txt(u.x,u.y-285,'Genetic Adaptation!','#e6ff7a',20,1000);return u.p.gb}
+K.Biozen=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Gene Shot: flick one bio round from the card */
+    await swing(u,'basic');if(D3){nu3('biozen_shot',u,t);await sleep(420)}else{await proj(P_(u),H_(t),c,9,240);burst(H_(t).x,H_(t).y,c,18,6)}await hit(u,t,P.b,10,{b},c)}
+  else if(kind==='active'){/* Hybrid Beast: a hybrid rises from the ground, claws twice and bites */
+    const gb=bioBoost(u),bb=b+gb;await swing(u,'active');
+    if(D3){nu3('biozen_beast',u,t);await sleep(600)}else{for(let i=0;i<3;i++)ring(H_(t).x,H_(t).y+40,c,60+i*25,800,4);await sleep(300)}
+    const parts=[.25,.25,.5],gap=[150,170,0];
+    for(let i=0;i<3;i++){if(!t.alive)break;if(!D3)slash(H_(t).x,H_(t).y,i===2?'#e6ff7a':c,i%2?.7:-.7,180,300,i===2?22:14);await hit(u,t,P.a*parts[i],i===2?16:6,{b:bb},c);bioData(u);if(gap[i])await sleep(gap[i])}
+    await sleep(D3?300:0)}
+  else{/* Ultimate Chimera: the cards fuse into a chimera that strikes every foe, then slams */
+    const gb=bioBoost(u),bb=b+gb;if(D3){if(B3D.fx.pose)B3D.fx.pose(u,'ult',1);nu3('biozen_chimera',u,t,true);await sleep(900)}
+    else{for(let i=0;i<60;i++){const k=i/60;PP({x:620+k*260+Math.sin(k*18)*20,y:420-k*280,vx:0,vy:0,l:900,m:900,s:5,c:i%2?c:'#d7ff5a',g:0})}popImg(ICON.Biozen[3],765+EXo,220+EYo,110,1300,0,'chest');await sleep(500)}
+    const gaps=[300,250,550];
+    for(let k=0;k<3;k++){for(const e of live('E')){if(!D3)burst(H_(e).x,H_(e).y,c,14,5);await hit(u,e,P.u*.2,6,{b:bb},c)}bioData(u);await sleep(D3?gaps[k]:80)}
+    if(!D3){flash(c,.4);for(const e of live('E'))ring(H_(e).x,H_(e).y,c,160,700,14)}shake(16);
+    await aoeHits(u,P.u*.4,18,{b:bb},c);await sleep(D3?600:0)}
 };
-async function rinBond(u){const P=u.p;icon(u,2,50);buff(u,'spdup:rin',P.spd,2);heal(u,u,u.maxhp*P.heal)}
-K.Rinael=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){await lunge(u,t,.6);crescent(H_(t).x,H_(t).y,c,1);await hit(u,t,P.b,12,{b},c);if(u.st.moon)for(const n of neighbors(t))await hit(u,n,P.b*.5,6,{b},c);await back(u)}
-  else if(kind==='active'){popImg(ICON.Rinael[1],u.x+60,u.y-150,90,700);await lunge(u,t,.85);crescent(H_(t).x,H_(t).y,'#fff',1.4);crescent(H_(t).x,H_(t).y,c,1.2);shake(9);await hit(u,t,P.a,30,{b},c);if(t.alive)delay(t);await back(u);await rinBond(u)}
-  else{await tween(u,{jy:-110},220);popImg(ICON.Rinael[3],765+EXo,210+EYo,170,1600,0,'chest');await sleep(450);const rb=['#ff8fe0','#ffb3ec','#e08cff','#fff','#ff8fe0','#c78bff','#fff'];
-    for(let w=0;w<7;w++){for(const e of live('E'))pillar(H_(e).x,rb[w],30,260);shake(4);for(const e of live('E'))await hit(u,e,P.u,4,{b},rb[w]);await sleep(70)}
-    buff(u,'atkup:moon',P.moon,2);u.st.moon=[1,2];txt(u.x,u.y-260,'Moonlight Form',c,22);await tween(u,{jy:0},220);await rinBond(u)}
+/* Rabbit Reflex: a dodge gives Rinael a burst of speed for the next action */
+function rinReflex(u){buff(u,'spdup:reflex',u.p.rspd,1);cue3(u,'reflex');if(!FAST){PP({after:1,n:u.name,x:u.x+(u.ox||0)-30,y:u.y,l:260,m:260});txt(u.x,u.y-250,'Rabbit Reflex SPD↑','#ff8fe0',18,900)}}
+K.Rinael=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Hero Spear: crouch, drive one straight thrust, pull back */
+    await lunge(u,t,.6);await swing(u,'basic');if(D3){nu3('rinael_thrust',u,t);await sleep(200)}else crescent(H_(t).x,H_(t).y,c,1);await hit(u,t,P.b,12,{b},c);await sleep(D3?200:0);await back(u)}
+  else if(kind==='active'){/* Spiral Wave: spin the spear, three wind crescents, then a piercing burst through the line */
+    await lunge(u,t,.55);
+    for(let i=0;i<3;i++){if(!t.alive)break;await swing(u,'active',i);if(D3)nu3('rinael_crescent',u,t);else crescent(H_(t).x,H_(t).y,i%2?'#fff':c,1.1);await hit(u,t,P.a*.2,8,{b},c)}
+    if(t.alive){if(D3){nu3('rinael_spiral',u,t,true);await sleep(400)}else{crescent(H_(t).x,H_(t).y,'#fff',1.5);crescent(H_(t).x,H_(t).y,c,1.3)}shake(9);
+      const ns=neighbors(t);await hit(u,t,P.a*.4,18,{b},c);for(const n of ns)await hit(u,n,P.a*.2,6,{b},c)}
+    await sleep(D3?300:0);await back(u)}
+  else{/* Seven Color Cascade: leap, hang, dive down; seven rings of colour roll across the field */
+    const rb=['#ff3b6b','#ff9a3b','#ffe14a','#5bff8a','#4fc3ff','#5b6bff','#c55bff'];
+    if(D3){if(B3D.fx.pose)B3D.fx.pose(u,'ult',1.05);nu3('rinael_cascade',u,t,true);await sleep(600)}
+    else{await tween(u,{jy:-110},220);popImg(ICON.Rinael[3],765+EXo,210+EYo,170,1600,0,'chest');await sleep(450);await tween(u,{jy:0},160)}
+    for(let w=0;w<7;w++){if(!D3)for(const e of live('E'))pillar(H_(e).x,rb[w],30,260);shake(w===6?14:4);for(const e of live('E'))await hit(u,e,P.u,w===6?12:4,{b},rb[w]);await sleep(D3?110:70)}
+    await sleep(D3?600:0)}
 };
-K.Dargan=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){await lunge(u,t);crescent(H_(t).x,H_(t).y,c,1.2);shake(5);await hit(u,t,P.b,15,{b},c);await back(u)}
-  else if(kind==='active'){ring(u.x,u.y-90,c,130,700,12);burst(u.x,u.y-90,c,40,6,4,900);popImg(ICON.Dargan[1],u.x,u.y-240,70,800);await sleep(350);await lunge(u,t);slash(H_(t).x,H_(t).y,c,0,230,380,24);shake(10);await hit(u,t,P.a,30,{b},c);buff(u,'atkup:rage',P.aatk,2);txt(u.x,u.y-260,'Blood Rage ATK↑',c,18);await back(u)}
-  else{dark=.7;for(let i=0;i<5;i++)chain({x:rnd(500,1000),y:-40},H_(t),c);popImg(ICON.Dargan[3],H_(t).x,H_(t).y-150,110,1400,0,'chest');await sleep(500);await lunge(u,t,.7);flash('#fff',.6);
-    slash(H_(t).x,H_(t).y-20,'#fff',1.45,330,520,42);slash(H_(t).x,H_(t).y-20,c,1.45,310,520,26);shake(22);const ns=neighbors(t);await hit(u,t,P.u,50,{b},c);for(const n of ns)await hit(u,n,P.u2,15,{b},c);
-    if(debuff(t,'bind',1,1,P.bind))txt(H_(t).x,H_(t).y-120,'อัมพาต',c,22);await back(u)}
+K.Dargan=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Heavy Slash: two hands, overhead, straight down */
+    await lunge(u,t);await swing(u,'basic');if(D3)nu3('dargan_heavy',u,t);else{crescent(H_(t).x,H_(t).y,c,1.2)}shake(7);await hit(u,t,P.b,15,{b},c);await sleep(D3?260:0);await back(u)}
+  else if(kind==='active'){/* Breaker Edge: a full horizontal swing that breaks armour (DEF down) and Balance */
+    if(!D3){ring(u.x,u.y-90,c,130,700,12);burst(u.x,u.y-90,c,40,6,4,900);popImg(ICON.Dargan[1],u.x,u.y-240,70,800);await sleep(350)}
+    await lunge(u,t);await swing(u,'active');if(D3){nu3('dargan_breaker',u,t);await sleep(170)}else slash(H_(t).x,H_(t).y,c,0,230,380,24);shake(10);
+    await hit(u,t,P.a,P.abal,{b},c);if(t.alive&&debuff(t,'defdown:dargan',P.adef,2))txt(H_(t).x,H_(t).y-90,'เกราะแตก DEF↓',c,17);await sleep(D3?320:0);await back(u)}
+  else{/* Highlander Execution: step in, raise the blade, charge, one finishing blow on one target */
+    if(!D3){dark=.7;for(let i=0;i<5;i++)chain({x:rnd(500,1000),y:-40},H_(t),c);popImg(ICON.Dargan[3],H_(t).x,H_(t).y-150,110,1400,0,'chest');await sleep(500)}
+    await lunge(u,t,.7);await swing(u,'ult');
+    if(D3){nu3('dargan_exec',u,t);await sleep(80)}else{flash('#fff',.6);slash(H_(t).x,H_(t).y-20,'#fff',1.45,330,520,42);slash(H_(t).x,H_(t).y-20,c,1.45,310,520,26)}shake(22);
+    await hit(u,t,P.u,50,{b},c);if(debuff(t,'bind',1,1,P.bind))txt(H_(t).x,H_(t).y-120,'อัมพาต',c,22);await sleep(D3?650:0);await back(u)}
 };
-K.Kairo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  const punch=async(m,bal,tt=t)=>{burst(H_(tt).x+rnd(-20,20),H_(tt).y+rnd(-20,20),c,10,5);await hit(u,tt,m,bal,{b},c);await sleep(45)};
+K.Kairo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  const punch=async(m,bal,tt=t)=>{if(D3)nu3('kairo_fist',u,tt);else burst(H_(tt).x+rnd(-20,20),H_(tt).y+rnd(-20,20),c,10,5);await hit(u,tt,m,bal,{b},c);await sleep(45)};
   await lunge(u,t,.65);
-  if(kind==='basic'){beam(H_(t).x-70,H_(t).y,H_(t).x+20,H_(t).y,c,10,160);await punch(P.b,6);await punch(P.b,6)}
-  else if(kind==='active'){await tween(u,{jy:-70},120);crescent(H_(t).x,H_(t).y-20,c,1.3);crescent(H_(t).x,H_(t).y-20,'#fff',.9);shake(9);await hit(u,t,P.a,40,{b},c);if(t.alive)delay(t);await tween(u,{jy:0},120)}
-  else{for(let i=0;i<12;i++){if(!t.alive)break;if(i%3===0)PP({after:1,n:u.name,x:u.x+u.ox+rnd(-30,30),y:u.y+u.oy,l:300,m:300});await punch(P.u,4)}
-    flash(c,.4);for(const e of live('E')){ring(H_(e).x,H_(e).y,c,170,600,14);burst(H_(e).x,H_(e).y,'#bfe6ff',26,8)}shake(18);for(const e of live('E'))await hit(u,e,P.u2,10,{b},c)}
+  if(kind==='basic'){/* Iron Fist: one straight punch from guard */await swing(u,'basic');if(!D3)beam(H_(t).x-70,H_(t).y,H_(t).x+20,H_(t).y,c,10,160);await punch(P.b,12)}
+  else if(kind==='active'){/* Meteor Combo: body, head, body, then a jumping overhead hammer fist (P.a in all) */
+    for(let i=0;i<3;i++){if(!t.alive)break;await swing(u,'active',i);if(D3&&B3D.fx.dashFx&&i===1)B3D.fx.dashFx(u,.35,c);await punch(P.a*.15,4)}
+    if(t.alive){await swing(u,'active',3);if(D3)nu3('kairo_meteor',u,t);await tween(u,{jy:-70},120);if(!D3){crescent(H_(t).x,H_(t).y-20,c,1.3);crescent(H_(t).x,H_(t).y-20,'#fff',.9)}
+      await tween(u,{jy:0},110);shake(10);await hit(u,t,P.a*.55,28,{b},c);await sleep(D3?280:0)}}
+  else{/* Dragon Fist Overdrive: a long chain of punches, then the dragon fist bursts over every foe */
+    for(let i=0;i<12;i++){if(!t.alive)break;if(i%3===0)PP({after:1,n:u.name,x:u.x+u.ox+rnd(-30,30),y:u.y+u.oy,l:300,m:300});if(D3&&i%4===0&&B3D.fx.dashFx)B3D.fx.dashFx(u,.3,c);await punch(P.u,4)}
+    if(D3){if(B3D.fx.pose)B3D.fx.pose(u,'punch',1.1);nu3('kairo_dragon',u,t,true);await sleep(1000)}
+    else{flash(c,.4);for(const e of live('E')){ring(H_(e).x,H_(e).y,c,170,600,14);burst(H_(e).x,H_(e).y,'#bfe6ff',26,8)}}
+    shake(18);for(const e of live('E'))await hit(u,e,P.u2,10,{b},c);await sleep(D3?500:0)}
   await back(u)
 };
-function azTime(u){u.v.time=(u.v.time||0)+1;if(u.v.time>=3){u.v.time=0;B.sp=Math.min(5,B.sp+1);icon(u,2,52);txt(u.x,u.y-285,'Timekeeper +1 SP','#ffcc4d',18)}}
-K.Azhara=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){await lunge(u,t,.6);crescent(H_(t).x,H_(t).y,c,1.1);await hit(u,t,P.b,10,{b},c);await back(u)}
-  else if(kind==='active'){for(let i=0;i<3;i++)ring(H_(t).x,H_(t).y,c,70+i*25,900,4);popImg(ICON.Azhara[1],H_(t).x,H_(t).y,80,900);chain({x:H_(t).x-200,y:H_(t).y-60},H_(t),c);chain({x:H_(t).x+200,y:H_(t).y-40},H_(t),c);await sleep(300);shake(6);
-    await hit(u,t,P.a,20,{b},c);if(t.alive){debuff(t,'slow:az',P.aspd,2);debuff(t,'defdown:az',P.adef,2);txt(H_(t).x,H_(t).y-110,'SPD↓ DEF↓',c,16)}azTime(u)}
-  else{for(let i=0;i<4;i++)ring(765+EXo,330+EYo,i%2?'#ffcc4d':c,180+i*50,1200,6);for(const e of live('E'))popImg(ICON.Azhara[3],H_(e).x,H_(e).y-120,70,1200,0,'chest');await sleep(600);flash('#fff',.5);
-    for(const e of live('E'))pillar(H_(e).x,c,60,600);shake(14);
-    await aoeHits(u,P.u,20,{b},c,e=>{debuff(e,'vuln:az',P.vuln,2);if(debuff(e,'bind',1,1,P.bind))txt(H_(e).x,H_(e).y-120,'ถูกล็อก','#ffcc4d',20)});azTime(u)}
+/* Master Strategist: whenever Azhara's control or weakening sticks, she gains Ultimate gauge (once per action) */
+function azStrat(u,ok){if(!ok||u.v.azs)return;u.v.azs=1;u.en=Math.min(100,u.en+u.p.gain);cue3(u,'strategist');if(!FAST)txt(u.x,u.y-275,'Master Strategist +'+u.p.gain,'#ffcc4d',17,900)}
+K.Azhara=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();u.v.azs=0;
+  if(kind==='basic'){/* Key Shot: a key builds in the air and flicks at the target */
+    await swing(u,'basic');if(D3){nu3('azhara_key',u,t);await sleep(360)}else{await proj(P_(u),H_(t),c,9,240);ring(H_(t).x,H_(t).y,c,50,500,4)}await hit(u,t,P.b,10,{b},c)}
+  else if(kind==='active'){/* Justice Ray: a weapon called from a portal fires one beam through the line */
+    const ns=neighbors(t);if(!D3){for(let i=0;i<3;i++)ring(P_(u).x,P_(u).y,c,40+i*20,700,4);await sleep(300)}
+    await swing(u,'active');if(D3){nu3('azhara_ray',u,t,true);await sleep(550)}else{beam(P_(u).x,P_(u).y,H_(t).x+260,H_(t).y,'#fff',10,500);beam(P_(u).x,P_(u).y,H_(t).x+260,H_(t).y,c,22,500)}shake(8);
+    await hit(u,t,P.a,20,{b},c);if(t.alive){const a1=debuff(t,'slow:az',P.aspd,2),a2=debuff(t,'defdown:az',P.adef,2);if(a1||a2)txt(H_(t).x,H_(t).y-110,'SPD↓ DEF↓',c,16);azStrat(u,a1||a2)}
+    for(const n of ns)await hit(u,n,P.a*.5,8,{b},c);await sleep(D3?300:0)}
+  else{/* Key of Dominion: keys ring the field, chains lock every foe, a great door opens and fires */
+    if(D3){if(B3D.fx.pose)B3D.fx.pose(u,'ult',1);nu3('azhara_dominion',u,t,true);await sleep(1150)}
+    else{for(let i=0;i<4;i++)ring(765+EXo,330+EYo,i%2?'#ffcc4d':c,180+i*50,1200,6);for(const e of live('E'))popImg(ICON.Azhara[3],H_(e).x,H_(e).y-120,70,1200,0,'chest');await sleep(600);flash('#fff',.5);for(const e of live('E'))pillar(H_(e).x,c,60,600)}
+    shake(14);let any=0;
+    await aoeHits(u,P.u,20,{b},c,e=>{if(debuff(e,'vuln:az',P.vuln,2))any=1;if(debuff(e,'bind',1,1,P.bind)){any=1;txt(H_(e).x,H_(e).y-120,'ถูกล็อก','#ffcc4d',20)}});azStrat(u,any);await sleep(D3?500:0)}
 };
-K.BomboSelf=async u=>{const P=u.p,c=C[u.name].c;icon(u,2,60);txt(u.x,u.y-280,'Self-Destruct!',c,20);ring(u.x,u.y-70,c,150,600,14);burst(u.x,u.y-70,'#ffd34d',36,8);shake(12);
-  for(const e of live('E')){burst(H_(e).x,H_(e).y,c,16,6);await hit(u,e,P.sdm,10,{},c)}heal(u,u,u.maxhp*P.sdh)};
-K.Bombo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
+/* Monster Resilience: Bombo turns into battle form after an Active or Ultimate: a shield, and the next hit is softened */
+function bomboArmor(u){giveShield(u,u,u.maxhp*u.p.sh);u.v.dr=1;cue3(u,'armor');if(!FAST)txt(u.x,u.y-265,'Monster Resilience','#ffa060',18,900)}
+K.Bombo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
   const boom=(x,y,r=100)=>{ring(x,y,c,r,450,10);ring(x,y,'#ffd34d',r*.6,350,6);burst(x,y,c,26,7);burst(x,y,'#ffd34d',14,5)};
-  if(kind==='basic'){const ns=neighbors(t);await proj(P_(u),H_(t),'#1a1a1a',13,340,90);boom(H_(t).x,H_(t).y);shake(6);await hit(u,t,P.b,12,{b},c);for(const n of ns)await hit(u,n,P.b/2,6,{b},c)}
-  else if(kind==='active'){for(const e of live('E'))proj(P_(u),H_(e),'#1a1a1a',11,400,150);await sleep(FAST?0:420);for(const e of live('E'))boom(H_(e).x,H_(e).y,120);shake(10);
-    await aoeHits(u,P.a,15,{b},c,e=>debuff(e,'defdown:bomb',P.adef,2))}
-  else{await sleep(200);popImg(ICON.Bombo[3],765+EXo,240+EYo,150,1300,0,'chest');await sleep(400);flash('#fff',.7);for(let i=0;i<12;i++){boom(rnd(600+EXo,950+EXo),rnd(220+EYo,440+EYo),rnd(90,180))}ring(765+EXo,330+EYo,'#fff',360,800,20);shake(24);
-    await aoeHits(u,P.u,30,{b},c)}
+  if(kind==='basic'){/* Cannon Pop: one round, the blast catches the foes beside it */
+    const ns=neighbors(t);if(D3){nu3('bombo_pop',u,t);await sleep(440)}else{await proj(P_(u),H_(t),'#1a1a1a',13,340,90);boom(H_(t).x,H_(t).y)}shake(6);await hit(u,t,P.b,12,{b},c);for(const n of ns)await hit(u,n,P.b/2,6,{b},c)}
+  else if(kind==='active'){/* Bombing Parade: hop up and rain bombs in waves, the last one biggest */
+    if(D3){nu3('bombo_parade',u,t,true);await tween(u,{jy:-60},260);await sleep(200);await tween(u,{jy:0},220)}
+    const parts=[.3,.3,.4],gap=D3?[0,380,520]:[0,200,200];
+    for(let k=0;k<3;k++){if(gap[k])await sleep(gap[k]);if(!D3){for(const e of live('E'))proj(P_(u),H_(e),'#1a1a1a',11,300,150);await sleep(FAST?0:300);for(const e of live('E'))boom(H_(e).x,H_(e).y,k===2?140:100)}shake(k===2?12:6);
+      await aoeHits(u,P.a*parts[k],k===2?9:4,{b},c,k===2?e=>debuff(e,'defdown:bomb',P.adef,2):null)}
+    bomboArmor(u);await sleep(D3?300:0)}
+  else{/* Total Annihilation: full monster form, weapon pods fire a barrage, then one huge bomb */
+    if(D3){nu3('bombo_total',u,t,true);await sleep(950)}else{await sleep(200);popImg(ICON.Bombo[3],765+EXo,240+EYo,150,1300,0,'chest');await sleep(400)}
+    for(let k=0;k<2;k++){if(!D3)for(const e of live('E'))boom(H_(e).x+rnd(-30,30),H_(e).y+rnd(-20,20),90);shake(6);await aoeHits(u,P.u*.15,6,{b},c);await sleep(D3?(k?700:420):150)}
+    if(!D3){flash('#fff',.7);for(let i=0;i<10;i++)boom(rnd(600+EXo,950+EXo),rnd(220+EYo,440+EYo),rnd(90,180));ring(765+EXo,330+EYo,'#fff',360,800,20)}shake(24);
+    await aoeHits(u,P.u*.7,24,{b},c);bomboArmor(u);await sleep(D3?700:0)}
 };
 K.Graviss=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
   if(kind==='basic'){PP({card:1,x:P_(u).x,y:P_(u).y,vx:(H_(t).x-P_(u).x)/14,vy:(H_(t).y-P_(u).y)/14,l:230,m:230,c});await sleep(220);burst(H_(t).x,H_(t).y,c,20,6);await hit(u,t,P.b,10,{b},c)}

@@ -1,0 +1,122 @@
+{
+ "v": 1,
+ "name": "Kairo · หมัดมังกร",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 0.45,
+   "size": 0.8,
+   "y": 1.3,
+   "count": 60
+  },
+  {
+   "type": "orb",
+   "start": 0.35,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "path",
+   "life": 0.7,
+   "size": 1.4,
+   "y": 1.4,
+   "arc": 1.8
+  },
+  {
+   "type": "orb",
+   "start": 0.42,
+   "c1": "#ff3a1a",
+   "c2": "#ffd27a",
+   "at": "path",
+   "life": 0.7,
+   "size": 1.1,
+   "y": 1.2,
+   "arc": -1.4
+  },
+  {
+   "type": "orb",
+   "start": 0.5,
+   "c1": "#ffd27a",
+   "c2": "#ffffff",
+   "at": "path",
+   "life": 0.7,
+   "size": 0.9,
+   "y": 1.6,
+   "arc": 2.6
+  },
+  {
+   "type": "wave",
+   "start": 0.45,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "path",
+   "life": 0.6,
+   "size": 2.2
+  },
+  {
+   "type": "burst",
+   "start": 1,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "each",
+   "life": 0.6,
+   "size": 3.4,
+   "stagger": 0.06
+  },
+  {
+   "type": "rays",
+   "start": 1,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "each",
+   "life": 0.5,
+   "size": 3.6,
+   "stagger": 0.06
+  },
+  {
+   "type": "sparks",
+   "start": 1,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "each",
+   "life": 0.9,
+   "size": 1.2,
+   "count": 90,
+   "stagger": 0.06
+  },
+  {
+   "type": "embers",
+   "start": 1.05,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "each",
+   "life": 1.2,
+   "size": 1,
+   "count": 40,
+   "stagger": 0.06
+  },
+  {
+   "type": "flash",
+   "start": 1,
+   "c1": "#ffb27a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 1
+  },
+  {
+   "type": "shake",
+   "start": 1,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.55,
+   "size": 1.2
+  }
+ ],
+ "hits": [
+  1
+ ]
+}

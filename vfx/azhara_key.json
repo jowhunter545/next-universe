@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "name": "Azhara · Key Shot",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#c25bff",
+   "c2": "#ff7ad9",
+   "at": "caster",
+   "life": 0.25,
+   "size": 0.45,
+   "count": 30
+  },
+  {
+   "type": "lance",
+   "start": 0.1,
+   "c1": "#c25bff",
+   "c2": "#ff7ad9",
+   "at": "path",
+   "life": 0.3,
+   "size": 0.7
+  },
+  {
+   "type": "lock",
+   "start": 0.36,
+   "c1": "#ff7ad9",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.5,
+   "size": 0.5
+  },
+  {
+   "type": "burst",
+   "start": 0.36,
+   "c1": "#c25bff",
+   "c2": "#ff7ad9",
+   "at": "target",
+   "life": 0.4,
+   "size": 1.6
+  }
+ ],
+ "hits": [
+  0.36
+ ]
+}

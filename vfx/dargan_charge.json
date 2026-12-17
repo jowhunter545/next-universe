@@ -1,0 +1,45 @@
+{
+ "v": 1,
+ "name": "Dargan · รวบพลังดาบ",
+ "layers": [
+  {
+   "type": "pillar",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "caster",
+   "life": 1.4,
+   "size": 1.1
+  },
+  {
+   "type": "charge",
+   "start": 0.1,
+   "c1": "#d0102a",
+   "c2": "#ff9aa8",
+   "at": "caster",
+   "life": 1.2,
+   "size": 1,
+   "y": 1.6,
+   "count": 90
+  },
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ff9aa8",
+   "at": "caster",
+   "life": 1.7,
+   "size": 1.15
+  },
+  {
+   "type": "embers",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "caster",
+   "life": 1.7,
+   "size": 1,
+   "count": 50
+  }
+ ]
+}

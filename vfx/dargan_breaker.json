@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "name": "Dargan · Breaker Edge",
+ "layers": [
+  {
+   "type": "wave",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "path",
+   "life": 0.35,
+   "size": 2
+  },
+  {
+   "type": "slash",
+   "start": 0.12,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.4,
+   "size": 3,
+   "y": 1.1,
+   "angle": 0
+  },
+  {
+   "type": "slash",
+   "start": 0.16,
+   "c1": "#ff5a6a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.35,
+   "size": 2.3,
+   "y": 1.15,
+   "angle": 0.12
+  },
+  {
+   "type": "crack",
+   "start": 0.18,
+   "c1": "#ff3a50",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 1.1,
+   "size": 2.8,
+   "y": 1.1
+  },
+  {
+   "type": "vortex",
+   "start": 0.2,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.9,
+   "size": 2.2,
+   "ground": true,
+   "spin": -2
+  },
+  {
+   "type": "sparks",
+   "start": 0.18,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.7,
+   "size": 1.1,
+   "count": 80
+  },
+  {
+   "type": "flash",
+   "start": 0.18,
+   "c1": "#ff8090",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.18,
+   "size": 0.6
+  },
+  {
+   "type": "shake",
+   "start": 0.18,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.4,
+   "size": 0.9
+  }
+ ],
+ "hits": [
+  0.18
+ ]
+}

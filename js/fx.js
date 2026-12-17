@@ -158,7 +158,7 @@ function drawHero(p,t){
     cx.fillStyle=rcHex(C[p.name].r);cx.beginPath();cx.arc(x-bw/2-9,yy+4,8,0,7);cx.fill();cx.fillStyle='#000';cx.font='700 8px "Chakra Petch"';cx.textAlign='center';cx.fillText(C[p.name].r,x-bw/2-9,yy+7);
     if(p.en>=100){cx.font=`700 ${Math.round(13*TK)}px "Chakra Petch"`;cx.fillStyle='#ffcc4d';cx.fillText('ULT พร้อม',x,yy-8)}}
   if(p.alive&&!B.cine){const tg=[];for(const k in p.st){const m={atkup:'ATK↑',defup:'DEF↑',dmgup:'DMG↑',spdup:'SPD↑',atkdown:'ATK↓',dot:'DOT',hot:'HOT',dmgred:'กันดาเมจ',taunt:'ยั่วยุ',moon:'MOON',res:'RES↑'}[k.split(':')[0]];if(m&&!tg.includes(m))tg.push(m)}
-    const extra=p.name==='Kairo'&&p.v.spirit?'Spirit '+p.v.spirit:p.name==='Mira'&&p.v.rh?'Rhythm '+p.v.rh:p.name==='Azhara'&&p.v.time?'เวลา '+p.v.time+'/3':'';if(extra)tg.push(extra);
+    const extra=p.name==='Kairo'&&p.v.combo?'Combo '+p.v.combo+'/10':p.name==='Veyra'&&p.v.fs?'Focus '+p.v.fs+'/3':p.name==='Mira'&&p.v.rh?'Rhythm '+p.v.rh:p.name==='Biozen'&&p.v.gd?'Gene '+p.v.gd+'/'+p.p.g:'';if(extra)tg.push(extra);
     if(tg.length){cx.fillStyle='#ffd24d';cx.font=`700 ${Math.round(10*TK)}px "Chakra Petch"`;cx.textAlign='center';cx.fillText(tg.join(' '),x,by+18+8*TK)}}
   cx.restore()
 }

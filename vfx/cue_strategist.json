@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "name": "Master Strategist · Gauge",
+ "layers": [
+  {
+   "type": "lock",
+   "start": 0,
+   "c1": "#ffcc4d",
+   "c2": "#c25bff",
+   "at": "caster",
+   "life": 0.5,
+   "size": 0.5,
+   "y": 2.1
+  },
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#c25bff",
+   "c2": "#ffcc4d",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.5,
+   "count": 30
+  }
+ ]
+}

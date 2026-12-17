@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "name": "Rinael · Spiral Wave พุ่งทะลวง",
+ "layers": [
+  {
+   "type": "ribbons",
+   "start": 0,
+   "c1": "#e8f4ff",
+   "c2": "#ff60af",
+   "at": "caster",
+   "life": 0.7,
+   "size": 1.1,
+   "count": 3
+  },
+  {
+   "type": "wave",
+   "start": 0.1,
+   "c1": "#ff60af",
+   "c2": "#e8f4ff",
+   "at": "path",
+   "life": 0.45,
+   "size": 1.6
+  },
+  {
+   "type": "vortex",
+   "start": 0.3,
+   "c1": "#b98cff",
+   "c2": "#ff60af",
+   "at": "target",
+   "life": 0.8,
+   "size": 2.4,
+   "ground": false,
+   "y": 1.1,
+   "spin": -2
+  },
+  {
+   "type": "burst",
+   "start": 0.4,
+   "c1": "#ff60af",
+   "c2": "#ffffff",
+   "at": "each",
+   "life": 0.55,
+   "size": 2.8,
+   "stagger": 0.05
+  },
+  {
+   "type": "rays",
+   "start": 0.4,
+   "c1": "#b98cff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.5,
+   "size": 3.6
+  },
+  {
+   "type": "shake",
+   "start": 0.4,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.35,
+   "size": 0.8
+  }
+ ],
+ "hits": [
+  0.4
+ ]
+}

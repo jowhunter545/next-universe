@@ -1,0 +1,16 @@
+{
+ "v": 1,
+ "name": "Genetic Adaptation · Data",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#7dff4a",
+   "c2": "#4fe3ff",
+   "at": "caster",
+   "life": 0.35,
+   "size": 0.45,
+   "count": 30
+  }
+ ]
+}

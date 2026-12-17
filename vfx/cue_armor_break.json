@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "name": "Monster Resilience · Armor break",
+ "layers": [
+  {
+   "type": "crack",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 0.6,
+   "size": 1.4,
+   "y": 0.8
+  },
+  {
+   "type": "burst",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 0.35,
+   "size": 1.4,
+   "y": 0.8
+  }
+ ]
+}

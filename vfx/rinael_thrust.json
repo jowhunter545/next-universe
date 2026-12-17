@@ -1,0 +1,45 @@
+{
+ "v": 1,
+ "name": "Rinael · Hero Spear",
+ "layers": [
+  {
+   "type": "lance",
+   "start": 0,
+   "c1": "#ff60af",
+   "c2": "#ffffff",
+   "at": "path",
+   "life": 0.28,
+   "size": 0.8
+  },
+  {
+   "type": "burst",
+   "start": 0.2,
+   "c1": "#b98cff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.35,
+   "size": 1.6
+  },
+  {
+   "type": "crack",
+   "start": 0.2,
+   "c1": "#ff60af",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.7,
+   "size": 1.6
+  },
+  {
+   "type": "flash",
+   "start": 0.2,
+   "c1": "#ffd0ec",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.12,
+   "size": 0.4
+  }
+ ],
+ "hits": [
+  0.2
+ ]
+}

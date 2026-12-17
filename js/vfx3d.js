@@ -339,6 +339,39 @@ function end(u){const st=ST.get(u);if(!st)return;ST.delete(u);
   st.portals.forEach(closePortal);
   if(st.vx){const v=st.vx,s0=v.scale.x;tween(.45,k=>{v.scale.setScalar(s0*(1+k*.4));v.material.uniforms.uK.value=1-k}).then(()=>{v.userData.dead=true;kill(v)})}}
 
+/* ============ Lucky Strike (Kael's basic): one small rift by the shoulder, one weapon, one blow, then it breaks up ============ */
+async function lucky(u,kind,tt,dmg){pose(u,'cast',1.35);const hp=hand(u);glint(hp,1.1,.3);sparks(hp,GOLD,10,2,.4,.08,0);
+  const P=new THREE.Group();P.position.copy(chest(u)).add(V(.8,.65,.1));S.add(P);P.lookAt(P.position.clone().add(V(0,-.1,1)));
+  const d=vortex(1.05,PUR,GOLD2);P.add(d);P.userData.v=[d];P.scale.setScalar(.01);tween(.25,k=>P.scale.setScalar(Math.max(.01,k)),ease.back);
+  const w=weapon(kind,.8);w.position.copy(P.position).add(V(0,-.1,0));w.lookAt(w.position.clone().add(V(0,0,1)));w.scale.setScalar(.01);S.add(w);
+  await tween(.28,k=>w.scale.setScalar(Math.max(.01,.8*k)),ease.back);glint(w.position,1.2,.25);
+  const st={kinds:[kind],portals:[P],weaps:[w]};ST.set(u,st);closePortal(P);
+  try{await strike(u,0,kind,tt,false,dmg)}finally{ST.delete(u);
+    if(w.parent){const p=w.getWorldPosition(V());sparks(p,PUR,10,2.5,.45,.11,0);const s0=w.scale.x;tween(.22,k=>w.scale.setScalar(Math.max(.01,s0*(1-k)))).then(()=>kill(w))}}}
+
+/* ============ skill camera, for every hero ============
+   Active: a close shot in front of the hero while they show the move, then the camera swings behind them for the attack.
+   Ultimate: a low hero shot that pushes in on the wind-up pose, then pulls out behind the hero while the skill plays. */
+const tallK=()=>camera.aspect<1?1.4:1;
+/* a in radians around the hero: 0 = straight in front of them (toward the enemies), + = to their left side on screen */
+function frontShot(u,dur,o,cut=true){return camShot(k=>{const e=ease.inOut(k),f=feet(u),c=chest(u),a=lerp(o.a0,o.a1,e),R=lerp(o.r0,o.r1,e)*tallK();
+  return{pos:f.clone().add(V(Math.sin(a)*R,lerp(o.h0,o.h1,e),-Math.cos(a)*R)),look:c.clone().add(V(0,lerp(o.l0||0,o.l1||.1,e),0))}},dur,cut)}
+function behindShot(u,tt,dur,o={},cut=true){const{r0=2.3,r1=3.2,h0=1.9,h1=2.4,side=.75,mid=.55}=o;
+  return camShot(k=>{const e=ease.out(k),f=feet(u);const tp=tt&&vw(tt)?chest(tt):f.clone().add(V(0,1,-6));const dir=tp.clone().sub(f);dir.y=0;if(dir.lengthSq()<1e-4)dir.set(0,0,-1);dir.normalize();
+    const R=lerp(r0,r1,e)*tallK(),right=V(-dir.z,0,dir.x);
+    return{pos:f.clone().addScaledVector(dir,-R).addScaledVector(right,side*tallK()).add(V(0,lerp(h0,h1,e),0)),look:f.clone().lerp(tp,mid).add(V(0,1,0))}},dur,cut)}
+async function skillCam(u,tt,kind,opt={}){const col=ctx.color(u);
+  if(kind==='active'){aura(u,1.8,1.2,[col,WHITE]);light(chest(u),col,3,.9);sparks(chest(u),col,12,1.6,.6,.09,1.5);
+    await frontShot(u,opt.front||.85,{r0:3,r1:2.1,h0:1.05,h1:1.35,a0:-.6,a1:.25});
+    if(opt.back!==false)behindShot(u,tt,opt.backDur||1.9);return}
+  /* Ultimate */
+  aura(u,2.6,2.2,[col,GOLD2]);eruption(feet(u),col,WHITE,.6,1.3);light(chest(u),col,5,1.4);
+  await frontShot(u,.65,{r0:5.4,r1:4,h0:.55,h1:.75,a0:.75,a1:.45,l0:.35,l1:.3});
+  glint(chest(u),1.6,.5);sparks(feet(u).add(V(0,.2,0)),col,20,2.5,.8,.1,3);
+  await frontShot(u,.85,{r0:4,r1:1.65,h0:.75,h1:1.45,a0:.45,a1:-.12,l0:.3,l1:.15},false);
+  flashAt(chest(u),WHITE,2.4,.3);burst(chest(u),col,WHITE,1.8,.4);ctx.shake(5);
+  if(opt.back!==false)behindShot(u,tt,opt.backDur||2.8,{r0:1.5,r1:5.4,h0:1.5,h1:3.5,side:.6,mid:.5})}
+
 /* Kael's Ultimate (cinematic) lives in kael_ult3d.js and is built from the pieces above */
 const KU=makeKaelUlt({S,camera,ctx,add,wait,tween,kill,sprite,shMat,flameSlash,burst,vortex,eruption,glint,sparks,flashAt,shock,light,impact,explosion,
   feet,chest,hand,vw,pose,camShot,aura,TX,softT,heroMat,glowM,outline,HIGH,ease,weapon,trail,F_SLASH,ctex,NOISE,VS,setTS:v=>{TSC=v}});
@@ -354,4 +387,4 @@ const nu={play:nuPlay,load:nuLoad,clear:()=>{if(NU)NU.clear()},get shake(){retur
 /* Veyra's Ultimate "Final Lockdown" (veyra_ult3d.js): Studio recipe + her motion, camera and timing */
 const VU=makeVeyraUlt({camera,feet,chest,pose,camShot,wait,ease,dashFx,nu,setTS:v=>{TSC=v}});
 return{update,dt:()=>DT,nu,veyra:{ult:VU.ult},camGet,wait,pose,impact,explosion,slashArc,flameSlash,burst,vortex,eruption,glint,aura,auras,dashFx,bolt,tracer,shock,sparks,flashAt,trail,weapon,
-  kael:{summon,ready,strike,dash,finale,boom,end,NAME,ult:KU.ult,mk:KU}}}
+  kael:{summon,ready,strike,dash,finale,boom,end,lucky,NAME,ult:KU.ult,mk:KU},skillCam,cam:{frontShot,behindShot}}}
