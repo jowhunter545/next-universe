@@ -4,6 +4,7 @@
    No battle rules live here. */
 import * as THREE from 'three';
 import {makeKaelUlt} from './kael_ult3d.js';
+import {createVFX} from './nu_vfx.js';
 
 export function makeVFX(ctx){
 const {S,camera,VIEWS,X3,Z3,glowM,heroMat,outline,softT,HIGH}=ctx;
@@ -13,9 +14,9 @@ const ease={out:k=>1-(1-k)*(1-k),in:k=>k*k,back:k=>{const c=1.9;return 1+(c+1)*M
 const lerp=THREE.MathUtils.lerp,clamp=THREE.MathUtils.clamp;
 
 /* ---------- clock: effects run on battle time (battle speed and slow motion), with a real-time safety net ---------- */
-let T=0,DT=0,TSC=1;const live=[];/* TSC: effect time scale (hit-stop / slow motion during cinematics) */
+let T=0,DT=0,TSC=1,NU=null;const live=[];/* TSC: effect time scale (hit-stop / slow motion during cinematics) */
 function add(fn){live.push(fn)}/* fn(dt,T) → false when finished */
-function update(dt){dt*=TSC;T+=dt;DT=dt;for(let i=live.length-1;i>=0;i--){let keep=false;try{keep=live[i](dt,T)}catch(e){console.error(e)}if(keep===false)live.splice(i,1)}}
+function update(dt){dt*=TSC;T+=dt;DT=dt;if(NU)try{NU.update(dt)}catch(e){console.error('nu vfx off',e);NU=null}for(let i=live.length-1;i>=0;i--){let keep=false;try{keep=live[i](dt,T)}catch(e){console.error(e)}if(keep===false)live.splice(i,1)}}
 function wait(s){const end=T+s;return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};add(()=>{if(T>=end){fin();return false}});
   setTimeout(fin,(s*1000+400)/Math.max(.2,ctx.speed())+1500)})}
 function tween(dur,fn,e=k=>k){const t0=T;return new Promise(res=>{let done=false;add(()=>{const k=clamp((T-t0)/dur,0,1);fn(e(k),k);if(k>=1){if(!done){done=true;res()}return false}});
@@ -340,5 +341,13 @@ function end(u){const st=ST.get(u);if(!st)return;ST.delete(u);
 /* Kael's Ultimate (cinematic) lives in kael_ult3d.js and is built from the pieces above */
 const KU=makeKaelUlt({S,camera,ctx,add,wait,tween,kill,sprite,shMat,flameSlash,burst,vortex,eruption,glint,sparks,flashAt,shock,light,impact,explosion,
   feet,chest,hand,vw,pose,camShot,aura,TX,softT,heroMat,glowM,outline,HIGH,ease,weapon,trail,F_SLASH,ctex,NOISE,VS,setTS:v=>{TSC=v}});
-return{update,dt:()=>DT,camGet,wait,pose,impact,explosion,slashArc,flameSlash,burst,vortex,eruption,glint,aura,auras,dashFx,bolt,tracer,shock,sparks,flashAt,trail,weapon,
+/* ---------- NU VFX Studio effects: recipes in vfx/<name>.json, made and tuned on the NU VFX Studio page ---------- */
+try{NU=createVFX(S,camera,{onFlash:(c,k)=>{if(ctx.flash)ctx.flash(c,k)}})}catch(e){console.error('nu vfx off',e);NU=null}
+const NUC=new Map();
+function nuLoad(name){if(!NUC.has(name))NUC.set(name,fetch('vfx/'+encodeURIComponent(name)+'.json').then(r=>{if(!r.ok)throw new Error('vfx/'+name+'.json '+r.status);return r.json()}).catch(e=>{NUC.delete(name);throw e}));return NUC.get(name)}
+/* play an effect from caster u toward target t (units); fx is a file name in vfx/ or a recipe object; resolves when it ends */
+async function nuPlay(fx,u,t,mods={}){if(!NU)return;const rec=typeof fx==='string'?await nuLoad(fx):fx;if(!NU)return;
+  return NU.play(rec,{caster:u?feet(u):undefined,target:t?feet(t):undefined},mods)}
+const nu={play:nuPlay,load:nuLoad,clear:()=>{if(NU)NU.clear()},get shake(){return NU?NU.shake:null},setPx:h=>{if(NU)NU.setPixelHeight(h)}};
+return{update,dt:()=>DT,nu,camGet,wait,pose,impact,explosion,slashArc,flameSlash,burst,vortex,eruption,glint,aura,auras,dashFx,bolt,tracer,shock,sparks,flashAt,trail,weapon,
   kael:{summon,ready,strike,dash,finale,boom,end,NAME,ult:KU.ult,mk:KU}}}

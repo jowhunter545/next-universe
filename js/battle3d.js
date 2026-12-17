@@ -44,11 +44,12 @@ function setup(){
     say:(u,s,i)=>{if(typeof txt==='function')txt(u.x+(u.ox||0),u.y-255,s,i===2?'#ffd34d':'#e2c2ff',i===2?20:18,650)},
     dt:()=>B3D.fx?B3D.fx.dt():0,
     cine:v=>{B3D.cine=v},
+    flash:(c,k)=>{let f=B3D._flash;if(!f){f=B3D._flash=document.createElement('div');f.style.cssText='position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0';cv3.after(f)}f.style.background=c;f.style.opacity=k},
     color:u=>(typeof C!=='undefined'&&C[u.name]?C[u.name].c:'#9fd8ff'),
     pickE:()=>{const e=typeof live==='function'?live('E'):[];return e.length?e[Math.floor(Math.random()*e.length)]:null}})}catch(e){console.error('vfx off',e);B3D.fx=null;window.nuErr&&nuErr('vfx: '+e.message)}
   return true}
 function fit(){const st=$('stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h,false);composer.setPixelRatio(R.getPixelRatio());composer.setSize(w,h);
-  camera.aspect=w/h;camera.fov=camera.aspect<1.2?54:38;camera.updateProjectionMatrix();R.getDrawingBufferSize(OUTU.uRes.value)}
+  camera.aspect=w/h;camera.fov=camera.aspect<1.2?54:38;camera.updateProjectionMatrix();if(B3D.fx&&B3D.fx.nu)B3D.fx.nu.setPx(h*R.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360)));R.getDrawingBufferSize(OUTU.uRes.value)}
 
 /* ---------- materials ---------- */
 let grad,gradHero;
@@ -218,6 +219,10 @@ function dropView(u,v){S.remove(v.root);if(v.gun)S.remove(v.gun);VIEWS.delete(u)
 
 /* actions from the battle rules: pick a 3D motion for the skill */
 const MOVES={kael:{basic:['punch',1.3],active:['magic',1.4],ult:['cast',1.2]},veyra:{basic:['v_fire',1.1],active:['v_gunplay',1.2],ult:['v_fire',.55]}};
+/* skill → NU VFX Studio effect, from data/skill_vfx.json ("Name:kind": file in vfx/, kind = basic | active | ult); plays beside the skill, never holds it up */
+let SVM=null;
+B3D.skillVfx=async(u,kind,t)=>{if(!B3D.on||!B3D.fx||!B3D.fx.nu)return;try{if(!SVM)SVM=fetch('data/skill_vfx.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+  const fx=(await SVM)[u.name+':'+kind];if(fx)await B3D.fx.nu.play(fx,u,t)}catch(e){console.error('nu vfx',e)}};
 B3D.act=(u,kind)=>{const v=VIEWS.get(u);if(!v)return;if(v.hero&&v.key){const m=(MOVES[v.key]||{})[kind];if(m)v.pend={clip:m[0],ts:m[1],t:performance.now()}}else v.pop=1};
 
 /* ---------- gun follows Veyra's hands ---------- */
@@ -270,6 +275,7 @@ function camUpdate(dt,t){const z=Math.max(.6,cam.z);/* fx.js camera: centre (cam
   let ov=null;try{ov=B3D.fx&&B3D.fx.camGet()}catch(e){fxOff(e)}if(ov){look.copy(ov.look);pos.copy(ov.pos)}
   const k=ov&&ov.cut?1:1-Math.exp(-(ov?7:6)*dt);CAMS.look.lerp(look,k);CAMS.pos.lerp(pos,k);camera.position.copy(CAMS.pos);camera.lookAt(CAMS.look);
   const sh=(typeof shakeA!=='undefined'?shakeA:0)*.012;if(sh>.001){const n=t*40;camera.translateX(Math.sin(n)*sh);camera.translateY(Math.sin(n*1.3+1)*sh)}
+  const nsh=B3D.fx&&B3D.fx.nu&&B3D.fx.nu.shake;if(nsh)camera.position.add(nsh);
   camera.rotateZ(-(cam.r||0))}
 
 /* ---------- 2D battle space → screen, fitted to the 3D view (fx.js draws effects with it) ---------- */
