@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "name": "Dargan · Highlander Execution",
+ "layers": [
+  {
+   "type": "slash",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.5,
+   "size": 4.2,
+   "y": 1.3,
+   "angle": -1.45
+  },
+  {
+   "type": "slash",
+   "start": 0.05,
+   "c1": "#ff6a7a",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.4,
+   "size": 3.2,
+   "y": 1.3,
+   "angle": -1.5
+  },
+  {
+   "type": "pillar",
+   "start": 0.08,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.8,
+   "size": 1.4
+  },
+  {
+   "type": "crack",
+   "start": 0.08,
+   "c1": "#ff3a50",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 1.3,
+   "size": 3.4,
+   "y": 0.25
+  },
+  {
+   "type": "burst",
+   "start": 0.08,
+   "c1": "#8a2030",
+   "c2": "#ffd0c0",
+   "at": "target",
+   "life": 0.6,
+   "size": 3.2,
+   "y": 0.1,
+   "ground": true
+  },
+  {
+   "type": "rays",
+   "start": 0.08,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.6,
+   "size": 4.5
+  },
+  {
+   "type": "sparks",
+   "start": 0.08,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.9,
+   "size": 1.4,
+   "count": 140
+  },
+  {
+   "type": "flash",
+   "start": 0.08,
+   "c1": "#ff8090",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 1.2
+  },
+  {
+   "type": "shake",
+   "start": 0.08,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.6,
+   "size": 1.3
+  }
+ ],
+ "hits": [
+  0.08
+ ]
+}

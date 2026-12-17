@@ -1,0 +1,47 @@
+{
+ "v": 1,
+ "name": "Kairo · รวบพลังหมัด",
+ "layers": [
+  {
+   "type": "charge",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 1.1,
+   "size": 1,
+   "y": 1.2,
+   "count": 90
+  },
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 1.6,
+   "size": 1.1
+  },
+  {
+   "type": "ribbons",
+   "start": 0.2,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 1.2,
+   "size": 1,
+   "count": 5,
+   "spin": 1.6
+  },
+  {
+   "type": "embers",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "caster",
+   "life": 1.6,
+   "size": 1,
+   "count": 50
+  }
+ ]
+}

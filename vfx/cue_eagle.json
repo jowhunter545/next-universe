@@ -1,0 +1,37 @@
+{
+ "v": 1,
+ "name": "Eagle Eye เต็ม",
+ "layers": [
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ff2a3c",
+   "c2": "#f3f6ff",
+   "at": "caster",
+   "life": 0.45,
+   "size": 1.6,
+   "y": 1.6
+  },
+  {
+   "type": "reticle",
+   "start": 0,
+   "c1": "#ff2a3c",
+   "c2": "#f3f6ff",
+   "at": "target",
+   "life": 0.6,
+   "size": 1.2,
+   "y": 1.1
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#f3f6ff",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.4,
+   "size": 0.5,
+   "y": 1.6,
+   "count": 20
+  }
+ ]
+}

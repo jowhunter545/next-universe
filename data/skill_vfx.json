@@ -3,5 +3,6 @@
   "Bombo:ult": "cosmic_ult",
   "Elys:ult": "rainbow_orb",
   "Nyx:ult": "heal",
-  "Dargan:active": "buff_atk"
+  "Kairo:ult": "kairo_charge",
+  "Dargan:ult": "dargan_charge"
 }

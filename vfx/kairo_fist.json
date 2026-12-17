@@ -1,0 +1,34 @@
+{
+ "v": 1,
+ "name": "Kairo · หมัด",
+ "layers": [
+  {
+   "type": "burst",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.3,
+   "size": 1.4
+  },
+  {
+   "type": "sparks",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.4,
+   "size": 0.6,
+   "count": 24
+  },
+  {
+   "type": "rays",
+   "start": 0,
+   "c1": "#ff6a1f",
+   "c2": "#ffd27a",
+   "at": "target",
+   "life": 0.22,
+   "size": 1.6
+  }
+ ]
+}

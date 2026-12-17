@@ -13,8 +13,13 @@ function icon(u,k,big=60,snd){popImg(ICON[u.name][k],u.x+(u.ox||0),u.y-240,big,9
 function pillar(x,col,w=40,life=500){beam(x,-60,x,560,col,w,life)}
 function chain(a,b,col){if(FAST)return;beam(a.x,a.y,b.x,b.y,col,5,500,.15);const n=8;for(let i=1;i<n;i++){const k=i/n;PP({ring:1,x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,r0:4,r1:9,l:500,m:500,c:col,w:3})}}
 function allies(){return live("P")}
+/* 3D helpers (do nothing in 2D or fast mode): a Studio effect from vfx/<name>.json, and waiting for the hero's swing to land */
+const on3=()=>!FAST&&window.B3D&&B3D.on&&B3D.fx&&B3D.fx.nu;
+function nu3(name,u,tt,all){if(!on3())return null;return B3D.fx.nu.play(name,u,tt,{targets:all?live(tt?tt.side:'E'):undefined}).catch(e=>console.error('nu',name,e))}
+function swing(u,kind,i){return on3()&&B3D.waitHit?B3D.waitHit(u,kind,i):null}
+function cue3(u,name,t){if(!FAST&&window.B3D&&B3D.cue)B3D.cue(u,name,t)}
 async function aoeHits(u,mult,bal,o,col,each){for(const e of live('E')){await hit(u,e,mult,bal,o,col);if(each)each(e)}}
-async function kaelLuck(u){if(Math.random()<u.p.luck){popImg(ICON.Kael[2],u.x,u.y-235,58,1100);const r=Math.floor(Math.random()*3);if(r===0){u.st['atkup:kael']=[.15,2];txt(u.x,u.y-280,'Lucky! ATK+15%','#ffd34d',20)}else if(r===1){u.hp=Math.min(u.maxhp,u.hp+.08*u.maxhp);txt(u.x,u.y-280,'Lucky! ฟื้น HP','#4dff9a',20)}else{u.en=Math.min(100,u.en+15);txt(u.x,u.y-280,'Lucky! เกจ +15','#ffcc4d',20)}}}
+async function kaelLuck(u){if(Math.random()<u.p.luck){popImg(ICON.Kael[2],u.x,u.y-235,58,1100);const r=Math.floor(Math.random()*3);cue3(u,['atk','heal','gauge'][r]);if(r===0){u.st['atkup:kael']=[.15,2];txt(u.x,u.y-280,'Lucky! ATK+15%','#ffd34d',20)}else if(r===1){u.hp=Math.min(u.maxhp,u.hp+.08*u.maxhp);txt(u.x,u.y-280,'Lucky! ฟื้น HP','#4dff9a',20)}else{u.en=Math.min(100,u.en+15);txt(u.x,u.y-280,'Lucky! เกจ +15','#ffcc4d',20)}}}
 /* Randomizer Burst arsenal. Numbers are per hit, as a share of ATK. RB_FIN: extra on the last weapon. */
 const RB_W=['sword','pistol','axe','hammer','spear'],RB_FIN=1.5,LILK='#fff3c4';
 const RB_2D={sword:'sword',pistol:'pistol',axe:'fireball',hammer:'hammer',spear:'lightning'};
@@ -36,7 +41,14 @@ K.Kael=async(u,t,kind,b)=>{
     else if(w==='hammer'){await flyW({x:H.x-40,y:-40},{x:H.x,y:H.y-10},'hammer',240);crescent(H.x,H.y,'#fff',.8);shake(9);await hit(u,tt,1.1,20,{b},LIL)}
     else if(w==='lightning'){for(let i=0;i<3;i++){const e=live('E');if(!e.length)break;const r=e[Math.floor(Math.random()*e.length)];beam(H_(r).x,-20,H_(r).x,H_(r).y,PUR,7,260,1);await hit(u,r,.35,4,{b},LIL);await sleep(80)}}
     await sleep(110)};
-  if(kind==='basic'){const w=['sword','gun','magic'][Math.floor(Math.random()*3)];if(w==='sword'){await lunge(u,t,.55);crescent(H_(t).x,H_(t).y,PUR,1.3);await hit(u,t,1.1,15,{b},LIL);await back(u)}else await w8(w,t)}
+  if(kind==='basic'){const w=['sword','gun','magic'][Math.floor(Math.random()*3)];
+    /* 3D Lucky Strike: a small rift by the shoulder gives up one weapon for one blow (magic: an orb) */
+    const V3=on3()&&B3D.fx.kael&&B3D.fx.kael.lucky?B3D.fx.kael:null;
+    if(V3){let ok=false;try{txt(u.x,u.y-285,'Lucky Strike · '+{sword:'ดาบ',gun:'ปืน',magic:'เวท'}[w],'#ffd34d',19,900);
+      if(w==='magic'){const pr=nu3('kael_lucky_orb',u,t);if(B3D.fx.pose)B3D.fx.pose(u,'magic',1.5);await sleep(800);await hit(u,t,1,10,{b},LIL);u.en=Math.min(100,u.en+5);await pr}
+      else await V3.lucky(u,w==='gun'?'pistol':'sword',t,(tt,s)=>s?null:w==='gun'?hit(u,tt,.9,10,{cb:.2,b},LIL):hit(u,tt,1.1,15,{b},LIL));ok=true}
+      catch(e){console.error(e);window.nuErr&&nuErr('skill: '+e.message);ok=true}if(ok)return}
+    if(w==='sword'){await lunge(u,t,.55);crescent(H_(t).x,H_(t).y,PUR,1.3);await hit(u,t,1.1,15,{b},LIL);await back(u)}else await w8(w,t)}
   else if(kind==='active'){
     /* Randomizer Burst: 3 different weapons from the arsenal, each with its own hits; the last one hits harder */
     const pick3=RB_W.slice().sort(()=>Math.random()-.5).slice(0,3);
@@ -65,11 +77,14 @@ K.Kael=async(u,t,kind,b)=>{
     dark=0;await kaelLuck(u)}
 };
 K.Veyra=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;let cb=0,cd=0;
-  if(!u.v.hit){cb=P.fcr;cd=P.fcd;if(!FAST){icon(u,2,48);txt(u.x,u.y-285,'Focus!',c,18)}}
+  /* Eagle Eye: shots on the same target build Focus (up to 3); each shot gets the bonus of the Focus built before it, and a full Focus is spent */
+  const fs=u.v.ft===t?(u.v.fs||0):0,fk=fs/3;cb=P.fcr*fk;cd=P.fcd*fk;
+  if(fs>=3){u.v.fs=0;u.v.ft=null;if(!FAST){icon(u,2,48);txt(u.x,u.y-285,'Eagle Eye!',c,18);cue3(u,'eagle',t)}}
+  else{u.v.fs=fs+1;u.v.ft=t;if(!FAST){txt(u.x,u.y-285,'Focus '+u.v.fs+'/3',c,16,700);cue3(u,'focus',t)}}
   const o={b,cb,cd};
-  if(kind==='basic'){await sleep(120);beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,5,180);burst(H_(t).x,H_(t).y,'#fff',16,6);await hit(u,t,P.b,10,o,c)}
-  else if(kind==='active'){const r=rightOf(t);burst(P_(u).x,P_(u).y,c,20,3,3,500);await sleep(260);{/* pierce: straight through the target and out the far side */const a=P_(u),h=H_(t),ex=a.x+(h.x-a.x)*2.6,ey=a.y+(h.y-a.y)*2.6;beam(a.x,a.y,ex,ey,c,20,480);beam(a.x,a.y,ex,ey,'#fff',6,480)}shake(7);
-    await hit(u,t,P.a,20,o,c);if(debuff(t,'defdown:veyra',P.def,2))txt(H_(t).x,H_(t).y-90,'DEF↓',c,16);for(const x of r)await hit(u,x,P.a2,10,o,c)}
+  if(kind==='basic'){if(on3()){await swing(u,'basic');nu3('veyra_shot',u,t);await sleep(220)}else{await sleep(120);beam(P_(u).x,P_(u).y,H_(t).x,H_(t).y,c,5,180)}burst(H_(t).x,H_(t).y,'#fff',16,6);await hit(u,t,P.b,10,o,c)}
+  else if(kind==='active'){const r=rightOf(t);if(on3()){await swing(u,'active');nu3('veyra_pierce',u,t);await sleep(520)}else{burst(P_(u).x,P_(u).y,c,20,3,3,500);await sleep(260)}if(!on3()){/* pierce: straight through the target and out the far side */const a=P_(u),h=H_(t),ex=a.x+(h.x-a.x)*2.6,ey=a.y+(h.y-a.y)*2.6;beam(a.x,a.y,ex,ey,c,20,480);beam(a.x,a.y,ex,ey,'#fff',6,480)}shake(7);
+    await hit(u,t,P.a,20,o,c);if(debuff(t,'defdown:veyra',P.def,2))txt(H_(t).x,H_(t).y-90,'DEF↓',c,16);for(const x of r){if(on3())nu3('kairo_fist',u,x);await hit(u,x,P.a2,10,o,c)}}
   else{/* Final Lockdown: back-step, lock every foe, 4 burst volleys (P.u×.25 in all), then a piercing round (P.u×.75); Bind chance on the last */
     const vol=P.u*.25/4,fin=P.u*.75,RED='#ff2a3c';
     const bindAll=()=>{let any=false;for(const e of live('E'))if(debuff(e,'bind',1,1,P.bind)){any=true;txt(H_(e).x,H_(e).y-110,'หยุดนิ่ง',c,20)}if(any)sfx('bind')};
@@ -106,20 +121,32 @@ K.Rinael=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
     for(let w=0;w<7;w++){for(const e of live('E'))pillar(H_(e).x,rb[w],30,260);shake(4);for(const e of live('E'))await hit(u,e,P.u,4,{b},rb[w]);await sleep(70)}
     buff(u,'atkup:moon',P.moon,2);u.st.moon=[1,2];txt(u.x,u.y-260,'Moonlight Form',c,22);await tween(u,{jy:0},220);await rinBond(u)}
 };
-K.Dargan=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  if(kind==='basic'){await lunge(u,t);crescent(H_(t).x,H_(t).y,c,1.2);shake(5);await hit(u,t,P.b,15,{b},c);await back(u)}
-  else if(kind==='active'){ring(u.x,u.y-90,c,130,700,12);burst(u.x,u.y-90,c,40,6,4,900);popImg(ICON.Dargan[1],u.x,u.y-240,70,800);await sleep(350);await lunge(u,t);slash(H_(t).x,H_(t).y,c,0,230,380,24);shake(10);await hit(u,t,P.a,30,{b},c);buff(u,'atkup:rage',P.aatk,2);txt(u.x,u.y-260,'Blood Rage ATK↑',c,18);await back(u)}
-  else{dark=.7;for(let i=0;i<5;i++)chain({x:rnd(500,1000),y:-40},H_(t),c);popImg(ICON.Dargan[3],H_(t).x,H_(t).y-150,110,1400,0,'chest');await sleep(500);await lunge(u,t,.7);flash('#fff',.6);
-    slash(H_(t).x,H_(t).y-20,'#fff',1.45,330,520,42);slash(H_(t).x,H_(t).y-20,c,1.45,310,520,26);shake(22);const ns=neighbors(t);await hit(u,t,P.u,50,{b},c);for(const n of ns)await hit(u,n,P.u2,15,{b},c);
-    if(debuff(t,'bind',1,1,P.bind))txt(H_(t).x,H_(t).y-120,'อัมพาต',c,22);await back(u)}
+K.Dargan=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  if(kind==='basic'){/* Heavy Slash: two hands, overhead, straight down */
+    await lunge(u,t);await swing(u,'basic');if(D3)nu3('dargan_heavy',u,t);else{crescent(H_(t).x,H_(t).y,c,1.2)}shake(7);await hit(u,t,P.b,15,{b},c);await sleep(D3?260:0);await back(u)}
+  else if(kind==='active'){/* Breaker Edge: a full horizontal swing that breaks armour (DEF down) and Balance */
+    if(!D3){ring(u.x,u.y-90,c,130,700,12);burst(u.x,u.y-90,c,40,6,4,900);popImg(ICON.Dargan[1],u.x,u.y-240,70,800);await sleep(350)}
+    await lunge(u,t);await swing(u,'active');if(D3){nu3('dargan_breaker',u,t);await sleep(170)}else slash(H_(t).x,H_(t).y,c,0,230,380,24);shake(10);
+    await hit(u,t,P.a,P.abal,{b},c);if(t.alive&&debuff(t,'defdown:dargan',P.adef,2))txt(H_(t).x,H_(t).y-90,'เกราะแตก DEF↓',c,17);await sleep(D3?320:0);await back(u)}
+  else{/* Highlander Execution: step in, raise the blade, charge, one finishing blow on one target */
+    if(!D3){dark=.7;for(let i=0;i<5;i++)chain({x:rnd(500,1000),y:-40},H_(t),c);popImg(ICON.Dargan[3],H_(t).x,H_(t).y-150,110,1400,0,'chest');await sleep(500)}
+    await lunge(u,t,.7);await swing(u,'ult');
+    if(D3){nu3('dargan_exec',u,t);await sleep(80)}else{flash('#fff',.6);slash(H_(t).x,H_(t).y-20,'#fff',1.45,330,520,42);slash(H_(t).x,H_(t).y-20,c,1.45,310,520,26)}shake(22);
+    await hit(u,t,P.u,50,{b},c);if(debuff(t,'bind',1,1,P.bind))txt(H_(t).x,H_(t).y-120,'อัมพาต',c,22);await sleep(D3?650:0);await back(u)}
 };
-K.Kairo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c;
-  const punch=async(m,bal,tt=t)=>{burst(H_(tt).x+rnd(-20,20),H_(tt).y+rnd(-20,20),c,10,5);await hit(u,tt,m,bal,{b},c);await sleep(45)};
+K.Kairo=async(u,t,kind,b)=>{const P=u.p,c=C[u.name].c,D3=on3();
+  const punch=async(m,bal,tt=t)=>{if(D3)nu3('kairo_fist',u,tt);else burst(H_(tt).x+rnd(-20,20),H_(tt).y+rnd(-20,20),c,10,5);await hit(u,tt,m,bal,{b},c);await sleep(45)};
   await lunge(u,t,.65);
-  if(kind==='basic'){beam(H_(t).x-70,H_(t).y,H_(t).x+20,H_(t).y,c,10,160);await punch(P.b,6);await punch(P.b,6)}
-  else if(kind==='active'){await tween(u,{jy:-70},120);crescent(H_(t).x,H_(t).y-20,c,1.3);crescent(H_(t).x,H_(t).y-20,'#fff',.9);shake(9);await hit(u,t,P.a,40,{b},c);if(t.alive)delay(t);await tween(u,{jy:0},120)}
-  else{for(let i=0;i<12;i++){if(!t.alive)break;if(i%3===0)PP({after:1,n:u.name,x:u.x+u.ox+rnd(-30,30),y:u.y+u.oy,l:300,m:300});await punch(P.u,4)}
-    flash(c,.4);for(const e of live('E')){ring(H_(e).x,H_(e).y,c,170,600,14);burst(H_(e).x,H_(e).y,'#bfe6ff',26,8)}shake(18);for(const e of live('E'))await hit(u,e,P.u2,10,{b},c)}
+  if(kind==='basic'){/* Iron Fist: one straight punch from guard */await swing(u,'basic');if(!D3)beam(H_(t).x-70,H_(t).y,H_(t).x+20,H_(t).y,c,10,160);await punch(P.b,12)}
+  else if(kind==='active'){/* Meteor Combo: body, head, body, then a jumping overhead hammer fist (P.a in all) */
+    for(let i=0;i<3;i++){if(!t.alive)break;await swing(u,'active',i);if(D3&&B3D.fx.dashFx&&i===1)B3D.fx.dashFx(u,.35,c);await punch(P.a*.15,4)}
+    if(t.alive){await swing(u,'active',3);if(D3)nu3('kairo_meteor',u,t);await tween(u,{jy:-70},120);if(!D3){crescent(H_(t).x,H_(t).y-20,c,1.3);crescent(H_(t).x,H_(t).y-20,'#fff',.9)}
+      await tween(u,{jy:0},110);shake(10);await hit(u,t,P.a*.55,28,{b},c);await sleep(D3?280:0)}}
+  else{/* Dragon Fist Overdrive: a long chain of punches, then the dragon fist bursts over every foe */
+    for(let i=0;i<12;i++){if(!t.alive)break;if(i%3===0)PP({after:1,n:u.name,x:u.x+u.ox+rnd(-30,30),y:u.y+u.oy,l:300,m:300});if(D3&&i%4===0&&B3D.fx.dashFx)B3D.fx.dashFx(u,.3,c);await punch(P.u,4)}
+    if(D3){if(B3D.fx.pose)B3D.fx.pose(u,'punch',1.1);nu3('kairo_dragon',u,t,true);await sleep(1000)}
+    else{flash(c,.4);for(const e of live('E')){ring(H_(e).x,H_(e).y,c,170,600,14);burst(H_(e).x,H_(e).y,'#bfe6ff',26,8)}}
+    shake(18);for(const e of live('E'))await hit(u,e,P.u2,10,{b},c);await sleep(D3?500:0)}
   await back(u)
 };
 function azTime(u){u.v.time=(u.v.time||0)+1;if(u.v.time>=3){u.v.time=0;B.sp=Math.min(5,B.sp+1);icon(u,2,52);txt(u.x,u.y-285,'Timekeeper +1 SP','#ffcc4d',18)}}

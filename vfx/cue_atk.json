@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "name": "Lucky! ATK",
+ "layers": [
+  {
+   "type": "aura",
+   "start": 0,
+   "c1": "#ffd34d",
+   "c2": "#fff3c4",
+   "at": "caster",
+   "life": 0.7,
+   "size": 0.9
+  },
+  {
+   "type": "embers",
+   "start": 0,
+   "c1": "#ffd34d",
+   "c2": "#ffffff",
+   "at": "caster",
+   "life": 0.8,
+   "size": 0.7,
+   "count": 24
+  }
+ ]
+}

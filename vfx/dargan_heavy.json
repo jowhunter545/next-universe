@@ -1,0 +1,60 @@
+{
+ "v": 1,
+ "name": "Dargan · Heavy Slash",
+ "layers": [
+  {
+   "type": "slash",
+   "start": 0,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.36,
+   "size": 2.4,
+   "y": 1.1,
+   "angle": -1.35
+  },
+  {
+   "type": "crack",
+   "start": 0.05,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.9,
+   "size": 2.2,
+   "y": 0.2
+  },
+  {
+   "type": "burst",
+   "start": 0.05,
+   "c1": "#8a2030",
+   "c2": "#ffd0c0",
+   "at": "target",
+   "life": 0.45,
+   "size": 2.2,
+   "y": 0.1,
+   "ground": true
+  },
+  {
+   "type": "sparks",
+   "start": 0.05,
+   "c1": "#d0102a",
+   "c2": "#ffe2e2",
+   "at": "target",
+   "life": 0.5,
+   "size": 0.8,
+   "count": 40
+  },
+  {
+   "type": "shake",
+   "start": 0.05,
+   "c1": "#ffffff",
+   "c2": "#ffffff",
+   "at": "target",
+   "life": 0.3,
+   "size": 0.7
+  }
+ ],
+ "hits": [
+  0.05
+ ]
+}

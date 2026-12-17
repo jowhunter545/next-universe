@@ -39,7 +39,7 @@ function debuff(t,key,val,turns,chance){
   t.st[key]=[val,turns];if(key.startsWith('bind'))t.v.skip=Math.max(t.v.skip||0,1);return true
 }
 function buff(p,key,val,turns){if(p&&p.alive)p.st[key]=[val,turns]}
-function pRes(p){return Math.min(.9,stat(p,'res')+(p.name==='Dargan'&&p.hp<p.maxhp*.5?p.p.res:0))}
+function pRes(p){return Math.min(.9,stat(p,'res'))}
 function pdebuff(p,key,val,turns){if(!p.alive)return false;if(Math.random()<pRes(p))return false;p.st[key]=[val,turns];return true}
 function cleanse(p,n=99){let c=0;for(const k of Object.keys(p.st)){if(c>=n)break;if(/^(atkdown|dot)/.test(k)){delete p.st[k];c++}}return c}
 function heal(src,p,amt){if(!p||!p.alive)return 0;const real=Math.min(p.maxhp-p.hp,amt);p.hp+=real;src.heal+=real;
@@ -56,14 +56,17 @@ function calc(a,t,mult,bal,o={}){
     if(Math.random()<Math.min(.4,t.eva))return{dodge:1};
   }
   let am=1+stat(a,'atkup')-Math.min(.4,stat(a,'atkdown'));
-  if(a.name==='Kairo')am+=a.p.spirit*(a.v.spirit||0);
+  /* Berserker Blood: ATK +rage below 50% HP, rising to +2×rage as HP runs out */
+  if(a.name==='Dargan'&&a.hp<a.maxhp*.5)am+=a.p.rage*(1+(.5-a.hp/a.maxhp)*2);
   const atk=a.atk*Math.max(.5,am);
-  let dm=1+stat(t,'defup');if(t.side==='P')dm+=B.field*GP().def;if(t.name==='Dargan'&&t.hp<t.maxhp*.5)dm+=t.p.def;
+  let dm=1+stat(t,'defup');if(t.side==='P')dm+=B.field*GP().def;
   const dfe=t.df*dm*(1-Math.min(.6,stat(t,'defdown')))*(1-Math.min(.9,o.ign||0));
   const defmul=1-dfe/(dfe+800);
   let bonus=1+(o.b||0)+stat(a,'dmgup')+Math.min(.3,stat(t,'vuln'));
   if(a.side==='P'&&B.actKind&&typeof skLv==='function')bonus+=EV.skill.bonus*(skLv(a.name,B.actKind)-1);
   let mech=1,balx=1;const ev=[];
+  /* Fighting Instinct: a full Combo makes this whole action hit harder and break Balance faster */
+  if(a.name==='Kairo'&&a.v.boost){bonus+=a.p.inst;balx*=a.p.instb}
   if(a.side==='P'&&t.side==='E'){
     if(t.v.cw){bonus+=.5;balx*=2;bump('cw')}
     if(t.weak==='bal')balx*=1.6;
@@ -84,6 +87,8 @@ function calc(a,t,mult,bal,o={}){
   for(const k of ev)if(k==='int'||k==='armor'||k==='phase')bump(k);
   return{dmg,crit,brk,kill:!t.alive,ev}
 }
+/* Berserker Blood cue: only when Dargan's HP drops into a new tier (below 50%, below 25%) */
+function berserk(u){const tier=u.hp<u.maxhp*.25?2:u.hp<u.maxhp*.5?1:0;if(tier>(u.v.bt||0)&&u.alive&&!FAST){txt(u.x,u.y-230,tier>1?'Berserker Blood MAX':'Berserker Blood','#ff3b4a',18);window.B3D&&B3D.cue&&B3D.cue(u,tier>1?'berserk2':'berserk')}u.v.bt=tier}
 async function hit(a,t,mult,bal,o={},col){
   if(!t||!t.alive)return 0;
   const r=calc(a,t,mult,bal,o);if(!r)return 0;
@@ -91,10 +96,10 @@ async function hit(a,t,mult,bal,o={},col){
   if(r.miss){txt(hx,hy-20,'MISS','#aab',20);return 0}
   if(r.dodge){txt(hx,hy-20,'หลบ!','#9ff',22);return 0}
   // on-hit passives
-  if(a.side==='P'){if(a.name==='Kairo')a.v.spirit=Math.min(10,(a.v.spirit||0)+1);if(a.name==='Mira')a.v.rh=Math.min(10,(a.v.rh||0)+1)}
+  if(a.side==='P'){if(a.name==='Kairo'&&!a.v.boost){const c0=a.v.combo||0;a.v.combo=Math.min(10,c0+1);if(c0<10&&a.v.combo===10&&!FAST){txt(a.x+(a.ox||0),a.y-265,'Fighting Instinct MAX','#ff8a3a',18,1000);window.B3D&&B3D.cue&&B3D.cue(a,'combo')}}if(a.name==='Mira')a.v.rh=Math.min(10,(a.v.rh||0)+1)}
   if(t.side==='P'&&t.alive){t.v.hit=1;
     if(t.name==='Toran'){t.st['defup:toran']=[Math.min(.3,stat(t,'defup:toran')+t.p.def),99];const h=t.maxhp*t.p.heal;t.hp=Math.min(t.maxhp,t.hp+h);t.heal+=h}
-    if(t.name==='Dargan'&&!t.v.will&&t.hp<t.maxhp*.4){t.v.will=1;giveShield(t,t,t.maxhp*t.p.shield);txt(t.x,t.y-230,'Unyielding Will!','#ff3b4a',18)}
+    if(t.name==='Dargan')berserk(t);
   }
   if(B.tot&&a.side==='P'){B.tot.v+=r.dmg;totalShow(B.tot.v)}
   if(!FAST){
@@ -125,11 +130,17 @@ async function startOfTurn(u){
     if(typ==='hot'&&u.side==='P'){const s=B.P.find(p=>p.name==='Nyx')||u;heal(s,u,v)}
   }
 }
+const OWNCAM=new Set(['Kael','Veyra']);
+/* Fighting Instinct: a full Combo is spent on the next action */
+function preAct(u){if(u.name==='Kairo'&&(u.v.combo||0)>=10){u.v.combo=0;u.v.boost=1;if(!FAST)txt(u.x+(u.ox||0),u.y-285,'Combo Burst!','#ff8a3a',20,900)}}
 async function doUlt(u){
   const t=tgt();if(!t)return;B.busy=true;B.ultU=u;B.actKind='ult';R_();let b=0;if(B.chain>=5){b+=.25;B.chain=0}
-  logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);await cutIn(u,C[u.name].sk[3].n);window.B3D&&B3D.act(u,'ult');if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,'ult',t);
+  logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);preAct(u);await cutIn(u,C[u.name].sk[3].n);if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,'ult',t);
+  /* 3D Ultimate: wind-up shot in front of the hero, then the camera pulls out behind them (Kael and Veyra keep their own cinematic camera after the wind-up) */
+  if(!FAST&&window.B3D&&B3D.on&&B3D.intro)await B3D.intro(u,t,'ult',{back:!OWNCAM.has(u.name)});
+  window.B3D&&B3D.act(u,'ult');
   camTo(u.x+80,u.y-110,1.35,-.03,.25);await sleep(260);camTo(500,330,1.08,.02,.06);
-  await K[u.name](u,t,'ult',b);B.actKind=null;camReset(.06);u.en=5;u.ults=(u.ults||0)+1;bump('ult');dark=0;B.ultU=null;await sleep(250);B.busy=false;R_()
+  await K[u.name](u,t,'ult',b);B.actKind=null;u.v.boost=0;camReset(.06);u.en=5;u.ults=(u.ults||0)+1;bump('ult');dark=0;B.ultU=null;await sleep(250);B.busy=false;R_()
 }
 const AI={
   Nyx:u=>{const lo=lowestP();return B.sp>=1&&(lo.hp/lo.maxhp<.7||live('P').some(p=>stat(p,'dot')||stat(p,'atkdown')))?'active':'basic'},
@@ -149,9 +160,13 @@ async function ultCheck(){
 async function playerAct(u,kind){
   const t=tgt();if(!t)return;B.busy=true;B.actKind=kind;R_();
   let b=0;if(B.chain>=5){b+=.25;B.chain=0}
-  logf(`${u.name} ใช้ ${C[u.name].sk[kind==='basic'?0:1].n}`);window.B3D&&B3D.act(u,kind);if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,kind,t);
+  logf(`${u.name} ใช้ ${C[u.name].sk[kind==='basic'?0:1].n}`);preAct(u);
+  if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,kind,t);
+  /* 3D Active: the camera shows the hero's pose from the front, then swings behind them for the attack */
+  if(kind==='active'&&!FAST&&window.B3D&&B3D.on&&B3D.intro)await B3D.intro(u,t,'active');
+  window.B3D&&B3D.act(u,kind);
   camTo((u.x+t.x)/2,(u.y+t.y)/2-80,1.12,0,.08);
-  await K[u.name](u,t,kind,b);B.actKind=null;camReset();
+  await K[u.name](u,t,kind,b);B.actKind=null;u.v.boost=0;camReset();
   if(kind==='basic'){B.sp=Math.min(5,B.sp+1);u.en=Math.min(100,u.en+20)}else{B.sp--;u.en=Math.min(100,u.en+30)}
   u.acts++;await sleep(220);B.busy=false;R_()
 }
@@ -203,14 +218,13 @@ async function takeTurn(u){
         if(B.auto||r.kind==='auto'){await playerAct(u,autoKind(u));break}
         await playerAct(u,r.kind);break}
     }
-    if(u.name==='Veyra')u.v.hit=0;
   }else{await sleep(350);await enemyAct(u)}
   tick(u);B.cur=null
 }
-function effSpd(u){return u.spd+stat(u,'spdup')+(u.name==='Kairo'?(u.v.spirit||0):0)+(u.name==='Mira'?(u.v.rh||0):0)-stat(u,'slow')-stat(u,'bound')}
+function effSpd(u){return u.spd+stat(u,'spdup')+(u.name==='Mira'?(u.v.rh||0):0)-stat(u,'slow')-stat(u,'bound')}
 async function runWave(names,id){
   B.E=names.map((n,i)=>mkUnit(n,'E',i));placeE();B.waveN=names;B.field=0;B.fieldT=0;B.target=null;B.round=0;
-  B.P.forEach(p=>{p.v.will=0;p.v.spirit=0});
+  B.P.forEach(p=>{p.v.combo=0;p.v.boost=0;p.v.bt=0;p.v.fs=0;p.v.ft=null});
   if(!FAST){txt(500,200,`เวฟ ${B.wave+1}/${B.waves.length}`,'#fff',54,1300);const bo=B.E.find(x=>x.boss);if(bo){txt(500,260,EN[bo.name].th+' ปรากฏตัว!','#ff3355',30,1500);flash('#ff3355',.3)}else if(B.tip&&B.wave===0)txt(500,262,'ดูจุดอ่อนใต้ชื่อศัตรู','#ffd24d',20,1500);await sleep(1100)}
   for(;;){
     B.round++;R_();
