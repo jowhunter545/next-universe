@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "name": "มึนงง (สตัน)",
+ "layers": [
+  {
+   "type": "dizzy",
+   "at": "target",
+   "on": true,
+   "start": 0,
+   "life": 2.5,
+   "size": 1,
+   "speed": 1,
+   "intensity": 1,
+   "c1": "#ffc93a",
+   "c2": "#fff07a",
+   "y": 1.95,
+   "count": 1,
+   "angle": 0,
+   "spin": 1,
+   "arc": 0,
+   "ground": false
+  }
+ ],
+ "hits": [],
+ "duration": 2.5
+}

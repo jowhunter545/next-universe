@@ -1,0 +1,8 @@
+{
+  "_help": "ผูกสกิลกับเอฟเฟกต์จาก NU VFX Studio: \"ชื่อตัวละคร:ชนิดสกิล\": \"ชื่อไฟล์ใน vfx/ (ไม่ต้องใส่ .json)\" ชนิดสกิลคือ basic, active หรือ ult",
+  "Veyra:ult": "beam",
+  "Bombo:ult": "cosmic_ult",
+  "Elys:ult": "rainbow_orb",
+  "Nyx:ult": "heal",
+  "Dargan:active": "buff_atk"
+}

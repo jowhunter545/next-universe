@@ -127,7 +127,7 @@ async function startOfTurn(u){
 }
 async function doUlt(u){
   const t=tgt();if(!t)return;B.busy=true;B.ultU=u;B.actKind='ult';R_();let b=0;if(B.chain>=5){b+=.25;B.chain=0}
-  logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);await cutIn(u,C[u.name].sk[3].n);window.B3D&&B3D.act(u,'ult');
+  logf(`${u.name} ใช้ ${C[u.name].sk[3].n}`);await cutIn(u,C[u.name].sk[3].n);window.B3D&&B3D.act(u,'ult');if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,'ult',t);
   camTo(u.x+80,u.y-110,1.35,-.03,.25);await sleep(260);camTo(500,330,1.08,.02,.06);
   await K[u.name](u,t,'ult',b);B.actKind=null;camReset(.06);u.en=5;u.ults=(u.ults||0)+1;bump('ult');dark=0;B.ultU=null;await sleep(250);B.busy=false;R_()
 }
@@ -149,7 +149,7 @@ async function ultCheck(){
 async function playerAct(u,kind){
   const t=tgt();if(!t)return;B.busy=true;B.actKind=kind;R_();
   let b=0;if(B.chain>=5){b+=.25;B.chain=0}
-  logf(`${u.name} ใช้ ${C[u.name].sk[kind==='basic'?0:1].n}`);window.B3D&&B3D.act(u,kind);
+  logf(`${u.name} ใช้ ${C[u.name].sk[kind==='basic'?0:1].n}`);window.B3D&&B3D.act(u,kind);if(!FAST&&window.B3D&&B3D.skillVfx)B3D.skillVfx(u,kind,t);
   camTo((u.x+t.x)/2,(u.y+t.y)/2-80,1.12,0,.08);
   await K[u.name](u,t,kind,b);B.actKind=null;camReset();
   if(kind==='basic'){B.sp=Math.min(5,B.sp+1);u.en=Math.min(100,u.en+20)}else{B.sp--;u.en=Math.min(100,u.en+30)}
